@@ -2436,6 +2436,76 @@ static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t
     return find_bin_suggestion_ex(prefix, len, out, out_sz, NULL, 0);
 }
 
+#define ES_ARG_FILES 0
+#define ES_ARG_DIRS 1
+#define ES_ARG_NONE 2
+#define ES_ARG_SUBCMD 3
+
+static const char *const k_sub_git[] = {
+    "status", "add", "commit", "push", "pull", "fetch", "checkout", "switch",
+    "branch", "merge", "rebase", "log", "diff", "show", "clone", "init",
+    "stash", "reset", "restore", "tag", "remote", NULL
+};
+static const char *const k_sub_pac[] = {
+    "-S", "-Syu", "-Syyu", "-Ss", "-Si", "-R", "-Rs", "-Rns",
+    "-Q", "-Qs", "-Qi", "-Qe", "-Ql", "-U", NULL
+};
+static const char *const k_sub_sys[] = {
+    "status", "start", "stop", "restart", "reload", "enable", "disable",
+    "is-active", "list-units", "daemon-reload", NULL
+};
+static const char *const k_sub_dkr[] = {
+    "ps", "images", "run", "exec", "build", "pull", "push", "stop",
+    "start", "restart", "rm", "rmi", "logs", "compose", NULL
+};
+static const char *const k_sub_cargo[] = {
+    "build", "run", "test", "check", "clean", "update", "add",
+    "remove", "clippy", "fmt", NULL
+};
+
+static const char *const *es_cmd_subcmds(const char *cmd) {
+    if (strcasecmp(cmd, "git") == 0) return k_sub_git;
+    if (strcasecmp(cmd, "pacman") == 0 || strcasecmp(cmd, "paru") == 0 || strcasecmp(cmd, "yay") == 0) return k_sub_pac;
+    if (strcasecmp(cmd, "systemctl") == 0) return k_sub_sys;
+    if (strcasecmp(cmd, "docker") == 0 || strcasecmp(cmd, "podman") == 0) return k_sub_dkr;
+    if (strcasecmp(cmd, "cargo") == 0) return k_sub_cargo;
+    return NULL;
+}
+
+static int es_cmd_arg_mode(const char *cmd, int arg_idx) {
+    if (!cmd || !cmd[0]) return ES_ARG_FILES;
+    if (strcasecmp(cmd, "cd") == 0 || strcasecmp(cmd, "z") == 0 ||
+        strcasecmp(cmd, "__zoxide_z") == 0 || strcasecmp(cmd, "pushd") == 0 ||
+        strcasecmp(cmd, "rmdir") == 0 || strcasecmp(cmd, "mkdir") == 0 ||
+        strcasecmp(cmd, "tree") == 0 || strcasecmp(cmd, "lsd") == 0) {
+        return ES_ARG_DIRS;
+    }
+    if (strcasecmp(cmd, "echo") == 0 || strcasecmp(cmd, "printf") == 0 ||
+        strcasecmp(cmd, "sleep") == 0 || strcasecmp(cmd, "kill") == 0 ||
+        strcasecmp(cmd, "pkill") == 0 || strcasecmp(cmd, "killall") == 0 ||
+        strcasecmp(cmd, "export") == 0 || strcasecmp(cmd, "unset") == 0 ||
+        strcasecmp(cmd, "alias") == 0 || strcasecmp(cmd, "unalias") == 0 ||
+        strcasecmp(cmd, "history") == 0 || strcasecmp(cmd, "help") == 0) {
+        return ES_ARG_NONE;
+    }
+    if (arg_idx == 1 && es_cmd_subcmds(cmd) != NULL) {
+        return ES_ARG_SUBCMD;
+    }
+    return ES_ARG_FILES;
+}
+
+static int es_count_arg_index(const char *buf, size_t cmd_end, size_t wstart) {
+    int idx = 1;
+    size_t i = cmd_end;
+    while (i < wstart) {
+        while (i < wstart && (buf[i] == ' ' || buf[i] == '\t')) i++;
+        if (i >= wstart) break;
+        idx++;
+        while (i < wstart && buf[i] != ' ' && buf[i] != '\t') i++;
+    }
+    return idx;
+}
+
 static int find_arg_suggestion_ex(const char *buf, size_t len, char *out, size_t out_sz, char *out_rep, size_t rep_sz, size_t *out_rep_start) {
     size_t cmd_start = 0;
     while (cmd_start < len && (buf[cmd_start] == ' ' || buf[cmd_start] == '\t')) {
@@ -2467,7 +2537,36 @@ static int find_arg_suggestion_ex(const char *buf, size_t len, char *out, size_t
     }
     memcpy(first, buf + cmd_start, flen);
     first[flen] = '\0';
-    int only_dirs = (strcasecmp(first, "cd") == 0 || strcasecmp(first, "z") == 0 || strcasecmp(first, "__zoxide_z") == 0);
+    int arg_idx = es_count_arg_index(buf, cmd_end, wstart);
+    int arg_mode = es_cmd_arg_mode(first, arg_idx);
+    if (arg_mode == ES_ARG_NONE) {
+        return 0;
+    }
+    if (arg_mode == ES_ARG_SUBCMD && !strchr(word, '/')) {
+        const char *const *subs = es_cmd_subcmds(first);
+        if (subs) {
+            int best_rank = 0;
+            const char *best_sub = NULL;
+            for (int i = 0; subs[i]; i++) {
+                int r = es_match_rank(subs[i], word, wlen);
+                if (r > 0 && (best_rank == 0 || r < best_rank)) {
+                    best_rank = r;
+                    best_sub = subs[i];
+                }
+            }
+            if (best_sub && strlen(best_sub) > wlen) {
+                if (es_smart_prefix(best_sub, word, wlen)) {
+                    snprintf(out, out_sz, "%s", best_sub + wlen);
+                } else {
+                    snprintf(out, out_sz, " -> %s", best_sub);
+                }
+                if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", best_sub);
+                if (out_rep_start) *out_rep_start = wstart;
+                return 1;
+            }
+        }
+    }
+    int only_dirs = (arg_mode == ES_ARG_DIRS);
 
     char dpath[ES_MAX_PATH] = ".";
     const char *base = word;
@@ -3446,9 +3545,8 @@ static void draw_tab_pager(const char *prompt, const char *rprompt, const char *
                 n += (size_t)snprintf(frame + n, frame_cap - n, "%s%.*s%s%*s",
                                       ES_COL_TAB_SEL, (int)draw_bytes, m, ES_COL_RESET, pad, "");
             } else {
-                const char *col = (mlen > 0 && m[mlen - 1] == '/') ? ES_COL_TAB_DIR : ES_COL_TAB_ITEM;
                 n += (size_t)snprintf(frame + n, frame_cap - n, "%s%.*s%s%*s",
-                                      col, (int)draw_bytes, m, ES_COL_RESET, pad, "");
+                                      ES_COL_TAB_ITEM, (int)draw_bytes, m, ES_COL_RESET, pad, "");
             }
             row_used += draw_cols + pad;
         }
@@ -3496,15 +3594,19 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
         }
     }
     int only_dirs = 0;
+    int arg_mode = ES_ARG_FILES;
+    char first_cmd[ES_MAX_NAME];
+    first_cmd[0] = '\0';
     if (!is_cmd) {
-        char first[ES_MAX_NAME];
         size_t fi = 0;
-        while (cmd_start + fi < start && buf[cmd_start + fi] != ' ' && buf[cmd_start + fi] != '\t' && fi + 1 < sizeof(first)) {
-            first[fi] = buf[cmd_start + fi];
+        while (cmd_start + fi < start && buf[cmd_start + fi] != ' ' && buf[cmd_start + fi] != '\t' && fi + 1 < sizeof(first_cmd)) {
+            first_cmd[fi] = buf[cmd_start + fi];
             fi++;
         }
-        first[fi] = '\0';
-        if (strcasecmp(first, "cd") == 0 || strcasecmp(first, "z") == 0 || strcasecmp(first, "__zoxide_z") == 0) {
+        first_cmd[fi] = '\0';
+        int arg_idx = es_count_arg_index(buf, cmd_start + fi, start);
+        arg_mode = es_cmd_arg_mode(first_cmd, arg_idx);
+        if (arg_mode == ES_ARG_DIRS) {
             only_dirs = 1;
         }
     }
@@ -3562,6 +3664,17 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                     }
                     if (!colon) break;
                     p = colon + 1;
+                }
+            }
+        }
+    } else if (arg_mode == ES_ARG_NONE) {
+        return 0;
+    } else if (arg_mode == ES_ARG_SUBCMD && !strchr(prefix, '/')) {
+        const char *const *subs = es_cmd_subcmds(first_cmd);
+        if (subs) {
+            for (int i = 0; subs[i] && mcount < ES_MAX_MATCHES; i++) {
+                if (wlen == 0 || es_match_rank(subs[i], prefix, wlen) > 0) {
+                    add_unique_match(matches, &mcount, subs[i]);
                 }
             }
         }
@@ -3629,6 +3742,24 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                 }
             }
             closedir(d);
+        }
+        if (!is_cmd && blen > 0 && mcount == 0) {
+            for (int i = g_es.history_count - 1; i >= 0 && mcount < ES_MAX_MATCHES; i--) {
+                const char *h = g_es.history[i];
+                if (es_smart_prefix(h, buf, *pos) && strlen(h) > *pos) {
+                    const char *hw = h + start;
+                    char cand[ES_MAX_PATH];
+                    size_t ci = 0;
+                    while (hw[ci] && hw[ci] != ' ' && hw[ci] != '\t' && !is_operator_char(hw[ci]) && ci + 1 < sizeof(cand)) {
+                        cand[ci] = hw[ci];
+                        ci++;
+                    }
+                    cand[ci] = '\0';
+                    if (ci > wlen) {
+                        add_unique_match(matches, &mcount, cand);
+                    }
+                }
+            }
         }
         if (blen > 0 && mcount == 0) {
             DIR *d2 = opendir(dpath);
