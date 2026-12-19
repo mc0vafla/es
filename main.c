@@ -268,7 +268,7 @@ static int raw_active = 0;
 static const char *const k_builtins[] = {
     "cd", "z", "ls", "pwd", "exit", "echo", "set", "export", "unset", "env",
     "alias", "unalias", "source", ".", "include", "history", "clear", "type",
-    "which", "read", "has", "exists", "is_interactive", "test",
+    "which", "read", "check", "has", "exists", "is_interactive", "test",
     "true", "false", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "zoxide", "__zoxide_z", "fish_git_prompt", "prompt_pwd", "help", NULL
 };
 
@@ -3899,17 +3899,92 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
     return status;
 }
 
+static int bi_check(int argc, char **argv) {
+    if (argc >= 2) {
+        for (int i = 1; i < argc; i++) {
+            if (i > 1) {
+                fputc(' ', stderr);
+            }
+            fputs(argv[i], stderr);
+        }
+        fflush(stderr);
+    }
+    char buf[ES_MAX_LINE];
+    if (!fgets(buf, sizeof(buf), stdin)) {
+        return ES_EXIT_FAIL;
+    }
+    size_t l = strlen(buf);
+    while (l > 0 && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) {
+        buf[--l] = '\0';
+    }
+    es_set_var("REPLY", buf, 0);
+    if (!isatty(STDOUT_FILENO)) {
+        printf("%s\n", buf);
+        fflush(stdout);
+    }
+    return ES_EXIT_OK;
+}
+
+static char *es_rewrite_check_call(const char *line) {
+    const char *s = line;
+    while (*s == ' ' || *s == '\t') {
+        s++;
+    }
+    if (strncmp(s, "check(", 6) != 0) {
+        return NULL;
+    }
+    const char *p = s + 6;
+    int in_sq = 0;
+    int in_dq = 0;
+    int depth = 1;
+    while (*p && depth > 0) {
+        char c = *p;
+        if (c == '\\' && !in_sq && p[1]) {
+            p += 2;
+            continue;
+        }
+        if (c == '\'' && !in_dq) {
+            in_sq = !in_sq;
+        } else if (c == '"' && !in_sq) {
+            in_dq = !in_dq;
+        } else if (!in_sq && !in_dq) {
+            if (c == '(') depth++;
+            else if (c == ')') depth--;
+        }
+        if (depth > 0) p++;
+    }
+    if (depth != 0) {
+        return NULL;
+    }
+    size_t lead = (size_t)(s - line);
+    size_t arg_len = (size_t)(p - (s + 6));
+    size_t tail_len = strlen(p + 1);
+    char *out = malloc(lead + 6 + arg_len + tail_len + 2);
+    if (!out) {
+        return NULL;
+    }
+    memcpy(out, line, lead);
+    memcpy(out + lead, "check ", 6);
+    memcpy(out + lead + 6, s + 6, arg_len);
+    memcpy(out + lead + 6 + arg_len, p + 1, tail_len + 1);
+    return out;
+}
+
 static int es_exec_line(const char *line) {
     if (!line || !*line) {
         return g_es.last_status;
     }
+    char *rewritten = es_rewrite_check_call(line);
+    const char *src = rewritten ? rewritten : line;
     es_token toks[ES_MAX_TOKENS];
-    int ntoks = tokenize(line, toks, ES_MAX_TOKENS);
+    int ntoks = tokenize(src, toks, ES_MAX_TOKENS);
     if (ntoks == 0) {
+        free(rewritten);
         return g_es.last_status;
     }
-    int status = exec_tokens_range(toks, 0, ntoks, line);
+    int status = exec_tokens_range(toks, 0, ntoks, src);
     free_tokens(toks, ntoks);
+    free(rewritten);
     return status;
 }
 
@@ -4824,6 +4899,9 @@ static int es_run_builtin(int argc, char **argv) {
         while (l > 0 && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) buf[--l] = '\0';
         es_set_var(var, buf, 0);
         return ES_EXIT_OK;
+    }
+    if (strcmp(cmd, "check") == 0) {
+        return bi_check(argc, argv);
     }
     if (strcmp(cmd, "true") == 0) return ES_EXIT_OK;
     if (strcmp(cmd, "false") == 0) return ES_EXIT_FAIL;
