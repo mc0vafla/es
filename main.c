@@ -55,6 +55,7 @@
 #define ES_ENABLE_HIGHLIGHT 1
 #define ES_ENABLE_AUTOSUGGEST 1
 #define ES_ENABLE_LS_ICONS 1
+#define ES_ENABLE_AUTO_LS 0
 #define ES_ENABLE_BRACKETED_PASTE 1
 #define ES_HIST_SAVE_ON_EXIT 1
 
@@ -240,6 +241,7 @@ typedef struct {
     int highlight_enabled;
     int autosuggest_enabled;
     int ls_icons_enabled;
+    int auto_ls_enabled;
     time_t config_mtime;
     long config_mtime_nsec;
     off_t config_size;
@@ -429,6 +431,7 @@ static void es_init_state(void) {
     g_es.highlight_enabled = ES_ENABLE_HIGHLIGHT;
     g_es.autosuggest_enabled = ES_ENABLE_AUTOSUGGEST;
     g_es.ls_icons_enabled = ES_ENABLE_LS_ICONS;
+    g_es.auto_ls_enabled = ES_ENABLE_AUTO_LS;
     strncpy(g_es.prompt_fmt, ES_DEFAULT_PROMPT, sizeof(g_es.prompt_fmt) - 1);
     strncpy(g_es.rprompt_fmt, ES_DEFAULT_RPROMPT, sizeof(g_es.rprompt_fmt) - 1);
 
@@ -811,6 +814,8 @@ static void es_set_var(const char *name, const char *value, int do_export) {
         g_es.autosuggest_enabled = (strcmp(value, "0") != 0 && strcmp(value, "false") != 0);
     } else if (strcmp(name, "ls_icons") == 0) {
         g_es.ls_icons_enabled = (strcmp(value, "0") != 0 && strcmp(value, "false") != 0);
+    } else if (strcmp(name, "auto_ls") == 0) {
+        g_es.auto_ls_enabled = (strcmp(value, "0") != 0 && strcmp(value, "false") != 0);
     }
 
     for (int i = 0; i < g_es.var_count; i++) {
@@ -2813,6 +2818,7 @@ static char *run_cmd_subst(const char *cmd) {
         dup2(pfd[1], STDOUT_FILENO);
         close(pfd[1]);
         g_es.interactive = 0;
+        g_es.reloading_config = 0;
         int rc = es_exec_line(cmd);
         fflush(stdout);
         _exit(rc);
@@ -3790,6 +3796,14 @@ static int cd_to(const char *target) {
     return 0;
 }
 
+static void es_maybe_auto_ls(void) {
+    if (!g_es.auto_ls_enabled || !g_es.interactive || g_es.reloading_config || !isatty(STDOUT_FILENO)) {
+        return;
+    }
+    char *ls_argv[] = { "ls", NULL };
+    es_run_ls(1, ls_argv);
+}
+
 static int bi_cd(int argc, char **argv) {
     const char *target = NULL;
     if (argc < 2 || strcmp(argv[1], "~") == 0) {
@@ -3807,11 +3821,13 @@ static int bi_cd(int argc, char **argv) {
         return ES_EXIT_FAIL;
     }
     if (cd_to(target) == 0) {
+        es_maybe_auto_ls();
         return ES_EXIT_OK;
     }
     if (argc >= 2 && strcmp(argv[1], "-") != 0 && strcmp(argv[1], "~") != 0) {
         const char *jump = es_find_dir(argv[1]);
         if (jump && cd_to(jump) == 0) {
+            es_maybe_auto_ls();
             return ES_EXIT_OK;
         }
     }
@@ -3829,6 +3845,7 @@ static int bi_z(int argc, char **argv) {
     const char *jump = es_find_dir(argv[1]);
     if (!jump) {
         if (cd_to(argv[1]) == 0) {
+            es_maybe_auto_ls();
             return ES_EXIT_OK;
         }
         fprintf(stderr, "z: no match for '%s'\n", argv[1]);
@@ -3838,6 +3855,7 @@ static int bi_z(int argc, char **argv) {
         fprintf(stderr, "z: %s: %s\n", jump, strerror(errno));
         return ES_EXIT_FAIL;
     }
+    es_maybe_auto_ls();
     return ES_EXIT_OK;
 }
 
