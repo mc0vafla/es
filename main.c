@@ -2582,7 +2582,7 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
             const char *bound = es_find_bind(key);
             if (bound) {
                 if (bound[0] != '\0') {
-                    ssize_t w = write(STDOUT_FILENO, "\r\n", 2);
+                    ssize_t w = write(STDOUT_FILENO, "\r", 1);
                     (void)w;
                     disable_raw();
                     int saved_status = g_es.last_status;
