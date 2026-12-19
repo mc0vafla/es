@@ -5,7 +5,9 @@
 #include <glob.h>
 #include <grp.h>
 #include <limits.h>
-#include <locale.h>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 #include <pwd.h>
 #include <signal.h>
 #include <stdio.h>
@@ -31,12 +33,12 @@
 #define ES_LOCALE_FILE "/etc/locale.conf"
 #define ES_FALLBACK_LOCALE "C.UTF-8"
 
-#define ES_MAX_LINE 8192
-#define ES_MAX_CMD 16384
-#define ES_MAX_TOKENS 512
-#define ES_MAX_ARGS 256
-#define ES_MAX_CMDS 64
-#define ES_MAX_HISTORY 1024
+#define ES_MAX_LINE 4096
+#define ES_MAX_CMD 8192
+#define ES_MAX_TOKENS 256
+#define ES_MAX_ARGS 128
+#define ES_MAX_CMDS 32
+#define ES_MAX_HISTORY 512
 #define ES_MAX_ALIASES 256
 #define ES_MAX_VARS 256
 #define ES_MAX_FUNCS 128
@@ -45,8 +47,8 @@
 #define ES_MAX_PATH 4096
 #define ES_MAX_NAME 128
 #define ES_MAX_DEPTH 32
-#define ES_MAX_SUGGEST 512
-#define ES_MAX_MATCHES 256
+#define ES_MAX_SUGGEST 256
+#define ES_MAX_MATCHES 128
 #define ES_MAX_MENU_ROWS 8
 #define ES_READ_BUF 4096
 
@@ -137,8 +139,8 @@
 #define ES_KEY_PASTE_END 1009
 #define ES_KEY_SHIFT_TAB 1010
 #define ES_MAX_TAB_ROWS 6
-#define ES_MAX_BINDS 64
-#define ES_MAX_WATCHED 64
+#define ES_MAX_BINDS 32
+#define ES_MAX_WATCHED 32
 #define ES_KEY_ALT_BASE 2000
 #define ES_KEY_CTRL_LEFT 1011
 #define ES_KEY_CTRL_RIGHT 1012
@@ -254,6 +256,10 @@ typedef struct {
     int returning;
     int return_code;
     char *script_dir;
+    char *render_out;
+    size_t render_out_cap;
+    char *render_hl;
+    size_t render_hl_cap;
     int tracking_config;
     int watched_count;
     struct { char *path; time_t mtime; long mtime_nsec; off_t size; } watched[ES_MAX_WATCHED];
@@ -479,7 +485,29 @@ static void es_init_locale(void) {
         (!lang || !*lang || strcmp(lang, "C") == 0 || strcmp(lang, "POSIX") == 0)) {
         setenv("LANG", ES_FALLBACK_LOCALE, 1);
     }
-    setlocale(LC_ALL, "");
+}
+
+static void es_trim_heap(void) {
+#ifdef __GLIBC__
+    malloc_trim(0);
+#endif
+}
+
+static char *es_ensure_buf(char **buf, size_t *cap, size_t need) {
+    if (*cap >= need && *buf) {
+        return *buf;
+    }
+    size_t ncap = *cap ? *cap : 4096;
+    while (ncap < need) {
+        ncap *= 2;
+    }
+    char *p = realloc(*buf, ncap);
+    if (!p) {
+        return *buf;
+    }
+    *buf = p;
+    *cap = ncap;
+    return p;
 }
 
 static void es_init_state(void) {
@@ -566,6 +594,8 @@ static void es_free_state(void) {
     free(g_es.history_path);
     free(g_es.dirs_path);
     free(g_es.script_dir);
+    free(g_es.render_out);
+    free(g_es.render_hl);
 }
 
 static void es_print_help(void) {
@@ -1423,6 +1453,7 @@ static void es_load_config(void) {
         es_exec_script(g_es.config_path);
         g_es.tracking_config = 0;
         es_apply_binds();
+        es_trim_heap();
     }
 }
 
@@ -1467,6 +1498,7 @@ static int es_maybe_reload_config(void) {
         g_es.reloading_config = 0;
         g_es.tracking_config = 0;
         g_es.last_status = saved_status;
+        es_trim_heap();
         return 1;
     }
     return 0;
@@ -2156,10 +2188,17 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
 }
 
 static void refresh_line(const char *prompt, const char *rprompt, const char *buf, size_t len, size_t pos, int show_suggest) {
-    char out[ES_MAX_LINE * 3];
-    char hl[ES_MAX_LINE * 2];
+    size_t hl_need = len * 2 + 256;
+    size_t out_need = len * 3 + 1024;
+    if (hl_need < 2048) hl_need = 2048;
+    if (out_need < 4096) out_need = 4096;
+    char *hl = es_ensure_buf(&g_es.render_hl, &g_es.render_hl_cap, hl_need);
+    char *out = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, out_need);
+    if (!hl || !out) return;
+    size_t hl_cap = g_es.render_hl_cap;
+    size_t out_cap = g_es.render_out_cap;
     char suggest[ES_MAX_SUGGEST];
-    render_highlighted(buf, len, hl, sizeof(hl));
+    render_highlighted(buf, len, hl, hl_cap);
 
     int plen = visible_len(prompt);
     int has_sug = (show_suggest && pos == len) ? find_suggestion(buf, len, suggest, sizeof(suggest)) : 0;
@@ -2168,16 +2207,16 @@ static void refresh_line(const char *prompt, const char *rprompt, const char *bu
     int cols = term_cols();
 
     size_t n = 0;
-    n += (size_t)snprintf(out + n, sizeof(out) - n, "\r\x1b[2K%s%s", prompt, hl);
-    if (has_sug && n + strlen(suggest) + 32 < sizeof(out)) {
-        n += (size_t)snprintf(out + n, sizeof(out) - n, "%s%s%s", ES_COL_SUGGEST, suggest, ES_COL_RESET);
+    n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[2K%s%s", prompt, hl);
+    if (has_sug && n + strlen(suggest) + 32 < out_cap) {
+        n += (size_t)snprintf(out + n, out_cap - n, "%s%s%s", ES_COL_SUGGEST, suggest, ES_COL_RESET);
     }
     if (rlen > 0 && plen + (int)len + suglen + rlen + 2 < cols) {
         int rcol = cols - rlen + 1;
-        n += (size_t)snprintf(out + n, sizeof(out) - n, "\x1b[%dG%s", rcol, rprompt);
+        n += (size_t)snprintf(out + n, out_cap - n, "\x1b[%dG%s", rcol, rprompt);
     }
     int col = plen + (int)pos + 1;
-    n += (size_t)snprintf(out + n, sizeof(out) - n, "\r\x1b[%dG", col);
+    n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[%dG", col);
 
     ssize_t w = write(STDOUT_FILENO, out, n);
     (void)w;
@@ -2280,10 +2319,13 @@ static int run_history_menu(char *buf, size_t buf_sz) {
                     n += (size_t)snprintf(frame + n, frame_sz - n, "%s %.*s %s%*s",
                                           ES_COL_REVERSE, elen, entry, ES_COL_RESET, pad > 1 ? pad - 1 : 0, "");
                 } else {
-                    char hl[ES_MAX_LINE];
-                    render_highlighted(entry, (size_t)elen, hl, sizeof(hl));
-                    n += (size_t)snprintf(frame + n, frame_sz - n, " %s%s%*s",
-                                          hl, ES_COL_RESET, pad, "");
+                    size_t hl_need = (size_t)elen * 2 + 128;
+                    char *hl = es_ensure_buf(&g_es.render_hl, &g_es.render_hl_cap, hl_need);
+                    if (hl) {
+                        render_highlighted(entry, (size_t)elen, hl, g_es.render_hl_cap);
+                        n += (size_t)snprintf(frame + n, frame_sz - n, " %s%s%*s",
+                                              hl, ES_COL_RESET, pad, "");
+                    }
                 }
             }
         }
@@ -2461,15 +2503,19 @@ static void draw_tab_pager(const char *prompt, const char *rprompt, const char *
         start_row = sel_row - vis_rows + 1;
     }
 
-    char frame[ES_MAX_LINE * 4];
+    size_t frame_cap = (size_t)vis_rows * (size_t)(cols_term + 64) + 512;
+    if (frame_cap < 4096) frame_cap = 4096;
+    char *frame = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, frame_cap);
+    if (!frame) return;
+    frame_cap = g_es.render_out_cap;
     size_t n = 0;
-    n += (size_t)snprintf(frame + n, sizeof(frame) - n, "\r\n\x1b[J");
-    for (int r = 0; r < vis_rows && n + 256 < sizeof(frame); r++) {
+    n += (size_t)snprintf(frame + n, frame_cap - n, "\r\n\x1b[J");
+    for (int r = 0; r < vis_rows && n + 256 < frame_cap; r++) {
         int row = start_row + r;
         if (r > 0) {
-            n += (size_t)snprintf(frame + n, sizeof(frame) - n, "\r\n");
+            n += (size_t)snprintf(frame + n, frame_cap - n, "\r\n");
         }
-        for (int c = 0; c < ncols && n + 256 < sizeof(frame); c++) {
+        for (int c = 0; c < ncols && n + 256 < frame_cap; c++) {
             int idx = row * ncols + c;
             if (idx >= mcount) {
                 break;
@@ -2483,17 +2529,17 @@ static void draw_tab_pager(const char *prompt, const char *rprompt, const char *
             int max_draw = cols_term > 1 ? cols_term - 1 : 1;
             int draw_len = mlen < max_draw ? mlen : max_draw;
             if (idx == sel) {
-                n += (size_t)snprintf(frame + n, sizeof(frame) - n, "%s%.*s%s%*s",
+                n += (size_t)snprintf(frame + n, frame_cap - n, "%s%.*s%s%*s",
                                       ES_COL_REVERSE, draw_len, m, ES_COL_RESET, pad, "");
             } else {
                 const char *col = (mlen > 0 && m[mlen - 1] == '/') ? ES_COL_BLUE : ES_COL_RESET;
-                n += (size_t)snprintf(frame + n, sizeof(frame) - n, "%s%.*s%s%*s",
+                n += (size_t)snprintf(frame + n, frame_cap - n, "%s%.*s%s%*s",
                                       col, draw_len, m, ES_COL_RESET, pad, "");
             }
         }
     }
     int cur_col = plen + (int)pos + 1;
-    n += (size_t)snprintf(frame + n, sizeof(frame) - n, "\x1b[%dA\r\x1b[%dG", vis_rows, cur_col);
+    n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dA\r\x1b[%dG", vis_rows, cur_col);
     ssize_t w = write(STDOUT_FILENO, frame, n);
     (void)w;
 }
