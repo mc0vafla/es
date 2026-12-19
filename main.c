@@ -752,6 +752,23 @@ static int ci_contains(const char *hay, const char *needle) {
     return 0;
 }
 
+static const char *es_path_basename(const char *path) {
+    if (!path || !*path) {
+        return "";
+    }
+    size_t plen = strlen(path);
+    while (plen > 1 && path[plen - 1] == '/') {
+        plen--;
+    }
+    const char *slash = NULL;
+    for (size_t i = 0; i < plen; i++) {
+        if (path[i] == '/') {
+            slash = path + i;
+        }
+    }
+    return slash ? slash + 1 : path;
+}
+
 static const char *es_find_dir(const char *query) {
     if (!query || !*query) {
         return NULL;
@@ -759,14 +776,26 @@ static const char *es_find_dir(const char *query) {
     long now = (long)time(NULL);
     double best_rank = -1.0;
     const char *best_path = NULL;
+    int has_slash = strchr(query, '/') != NULL;
+    size_t qlen = strlen(query);
     char cwd[ES_MAX_PATH] = "";
     if (!getcwd(cwd, sizeof(cwd))) {
         cwd[0] = '\0';
     }
     for (int i = 0; i < g_es.dir_count; i++) {
         es_dir_entry *e = &g_es.dirs[i];
-        if (!ci_contains(e->path, query) || strcmp(e->path, cwd) == 0) {
+        if (strcmp(e->path, cwd) == 0) {
             continue;
+        }
+        const char *base = es_path_basename(e->path);
+        if (has_slash) {
+            if (!ci_contains(e->path, query)) {
+                continue;
+            }
+        } else {
+            if (!*base || !ci_contains(base, query)) {
+                continue;
+            }
         }
         struct stat st;
         if (stat(e->path, &st) != 0 || !S_ISDIR(st.st_mode)) {
@@ -774,9 +803,12 @@ static const char *es_find_dir(const char *query) {
         }
         long age = now - e->last_ts;
         double recency = age < 3600 ? 4.0 : (age < 86400 ? 2.0 : (age < 604800 ? 1.5 : 1.0));
-        const char *base = strrchr(e->path, '/');
-        base = base ? base + 1 : e->path;
-        double bonus = ci_contains(base, query) ? 2.0 : 1.0;
+        double bonus = 1.0;
+        if (strcasecmp(base, query) == 0) {
+            bonus = 4.0;
+        } else if (strncasecmp(base, query, qlen) == 0) {
+            bonus = 2.0;
+        }
         double rank = (double)e->score * recency * bonus;
         if (rank > best_rank) {
             best_rank = rank;
@@ -1542,14 +1574,20 @@ static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t
         return 0;
     }
     for (int i = 0; i < g_es.alias_count; i++) {
-        if (strncmp(g_es.aliases[i].name, prefix, len) == 0 && strlen(g_es.aliases[i].name) > len) {
+        if (strncasecmp(g_es.aliases[i].name, prefix, len) == 0 && strlen(g_es.aliases[i].name) > len) {
             snprintf(out, out_sz, "%s", g_es.aliases[i].name + len);
             return 1;
         }
     }
     for (int i = 0; i < g_es.func_count; i++) {
-        if (strncmp(g_es.funcs[i].name, prefix, len) == 0 && strlen(g_es.funcs[i].name) > len) {
+        if (strncasecmp(g_es.funcs[i].name, prefix, len) == 0 && strlen(g_es.funcs[i].name) > len) {
             snprintf(out, out_sz, "%s", g_es.funcs[i].name + len);
+            return 1;
+        }
+    }
+    for (int i = 0; k_builtins[i]; i++) {
+        if (strncasecmp(k_builtins[i], prefix, len) == 0 && strlen(k_builtins[i]) > len) {
+            snprintf(out, out_sz, "%s", k_builtins[i] + len);
             return 1;
         }
     }
@@ -1564,7 +1602,7 @@ static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t
         if (d) {
             struct dirent *de;
             while ((de = readdir(d))) {
-                if (de->d_name[0] != '.' && strncmp(de->d_name, prefix, len) == 0 && strlen(de->d_name) > len) {
+                if (de->d_name[0] != '.' && strncasecmp(de->d_name, prefix, len) == 0 && strlen(de->d_name) > len) {
                     char full[ES_MAX_PATH];
                     struct stat st;
                     snprintf(full, sizeof(full), "%s/%s", dir, de->d_name);
@@ -1584,6 +1622,131 @@ static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t
     return 0;
 }
 
+static int find_arg_suggestion(const char *buf, size_t len, char *out, size_t out_sz) {
+    size_t cmd_start = 0;
+    while (cmd_start < len && (buf[cmd_start] == ' ' || buf[cmd_start] == '\t')) {
+        cmd_start++;
+    }
+    size_t cmd_end = cmd_start;
+    while (cmd_end < len && buf[cmd_end] != ' ' && buf[cmd_end] != '\t') {
+        cmd_end++;
+    }
+    if (cmd_end >= len) {
+        return 0;
+    }
+    size_t wstart = len;
+    while (wstart > cmd_end && buf[wstart - 1] != ' ' && buf[wstart - 1] != '\t') {
+        wstart--;
+    }
+    size_t wlen = len - wstart;
+    if (wlen == 0 || wlen >= ES_MAX_PATH) {
+        return 0;
+    }
+    char word[ES_MAX_PATH];
+    memcpy(word, buf + wstart, wlen);
+    word[wlen] = '\0';
+
+    char first[ES_MAX_NAME];
+    size_t flen = cmd_end - cmd_start;
+    if (flen >= sizeof(first)) {
+        flen = sizeof(first) - 1;
+    }
+    memcpy(first, buf + cmd_start, flen);
+    first[flen] = '\0';
+    int only_dirs = (strcasecmp(first, "cd") == 0 || strcasecmp(first, "z") == 0 || strcasecmp(first, "__zoxide_z") == 0);
+
+    char dpath[ES_MAX_PATH] = ".";
+    const char *base = word;
+    const char *slash = strrchr(word, '/');
+    if (slash) {
+        size_t dlen = (size_t)(slash - word);
+        if (dlen == 0) {
+            strcpy(dpath, "/");
+        } else {
+            char disp_dir[ES_MAX_PATH];
+            if (dlen >= sizeof(disp_dir)) {
+                return 0;
+            }
+            memcpy(disp_dir, word, dlen);
+            disp_dir[dlen] = '\0';
+            if (disp_dir[0] == '~' && (disp_dir[1] == '\0' || disp_dir[1] == '/')) {
+                const char *home = getenv("HOME");
+                if (home) {
+                    snprintf(dpath, sizeof(dpath), "%s%s", home, disp_dir + 1);
+                } else {
+                    snprintf(dpath, sizeof(dpath), "%s", disp_dir);
+                }
+            } else {
+                snprintf(dpath, sizeof(dpath), "%s", disp_dir);
+            }
+        }
+        base = slash + 1;
+    }
+    size_t blen = strlen(base);
+    if (blen > 0) {
+        DIR *d = opendir(dpath);
+        if (d) {
+            struct dirent *de;
+            while ((de = readdir(d))) {
+                if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) {
+                    continue;
+                }
+                if (strncasecmp(de->d_name, base, blen) == 0 && strlen(de->d_name) > blen) {
+                    char full[ES_MAX_PATH];
+                    struct stat st;
+                    int is_dir = 0;
+                    snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
+                    if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) {
+                        is_dir = 1;
+                    }
+                    if (only_dirs && !is_dir) {
+                        continue;
+                    }
+                    snprintf(out, out_sz, "%s%s", de->d_name + blen, is_dir ? "/" : "");
+                    closedir(d);
+                    return 1;
+                }
+            }
+            closedir(d);
+        }
+    }
+    if (only_dirs && !slash && wlen > 0) {
+        long now = (long)time(NULL);
+        double best_rank = -1.0;
+        const char *best_base = NULL;
+        char cwd[ES_MAX_PATH] = "";
+        if (!getcwd(cwd, sizeof(cwd))) {
+            cwd[0] = '\0';
+        }
+        for (int i = 0; i < g_es.dir_count; i++) {
+            es_dir_entry *e = &g_es.dirs[i];
+            if (strcmp(e->path, cwd) == 0) {
+                continue;
+            }
+            const char *dbase = es_path_basename(e->path);
+            if (!*dbase || strncasecmp(dbase, word, wlen) != 0 || strlen(dbase) <= wlen) {
+                continue;
+            }
+            struct stat st;
+            if (stat(e->path, &st) != 0 || !S_ISDIR(st.st_mode)) {
+                continue;
+            }
+            long age = now - e->last_ts;
+            double recency = age < 3600 ? 4.0 : (age < 86400 ? 2.0 : (age < 604800 ? 1.5 : 1.0));
+            double rank = (double)e->score * recency;
+            if (rank > best_rank) {
+                best_rank = rank;
+                best_base = dbase;
+            }
+        }
+        if (best_base) {
+            snprintf(out, out_sz, "%s", best_base + wlen);
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static int find_suggestion(const char *buf, size_t len, char *out, size_t out_sz) {
     out[0] = '\0';
     if (!g_es.autosuggest_enabled || len == 0) {
@@ -1595,7 +1758,10 @@ static int find_suggestion(const char *buf, size_t len, char *out, size_t out_sz
             return 1;
         }
     }
-    return find_bin_suggestion(buf, len, out, out_sz);
+    if (find_bin_suggestion(buf, len, out, out_sz)) {
+        return 1;
+    }
+    return find_arg_suggestion(buf, len, out, out_sz);
 }
 
 static int is_operator_char(char c) {
@@ -2312,7 +2478,7 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
             fi++;
         }
         first[fi] = '\0';
-        if (strcmp(first, "cd") == 0 || strcmp(first, "z") == 0) {
+        if (strcasecmp(first, "cd") == 0 || strcasecmp(first, "z") == 0 || strcasecmp(first, "__zoxide_z") == 0) {
             only_dirs = 1;
         }
     }
@@ -2424,6 +2590,29 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                 }
             }
             closedir(d);
+        }
+        if (only_dirs && !slash && blen > 0 && mcount < ES_MAX_MATCHES) {
+            char cwd[ES_MAX_PATH] = "";
+            if (!getcwd(cwd, sizeof(cwd))) {
+                cwd[0] = '\0';
+            }
+            for (int i = 0; i < g_es.dir_count && mcount < ES_MAX_MATCHES; i++) {
+                es_dir_entry *e = &g_es.dirs[i];
+                if (strcmp(e->path, cwd) == 0) {
+                    continue;
+                }
+                const char *dbase = es_path_basename(e->path);
+                if (!*dbase || strncasecmp(dbase, base, blen) != 0) {
+                    continue;
+                }
+                struct stat st;
+                if (stat(e->path, &st) != 0 || !S_ISDIR(st.st_mode)) {
+                    continue;
+                }
+                char entry[ES_MAX_PATH];
+                snprintf(entry, sizeof(entry), "%s/", dbase);
+                add_unique_match(matches, &mcount, entry);
+            }
         }
     }
 
