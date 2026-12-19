@@ -8,6 +8,7 @@
 #ifdef __GLIBC__
 #include <malloc.h>
 #endif
+#include <poll.h>
 #include <pwd.h>
 #include <signal.h>
 #include <stdio.h>
@@ -63,9 +64,7 @@
 #define ES_ENABLE_AUTO_LS 0
 #define ES_ENABLE_BRACKETED_PASTE 1
 #define ES_HIST_SAVE_ON_EXIT 1
-#define ES_SKIP_SLOW_PATHS 1
-#define ES_SLOW_MOUNTS_TTL 2
-#define ES_MAX_SLOW_MOUNTS 32
+#define ES_PROBE_CACHE_SIZE 64
 
 #define ES_COL_RESET "\x1b[0m"
 #define ES_COL_BOLD "\x1b[1m"
@@ -563,6 +562,369 @@ static void es_init_state(void) {
     setenv("SHLVL", shlvl_buf, 1);
 }
 
+typedef struct {
+    char kind;
+    int flag;
+    int ready;
+    int pending;
+    int val;
+    unsigned int seq;
+    char cwd[ES_MAX_PATH];
+    char key[ES_MAX_PATH];
+    char sug[ES_MAX_SUGGEST];
+} es_probe_entry;
+
+static pid_t g_probe_pid = -1;
+static int g_probe_req_fd = -1;
+static int g_probe_res_fd = -1;
+static es_probe_entry g_probe_cache[ES_PROBE_CACHE_SIZE];
+static unsigned int g_probe_seq = 0;
+
+static void es_probe_stop(void) {
+    if (g_probe_req_fd >= 0) {
+        close(g_probe_req_fd);
+        g_probe_req_fd = -1;
+    }
+    if (g_probe_res_fd >= 0) {
+        close(g_probe_res_fd);
+        g_probe_res_fd = -1;
+    }
+    if (g_probe_pid > 0) {
+        kill(g_probe_pid, SIGTERM);
+        int st = 0;
+        waitpid(g_probe_pid, &st, 0);
+        g_probe_pid = -1;
+    }
+}
+
+static int es_probe_classify_sync(const char *cwd, const char *word, int dirs_only) {
+    if (!word || !*word || word[0] == '-') {
+        return 0;
+    }
+    char expanded[ES_MAX_PATH];
+    const char *path = word;
+    if (word[0] == '~' && (word[1] == '\0' || word[1] == '/')) {
+        const char *home = getenv("HOME");
+        if (home) {
+            snprintf(expanded, sizeof(expanded), "%s%s", home, word + 1);
+            path = expanded;
+        }
+    } else if (word[0] != '/' && cwd && cwd[0]) {
+        snprintf(expanded, sizeof(expanded), "%s/%s", cwd, word);
+        path = expanded;
+    }
+    struct stat st;
+    if (stat(path, &st) == 0) {
+        if (S_ISDIR(st.st_mode)) return 1;
+        return dirs_only ? 0 : 2;
+    }
+    char dir[ES_MAX_PATH];
+    const char *slash = strrchr(path, '/');
+    const char *base = path;
+    if (slash) {
+        size_t dlen = (size_t)(slash - path);
+        if (dlen == 0) strcpy(dir, "/");
+        else if (dlen < sizeof(dir)) {
+            memcpy(dir, path, dlen);
+            dir[dlen] = '\0';
+        } else return 0;
+        base = slash + 1;
+    } else {
+        strcpy(dir, cwd && cwd[0] ? cwd : ".");
+    }
+    size_t blen = strlen(base);
+    if (blen == 0) return 0;
+    DIR *dp = opendir(dir);
+    if (!dp) return 0;
+    struct dirent *de;
+    int found = 0;
+    while ((de = readdir(dp)) != NULL) {
+        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+        if (base[0] != '.' && de->d_name[0] == '.') continue;
+        if (strncasecmp(de->d_name, base, blen) == 0) {
+            if (dirs_only) {
+                char full[ES_MAX_PATH];
+                if (strcmp(dir, "/") == 0) snprintf(full, sizeof(full), "/%s", de->d_name);
+                else snprintf(full, sizeof(full), "%s/%s", dir, de->d_name);
+                if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) {
+                    found = 1;
+                    break;
+                }
+            } else {
+                found = 1;
+                break;
+            }
+        }
+    }
+    closedir(dp);
+    return found ? 3 : 0;
+}
+
+static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dirs, char *out, size_t out_sz) {
+    out[0] = '\0';
+    size_t wlen = strlen(word);
+    if (wlen == 0 || wlen >= ES_MAX_PATH) return 0;
+    char dpath[ES_MAX_PATH];
+    const char *base = word;
+    const char *slash = strrchr(word, '/');
+    if (slash) {
+        size_t dlen = (size_t)(slash - word);
+        if (dlen == 0) {
+            strcpy(dpath, "/");
+        } else {
+            char disp_dir[ES_MAX_PATH];
+            if (dlen >= sizeof(disp_dir)) return 0;
+            memcpy(disp_dir, word, dlen);
+            disp_dir[dlen] = '\0';
+            if (disp_dir[0] == '~' && (disp_dir[1] == '\0' || disp_dir[1] == '/')) {
+                const char *home = getenv("HOME");
+                if (home) snprintf(dpath, sizeof(dpath), "%s%s", home, disp_dir + 1);
+                else snprintf(dpath, sizeof(dpath), "%s", disp_dir);
+            } else if (disp_dir[0] != '/' && cwd && cwd[0]) {
+                size_t clen = strlen(cwd);
+                if (clen + dlen + 2 > sizeof(dpath)) return 0;
+                memcpy(dpath, cwd, clen);
+                dpath[clen] = '/';
+                memcpy(dpath + clen + 1, disp_dir, dlen + 1);
+            } else {
+                snprintf(dpath, sizeof(dpath), "%s", disp_dir);
+            }
+        }
+        base = slash + 1;
+    } else {
+        snprintf(dpath, sizeof(dpath), "%s", cwd && cwd[0] ? cwd : ".");
+    }
+    size_t blen = strlen(base);
+    if (blen > 0) {
+        DIR *d = opendir(dpath);
+        if (d) {
+            struct dirent *de;
+            while ((de = readdir(d))) {
+                if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+                if (strncasecmp(de->d_name, base, blen) == 0 && strlen(de->d_name) > blen) {
+                    char full[ES_MAX_PATH];
+                    struct stat st;
+                    int is_dir = 0;
+                    snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
+                    if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) is_dir = 1;
+                    if (only_dirs && !is_dir) continue;
+                    snprintf(out, out_sz, "%s%s", de->d_name + blen, is_dir ? "/" : "");
+                    closedir(d);
+                    return 1;
+                }
+            }
+            closedir(d);
+        }
+    }
+    return 0;
+}
+
+static void es_probe_worker_loop(int rfd, int wfd) {
+    FILE *rfp = fdopen(rfd, "r");
+    FILE *wfp = fdopen(wfd, "w");
+    if (!rfp || !wfp) {
+        _exit(0);
+    }
+    char line[ES_MAX_PATH * 2 + 64];
+    while (fgets(line, sizeof(line), rfp)) {
+        size_t l = strlen(line);
+        while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r')) line[--l] = '\0';
+        char *t1 = strchr(line, '\t');
+        if (!t1) continue;
+        *t1 = '\0';
+        char kind = line[0];
+        if (kind == 'C' || kind == 'S') {
+            char *t2 = strchr(t1 + 1, '\t');
+            if (!t2) continue;
+            *t2 = '\0';
+            char *t3 = strchr(t2 + 1, '\t');
+            if (!t3) continue;
+            *t3 = '\0';
+            int flag = atoi(t1 + 1);
+            const char *cwd = t2 + 1;
+            const char *word = t3 + 1;
+            if (kind == 'C') {
+                int cls = es_probe_classify_sync(cwd, word, flag);
+                fprintf(wfp, "C\t%d\t%s\t%d\n", flag, word, cls);
+            } else {
+                char sug[ES_MAX_SUGGEST];
+                int ok = es_probe_suggest_sync(cwd, word, flag, sug, sizeof(sug));
+                fprintf(wfp, "S\t%d\t%s\t%s\n", flag, word, ok ? sug : "");
+            }
+            fflush(wfp);
+        } else if (kind == 'X') {
+            char *t2 = strchr(t1 + 1, '\t');
+            if (!t2) continue;
+            *t2 = '\0';
+            const char *cwd = t1 + 1;
+            const char *word = t2 + 1;
+            char full[ES_MAX_PATH];
+            const char *p = word;
+            if (word[0] != '/' && cwd[0]) {
+                snprintf(full, sizeof(full), "%s/%s", cwd, word);
+                p = full;
+            }
+            int ok = (access(p, X_OK) == 0) ? 1 : 0;
+            fprintf(wfp, "X\t0\t%s\t%d\n", word, ok);
+            fflush(wfp);
+        }
+    }
+    fclose(rfp);
+    fclose(wfp);
+    _exit(0);
+}
+
+static void es_probe_start(void) {
+    if (g_probe_pid > 0) {
+        return;
+    }
+    int req[2], res[2];
+    if (pipe(req) != 0) return;
+    if (pipe(res) != 0) {
+        close(req[0]);
+        close(req[1]);
+        return;
+    }
+    pid_t pid = fork();
+    if (pid == 0) {
+        signal(SIGINT, SIG_DFL);
+        signal(SIGTERM, SIG_DFL);
+        close(req[1]);
+        close(res[0]);
+        es_probe_worker_loop(req[0], res[1]);
+        _exit(0);
+    }
+    if (pid < 0) {
+        close(req[0]);
+        close(req[1]);
+        close(res[0]);
+        close(res[1]);
+        return;
+    }
+    close(req[0]);
+    close(res[1]);
+    fcntl(req[1], F_SETFL, O_NONBLOCK);
+    fcntl(res[0], F_SETFL, O_NONBLOCK);
+    fcntl(req[1], F_SETFD, FD_CLOEXEC);
+    fcntl(res[0], F_SETFD, FD_CLOEXEC);
+    g_probe_pid = pid;
+    g_probe_req_fd = req[1];
+    g_probe_res_fd = res[0];
+}
+
+static void es_probe_send(char kind, int flag, const char *cwd, const char *word) {
+    if (g_probe_req_fd < 0 || !word || strchr(word, '\t') || strchr(word, '\n')) {
+        return;
+    }
+    char req[ES_MAX_PATH * 2 + 64];
+    int rn;
+    if (kind == 'X') {
+        rn = snprintf(req, sizeof(req), "X\t%s\t%s\n", cwd, word);
+    } else {
+        rn = snprintf(req, sizeof(req), "%c\t%d\t%s\t%s\n", kind, flag, cwd, word);
+    }
+    if (rn > 0 && (size_t)rn < sizeof(req)) {
+        ssize_t w = write(g_probe_req_fd, req, (size_t)rn);
+        (void)w;
+    }
+}
+
+static es_probe_entry *es_probe_slot(char kind, int flag, const char *cwd, const char *word) {
+    int free_idx = -1;
+    int oldest_idx = 0;
+    unsigned int oldest_seq = (unsigned int)-1;
+    for (int i = 0; i < ES_PROBE_CACHE_SIZE; i++) {
+        es_probe_entry *e = &g_probe_cache[i];
+        if (e->kind == kind && e->flag == flag && strcmp(e->key, word) == 0 && strcmp(e->cwd, cwd) == 0) {
+            e->seq = ++g_probe_seq;
+            return e;
+        }
+        if (e->kind == 0 && free_idx < 0) free_idx = i;
+        if (e->seq < oldest_seq) {
+            oldest_seq = e->seq;
+            oldest_idx = i;
+        }
+    }
+    int idx = free_idx >= 0 ? free_idx : oldest_idx;
+    es_probe_entry *e = &g_probe_cache[idx];
+    memset(e, 0, sizeof(*e));
+    e->kind = kind;
+    e->flag = flag;
+    e->seq = ++g_probe_seq;
+    snprintf(e->cwd, sizeof(e->cwd), "%s", cwd);
+    snprintf(e->key, sizeof(e->key), "%s", word);
+    return e;
+}
+
+static int es_probe_query(char kind, int flag, const char *word, int *out_val, char *out_sug, size_t sug_sz) {
+    if (!g_es.interactive || g_probe_req_fd < 0) {
+        return 0;
+    }
+    char cwd[ES_MAX_PATH] = "";
+    if (!getcwd(cwd, sizeof(cwd))) cwd[0] = '\0';
+    es_probe_entry *e = es_probe_slot(kind, flag, cwd, word);
+    if (e->ready) {
+        if (out_val) *out_val = e->val;
+        if (out_sug && sug_sz > 0) snprintf(out_sug, sug_sz, "%s", e->sug);
+        return 1;
+    }
+    if (!e->pending) {
+        e->pending = 1;
+        es_probe_send(kind, flag, cwd, word);
+    }
+    return 0;
+}
+
+static int es_probe_drain(void) {
+    static char rbuf[ES_MAX_PATH * 4];
+    static size_t rlen = 0;
+    if (g_probe_res_fd < 0) return 0;
+    int updated = 0;
+    while (1) {
+        ssize_t n = read(g_probe_res_fd, rbuf + rlen, sizeof(rbuf) - rlen - 1);
+        if (n <= 0) break;
+        rlen += (size_t)n;
+        rbuf[rlen] = '\0';
+        char *start = rbuf;
+        char *nl;
+        while ((nl = strchr(start, '\n')) != NULL) {
+            *nl = '\0';
+            char *t1 = strchr(start, '\t');
+            char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
+            char *t3 = t2 ? strchr(t2 + 1, '\t') : NULL;
+            if (t1 && t2 && t3) {
+                *t1 = '\0';
+                *t2 = '\0';
+                *t3 = '\0';
+                char kind = start[0];
+                int flag = atoi(t1 + 1);
+                const char *word = t2 + 1;
+                const char *res = t3 + 1;
+                for (int i = 0; i < ES_PROBE_CACHE_SIZE; i++) {
+                    es_probe_entry *e = &g_probe_cache[i];
+                    if (e->kind == kind && e->flag == flag && strcmp(e->key, word) == 0) {
+                        if (kind == 'S') {
+                            snprintf(e->sug, sizeof(e->sug), "%s", res);
+                            e->val = res[0] ? 1 : 0;
+                        } else {
+                            e->val = atoi(res);
+                        }
+                        e->pending = 0;
+                        e->ready = 1;
+                        updated = 1;
+                    }
+                }
+            }
+            start = nl + 1;
+        }
+        size_t rem = rlen - (size_t)(start - rbuf);
+        if (rem > 0) memmove(rbuf, start, rem);
+        rlen = rem;
+        rbuf[rlen] = '\0';
+    }
+    return updated;
+}
+
 static void es_free_state(void) {
     for (int i = 0; i < g_es.history_count; i++) {
         free(g_es.history[i]);
@@ -599,6 +961,7 @@ static void es_free_state(void) {
     free(g_es.script_dir);
     free(g_es.render_out);
     free(g_es.render_hl);
+    es_probe_stop();
 }
 
 static void es_print_help(void) {
@@ -1067,127 +1430,6 @@ static void es_reap_jobs(int announce) {
     }
 }
 
-static char g_slow_mounts[ES_MAX_SLOW_MOUNTS][ES_MAX_PATH];
-static int g_slow_mount_count = 0;
-static time_t g_slow_mounts_ts = 0;
-
-static int es_path_has_prefix(const char *path, const char *prefix) {
-    size_t plen = strlen(prefix);
-    if (plen == 0) {
-        return 0;
-    }
-    if (strncmp(path, prefix, plen) != 0) {
-        return 0;
-    }
-    return path[plen] == '\0' || path[plen] == '/';
-}
-
-static int es_is_slow_fstype(const char *fs) {
-    if (!fs || !*fs) {
-        return 0;
-    }
-    if (strcmp(fs, "fuse") == 0 || strncmp(fs, "fuse.", 5) == 0) return 1;
-    if (strcmp(fs, "nfs") == 0 || strcmp(fs, "nfs4") == 0) return 1;
-    if (strcmp(fs, "cifs") == 0 || strcmp(fs, "smb") == 0 || strcmp(fs, "smb3") == 0) return 1;
-    if (strcmp(fs, "ntfs") == 0 || strcmp(fs, "ntfs3") == 0 || strcmp(fs, "exfat") == 0) return 1;
-    if (strcmp(fs, "sshfs") == 0 || strcmp(fs, "davfs") == 0 || strcmp(fs, "rclone") == 0) return 1;
-    if (strcmp(fs, "iso9660") == 0 || strcmp(fs, "udf") == 0 || strcmp(fs, "9p") == 0) return 1;
-    return 0;
-}
-
-static void es_unescape_mount_path(const char *src, char *dst, size_t dst_sz) {
-    size_t i = 0, j = 0;
-    while (src[i] && j + 1 < dst_sz) {
-        if (src[i] == '\\' && src[i + 1] >= '0' && src[i + 1] <= '7' &&
-            src[i + 2] >= '0' && src[i + 2] <= '7' &&
-            src[i + 3] >= '0' && src[i + 3] <= '7') {
-            int val = (src[i + 1] - '0') * 64 + (src[i + 2] - '0') * 8 + (src[i + 3] - '0');
-            dst[j++] = (char)val;
-            i += 4;
-        } else {
-            dst[j++] = src[i++];
-        }
-    }
-    dst[j] = '\0';
-}
-
-static void es_refresh_slow_mounts(void) {
-    time_t now = time(NULL);
-    if (g_slow_mounts_ts != 0 && now - g_slow_mounts_ts < ES_SLOW_MOUNTS_TTL) {
-        return;
-    }
-    g_slow_mounts_ts = now;
-    g_slow_mount_count = 0;
-    FILE *fp = fopen("/proc/mounts", "r");
-    if (!fp) {
-        return;
-    }
-    char line[ES_MAX_PATH + 256];
-    while (fgets(line, sizeof(line), fp) && g_slow_mount_count < ES_MAX_SLOW_MOUNTS) {
-        char *sp1 = strchr(line, ' ');
-        if (!sp1) continue;
-        char *mp_raw = sp1 + 1;
-        char *sp2 = strchr(mp_raw, ' ');
-        if (!sp2) continue;
-        *sp2 = '\0';
-        char *fs = sp2 + 1;
-        char *sp3 = strchr(fs, ' ');
-        if (sp3) *sp3 = '\0';
-        if (!es_is_slow_fstype(fs)) continue;
-        char mp[ES_MAX_PATH];
-        es_unescape_mount_path(mp_raw, mp, sizeof(mp));
-        if (mp[0] != '/' || strcmp(mp, "/") == 0 ||
-            strcmp(mp, "/proc") == 0 || strcmp(mp, "/sys") == 0 ||
-            strcmp(mp, "/dev") == 0 || strcmp(mp, "/run") == 0 ||
-            strcmp(mp, "/tmp") == 0 || strcmp(mp, "/boot") == 0 ||
-            strcmp(mp, "/efi") == 0) {
-            continue;
-        }
-        snprintf(g_slow_mounts[g_slow_mount_count], ES_MAX_PATH, "%s", mp);
-        g_slow_mount_count++;
-    }
-    fclose(fp);
-}
-
-static int es_is_slow_path_abs(const char *path) {
-    static const char *const k_prefixes[] = { "/mnt", "/media", "/run/media", NULL };
-    for (int i = 0; k_prefixes[i]; i++) {
-        if (es_path_has_prefix(path, k_prefixes[i])) {
-            return 1;
-        }
-    }
-    es_refresh_slow_mounts();
-    for (int i = 0; i < g_slow_mount_count; i++) {
-        if (es_path_has_prefix(path, g_slow_mounts[i])) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static int es_is_slow_path(const char *path) {
-    if (!ES_SKIP_SLOW_PATHS || !path || !*path) {
-        return 0;
-    }
-    if (path[0] == '~' && (path[1] == '\0' || path[1] == '/')) {
-        const char *home = getenv("HOME");
-        if (home && home[0] == '/') {
-            char expanded[ES_MAX_PATH];
-            snprintf(expanded, sizeof(expanded), "%s%s", home, path + 1);
-            return es_is_slow_path_abs(expanded);
-        }
-        return 0;
-    }
-    if (path[0] == '/') {
-        return es_is_slow_path_abs(path);
-    }
-    char cwd[ES_MAX_PATH];
-    if (getcwd(cwd, sizeof(cwd))) {
-        return es_is_slow_path_abs(cwd);
-    }
-    return 0;
-}
-
 static int es_lookup_in_path(const char *cmd, char *out, size_t out_sz) {
     if (!cmd || !*cmd) {
         return 0;
@@ -1244,9 +1486,6 @@ static void es_get_git_branch(char *out, size_t out_sz) {
     out[0] = '\0';
     char dir[ES_MAX_PATH];
     if (!getcwd(dir, sizeof(dir))) {
-        return;
-    }
-    if (es_is_slow_path_abs(dir)) {
         return;
     }
     while (1) {
@@ -1923,31 +2162,10 @@ static int find_arg_suggestion(const char *buf, size_t len, char *out, size_t ou
         base = slash + 1;
     }
     size_t blen = strlen(base);
-    if (blen > 0 && !es_is_slow_path(dpath)) {
-        DIR *d = opendir(dpath);
-        if (d) {
-            struct dirent *de;
-            while ((de = readdir(d))) {
-                if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) {
-                    continue;
-                }
-                if (strncasecmp(de->d_name, base, blen) == 0 && strlen(de->d_name) > blen) {
-                    char full[ES_MAX_PATH];
-                    struct stat st;
-                    int is_dir = 0;
-                    snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
-                    if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) {
-                        is_dir = 1;
-                    }
-                    if (only_dirs && !is_dir) {
-                        continue;
-                    }
-                    snprintf(out, out_sz, "%s%s", de->d_name + blen, is_dir ? "/" : "");
-                    closedir(d);
-                    return 1;
-                }
-            }
-            closedir(d);
+    if (blen > 0) {
+        int found_val = 0;
+        if (es_probe_query('S', only_dirs, word, &found_val, out, out_sz) && found_val && out[0]) {
+            return 1;
         }
     }
     if (only_dirs && !slash && wlen > 0) {
@@ -1967,11 +2185,8 @@ static int find_arg_suggestion(const char *buf, size_t len, char *out, size_t ou
             if (!*dbase || strncasecmp(dbase, word, wlen) != 0 || strlen(dbase) <= wlen) {
                 continue;
             }
-            if (es_is_slow_path(e->path)) {
-                continue;
-            }
-            struct stat st;
-            if (stat(e->path, &st) != 0 || !S_ISDIR(st.st_mode)) {
+            int cls = 0;
+            if (!es_probe_query('C', 1, e->path, &cls, NULL, 0) || cls != 1) {
                 continue;
             }
             long age = now - e->last_ts;
@@ -2099,6 +2314,13 @@ static int classify_path_word(const char *word, int dirs_only) {
     if (!word || !*word || word[0] == '-') {
         return 0;
     }
+    if (g_es.interactive && g_probe_req_fd >= 0) {
+        int cls = 0;
+        if (es_probe_query('C', dirs_only, word, &cls, NULL, 0)) {
+            return cls;
+        }
+        return -1;
+    }
     char expanded[ES_MAX_PATH];
     const char *path = word;
     if (word[0] == '~' && (word[1] == '\0' || word[1] == '/')) {
@@ -2107,9 +2329,6 @@ static int classify_path_word(const char *word, int dirs_only) {
             snprintf(expanded, sizeof(expanded), "%s%s", home, word + 1);
             path = expanded;
         }
-    }
-    if (es_is_slow_path(path)) {
-        return 0;
     }
     struct stat st;
     if (stat(path, &st) == 0) {
@@ -2287,21 +2506,22 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
                 col = ES_COL_BUILTIN;
             } else if (es_get_alias(word) || es_get_func(word)) {
                 col = ES_COL_ALIAS;
-            } else if (strchr(word, '/') && es_is_slow_path(word)) {
-                col = NULL;
-            } else if (es_is_in_path(word)) {
-                col = ES_COL_CMD_OK;
             } else if (strchr(word, '/')) {
+                int xok = 0;
                 int pcls = classify_path_word(word, 0);
                 if (pcls == 1) {
                     col = ES_COL_PATH_DIR;
-                } else if (pcls == 2) {
+                } else if (es_probe_query('X', 0, word, &xok, NULL, 0) && xok) {
                     col = ES_COL_CMD_OK;
                 } else if (pcls == 3) {
                     col = ES_COL_CMD_PARTIAL;
+                } else if (pcls < 0) {
+                    col = NULL;
                 } else {
                     col = ES_COL_CMD_BAD;
                 }
+            } else if (es_is_in_path(word)) {
+                col = ES_COL_CMD_OK;
             } else if (strchr(word, '=')) {
                 col = ES_COL_VAR;
             } else if (has_cmd_prefix_match(word)) {
@@ -2316,19 +2536,17 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
             col = ES_COL_NUM;
         } else {
             int dirs_only = (strcmp(cur_cmd, "cd") == 0 || strcmp(cur_cmd, "z") == 0);
-            if (es_is_slow_path(word)) {
+            int pcls = classify_path_word(word, dirs_only);
+            if (pcls == 1) {
+                col = ES_COL_PATH_DIR;
+            } else if (pcls == 2) {
+                col = ES_COL_PATH_FILE;
+            } else if (pcls == 3) {
+                col = ES_COL_PATH_PARTIAL;
+            } else if (pcls < 0) {
                 col = NULL;
-            } else {
-                int pcls = classify_path_word(word, dirs_only);
-                if (pcls == 1) {
-                    col = ES_COL_PATH_DIR;
-                } else if (pcls == 2) {
-                    col = ES_COL_PATH_FILE;
-                } else if (pcls == 3) {
-                    col = ES_COL_PATH_PARTIAL;
-                } else if (strchr(word, '/') || (word[0] == '~' && (word[1] == '\0' || word[1] == '/')) || is_path_cmd(cur_cmd)) {
-                    col = ES_COL_PATH_BAD;
-                }
+            } else if (strchr(word, '/') || (word[0] == '~' && (word[1] == '\0' || word[1] == '/')) || is_path_cmd(cur_cmd)) {
+                col = ES_COL_PATH_BAD;
             }
         }
 
@@ -2956,9 +3174,6 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                 if (!*dbase || strncasecmp(dbase, base, blen) != 0) {
                     continue;
                 }
-                if (es_is_slow_path(e->path)) {
-                    continue;
-                }
                 struct stat st;
                 if (stat(e->path, &st) != 0 || !S_ISDIR(st.st_mode)) {
                     continue;
@@ -3093,9 +3308,29 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
     snprintf(cur_prompt, sizeof(cur_prompt), "%s", prompt ? prompt : "");
     snprintf(cur_rprompt, sizeof(cur_rprompt), "%s", rprompt ? rprompt : "");
 
+    es_probe_start();
     refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
 
     while (1) {
+        if (g_probe_res_fd >= 0) {
+            struct pollfd pfds[2];
+            pfds[0].fd = STDIN_FILENO;
+            pfds[0].events = POLLIN;
+            pfds[1].fd = g_probe_res_fd;
+            pfds[1].events = POLLIN;
+            int pr = poll(pfds, 2, -1);
+            if (pr < 0) {
+                if (errno == EINTR) continue;
+                disable_raw();
+                return -1;
+            }
+            if ((pfds[1].revents & POLLIN) && es_probe_drain()) {
+                refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
+            }
+            if (!(pfds[0].revents & (POLLIN | POLLHUP | POLLERR))) {
+                continue;
+            }
+        }
         int key = read_key();
         if (key < 0) {
             disable_raw();
