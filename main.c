@@ -9,6 +9,7 @@
 #include <malloc.h>
 #endif
 #include <poll.h>
+#include <pthread.h>
 #include <pwd.h>
 #include <signal.h>
 #include <stdio.h>
@@ -65,6 +66,8 @@
 #define ES_ENABLE_BRACKETED_PASTE 1
 #define ES_HIST_SAVE_ON_EXIT 1
 #define ES_PROBE_CACHE_SIZE 64
+#define ES_PROBE_WORKERS 2
+#define ES_PROBE_STACK_SIZE (128 * 1024)
 
 #define ES_COL_RESET "\x1b[0m"
 #define ES_COL_BOLD "\x1b[1m"
@@ -577,33 +580,60 @@ typedef struct {
     int pending;
     int val;
     unsigned int seq;
-    char cwd[ES_MAX_PATH];
-    char key[ES_MAX_PATH];
-    char sug[ES_MAX_SUGGEST];
-    char full[ES_MAX_SUGGEST];
+    char *cwd;
+    char *key;
+    char *sug;
+    char *full;
 } es_probe_entry;
 
-static pid_t g_probe_pid = -1;
+static pthread_t g_probe_threads[ES_PROBE_WORKERS];
+static int g_probe_started = 0;
+static int g_probe_stop_flag = 0;
+static int g_probe_dirty = 0;
+static int g_probe_wake_wfd = -1;
 static int g_probe_req_fd = -1;
 static int g_probe_res_fd = -1;
+static pthread_mutex_t g_probe_mu = PTHREAD_MUTEX_INITIALIZER;
+static pthread_cond_t g_probe_cv = PTHREAD_COND_INITIALIZER;
 static es_probe_entry g_probe_cache[ES_PROBE_CACHE_SIZE];
 static unsigned int g_probe_seq = 0;
 
+static void es_probe_entry_free(es_probe_entry *e) {
+    free(e->cwd);
+    free(e->key);
+    free(e->sug);
+    free(e->full);
+    memset(e, 0, sizeof(*e));
+}
+
 static void es_probe_stop(void) {
-    if (g_probe_req_fd >= 0) {
-        close(g_probe_req_fd);
-        g_probe_req_fd = -1;
+    if (g_probe_started) {
+        pthread_mutex_lock(&g_probe_mu);
+        g_probe_stop_flag = 1;
+        pthread_cond_broadcast(&g_probe_cv);
+        pthread_mutex_unlock(&g_probe_mu);
+        for (int i = 0; i < ES_PROBE_WORKERS; i++) {
+            pthread_join(g_probe_threads[i], NULL);
+        }
+        g_probe_started = 0;
     }
+    pthread_mutex_lock(&g_probe_mu);
+    for (int i = 0; i < ES_PROBE_CACHE_SIZE; i++) {
+        es_probe_entry_free(&g_probe_cache[i]);
+    }
+    g_probe_dirty = 0;
+    g_probe_stop_flag = 0;
+    pthread_mutex_unlock(&g_probe_mu);
+    if (g_probe_wake_wfd >= 0) {
+        close(g_probe_wake_wfd);
+        g_probe_wake_wfd = -1;
+    }
+    g_probe_req_fd = -1;
     if (g_probe_res_fd >= 0) {
         close(g_probe_res_fd);
         g_probe_res_fd = -1;
     }
-    if (g_probe_pid > 0) {
-        kill(g_probe_pid, SIGTERM);
-        int st = 0;
-        waitpid(g_probe_pid, &st, 0);
-        g_probe_pid = -1;
-    }
+    es_trim_heap();
 }
 
 static size_t es_utf8_prev(const char *buf, size_t pos) {
@@ -790,223 +820,203 @@ static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dir
     return 0;
 }
 
-static void es_probe_worker_loop(int rfd, int wfd) {
-    FILE *rfp = fdopen(rfd, "r");
-    FILE *wfp = fdopen(wfd, "w");
-    if (!rfp || !wfp) {
-        _exit(0);
-    }
-    char line[ES_MAX_PATH * 2 + 64];
-    while (fgets(line, sizeof(line), rfp)) {
-        size_t l = strlen(line);
-        while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r')) line[--l] = '\0';
-        char *t1 = strchr(line, '\t');
-        if (!t1) continue;
-        *t1 = '\0';
-        char kind = line[0];
-        if (kind == 'C' || kind == 'S') {
-            char *t2 = strchr(t1 + 1, '\t');
-            if (!t2) continue;
-            *t2 = '\0';
-            char *t3 = strchr(t2 + 1, '\t');
-            if (!t3) continue;
-            *t3 = '\0';
-            int flag = atoi(t1 + 1);
-            const char *cwd = t2 + 1;
-            const char *word = t3 + 1;
+static void *es_probe_thread_main(void *arg) {
+    (void)arg;
+    while (1) {
+        int idx = -1;
+        char kind = 0;
+        int flag = 0;
+        unsigned int seq = 0;
+        char *cwd = NULL;
+        char *word = NULL;
+
+        pthread_mutex_lock(&g_probe_mu);
+        while (!g_probe_stop_flag) {
+            for (int i = 0; i < ES_PROBE_CACHE_SIZE; i++) {
+                if (g_probe_cache[i].kind != 0 && g_probe_cache[i].pending == 1) {
+                    idx = i;
+                    break;
+                }
+            }
+            if (idx >= 0) break;
+            pthread_cond_wait(&g_probe_cv, &g_probe_mu);
+        }
+        if (g_probe_stop_flag || idx < 0) {
+            pthread_mutex_unlock(&g_probe_mu);
+            break;
+        }
+        es_probe_entry *e = &g_probe_cache[idx];
+        e->pending = 2;
+        kind = e->kind;
+        flag = e->flag;
+        seq = e->seq;
+        cwd = e->cwd ? strdup(e->cwd) : strdup("");
+        word = e->key ? strdup(e->key) : strdup("");
+        pthread_mutex_unlock(&g_probe_mu);
+
+        int val = 0;
+        char sug[ES_MAX_SUGGEST];
+        char full[ES_MAX_SUGGEST];
+        sug[0] = '\0';
+        full[0] = '\0';
+        if (cwd && word && word[0]) {
             if (kind == 'C') {
-                int cls = es_probe_classify_sync(cwd, word, flag);
-                fprintf(wfp, "C\t%d\t%s\t%d\n", flag, word, cls);
-            } else {
-                char sug[ES_MAX_SUGGEST];
-                char full[ES_MAX_SUGGEST];
-                int ok = es_probe_suggest_sync(cwd, word, flag, sug, sizeof(sug), full, sizeof(full));
-                fprintf(wfp, "S\t%d\t%s\t%s\t%s\n", flag, word, ok ? sug : "", ok ? full : "");
+                val = es_probe_classify_sync(cwd, word, flag);
+            } else if (kind == 'S') {
+                if (es_probe_suggest_sync(cwd, word, flag, sug, sizeof(sug), full, sizeof(full)) && sug[0]) {
+                    val = 1;
+                }
+            } else if (kind == 'X') {
+                char pbuf[ES_MAX_PATH];
+                const char *p = word;
+                if (word[0] != '/' && cwd[0]) {
+                    snprintf(pbuf, sizeof(pbuf), "%s/%s", cwd, word);
+                    p = pbuf;
+                }
+                val = (access(p, X_OK) == 0) ? 1 : 0;
             }
-            fflush(wfp);
-        } else if (kind == 'X') {
-            char *t2 = strchr(t1 + 1, '\t');
-            if (!t2) continue;
-            *t2 = '\0';
-            const char *cwd = t1 + 1;
-            const char *word = t2 + 1;
-            char full[ES_MAX_PATH];
-            const char *p = word;
-            if (word[0] != '/' && cwd[0]) {
-                snprintf(full, sizeof(full), "%s/%s", cwd, word);
-                p = full;
+        }
+        free(cwd);
+        free(word);
+
+        int notify = 0;
+        pthread_mutex_lock(&g_probe_mu);
+        if (!g_probe_stop_flag && g_probe_cache[idx].seq == seq && g_probe_cache[idx].kind == kind) {
+            es_probe_entry *dst = &g_probe_cache[idx];
+            dst->val = val;
+            if (kind == 'S') {
+                free(dst->sug);
+                free(dst->full);
+                dst->sug = sug[0] ? strdup(sug) : NULL;
+                dst->full = full[0] ? strdup(full) : NULL;
             }
-            int ok = (access(p, X_OK) == 0) ? 1 : 0;
-            fprintf(wfp, "X\t0\t%s\t%d\n", word, ok);
-            fflush(wfp);
+            dst->pending = 0;
+            dst->ready = 1;
+            g_probe_dirty = 1;
+            notify = 1;
+        }
+        pthread_mutex_unlock(&g_probe_mu);
+
+        if (notify && g_probe_wake_wfd >= 0) {
+            char b = '1';
+            ssize_t w = write(g_probe_wake_wfd, &b, 1);
+            (void)w;
         }
     }
-    fclose(rfp);
-    fclose(wfp);
-    _exit(0);
+    return NULL;
 }
 
 static void es_probe_start(void) {
-    if (g_probe_pid > 0) {
+    if (g_probe_started) {
         return;
     }
-    int req[2], res[2];
-    if (pipe(req) != 0) return;
-    if (pipe(res) != 0) {
-        close(req[0]);
-        close(req[1]);
-        return;
-    }
-    pid_t pid = fork();
-    if (pid == 0) {
-        signal(SIGINT, SIG_DFL);
-        signal(SIGTERM, SIG_DFL);
-        close(req[1]);
-        close(res[0]);
-        es_probe_worker_loop(req[0], res[1]);
-        _exit(0);
-    }
-    if (pid < 0) {
-        close(req[0]);
-        close(req[1]);
-        close(res[0]);
-        close(res[1]);
-        return;
-    }
-    close(req[0]);
-    close(res[1]);
-    fcntl(req[1], F_SETFL, O_NONBLOCK);
-    fcntl(res[0], F_SETFL, O_NONBLOCK);
-    fcntl(req[1], F_SETFD, FD_CLOEXEC);
-    fcntl(res[0], F_SETFD, FD_CLOEXEC);
-    g_probe_pid = pid;
-    g_probe_req_fd = req[1];
-    g_probe_res_fd = res[0];
-}
+    int fds[2];
+    if (pipe(fds) != 0) return;
+    fcntl(fds[0], F_SETFL, O_NONBLOCK);
+    fcntl(fds[1], F_SETFL, O_NONBLOCK);
+    fcntl(fds[0], F_SETFD, FD_CLOEXEC);
+    fcntl(fds[1], F_SETFD, FD_CLOEXEC);
+    g_probe_res_fd = fds[0];
+    g_probe_wake_wfd = fds[1];
+    g_probe_req_fd = fds[1];
+    g_probe_stop_flag = 0;
+    g_probe_dirty = 0;
 
-static void es_probe_send(char kind, int flag, const char *cwd, const char *word) {
-    if (g_probe_req_fd < 0 || !word || strchr(word, '\t') || strchr(word, '\n')) {
-        return;
+    pthread_attr_t attr;
+    pthread_attr_init(&attr);
+    pthread_attr_setstacksize(&attr, ES_PROBE_STACK_SIZE);
+    int created = 0;
+    for (int i = 0; i < ES_PROBE_WORKERS; i++) {
+        if (pthread_create(&g_probe_threads[i], &attr, es_probe_thread_main, NULL) == 0) {
+            created++;
+        }
     }
-    char req[ES_MAX_PATH * 2 + 64];
-    int rn;
-    if (kind == 'X') {
-        rn = snprintf(req, sizeof(req), "X\t%s\t%s\n", cwd, word);
+    pthread_attr_destroy(&attr);
+    if (created == ES_PROBE_WORKERS) {
+        g_probe_started = 1;
     } else {
-        rn = snprintf(req, sizeof(req), "%c\t%d\t%s\t%s\n", kind, flag, cwd, word);
-    }
-    if (rn > 0 && (size_t)rn < sizeof(req)) {
-        ssize_t w = write(g_probe_req_fd, req, (size_t)rn);
-        (void)w;
+        pthread_mutex_lock(&g_probe_mu);
+        g_probe_stop_flag = 1;
+        pthread_cond_broadcast(&g_probe_cv);
+        pthread_mutex_unlock(&g_probe_mu);
+        for (int i = 0; i < created; i++) {
+            pthread_join(g_probe_threads[i], NULL);
+        }
+        close(fds[0]);
+        close(fds[1]);
+        g_probe_res_fd = -1;
+        g_probe_wake_wfd = -1;
+        g_probe_req_fd = -1;
     }
 }
 
-static es_probe_entry *es_probe_slot(char kind, int flag, const char *cwd, const char *word) {
+static es_probe_entry *es_probe_slot_locked(char kind, int flag, const char *cwd, const char *word) {
     int free_idx = -1;
     int oldest_idx = 0;
     unsigned int oldest_seq = (unsigned int)-1;
     for (int i = 0; i < ES_PROBE_CACHE_SIZE; i++) {
         es_probe_entry *e = &g_probe_cache[i];
-        if (e->kind == kind && e->flag == flag && strcmp(e->key, word) == 0 && strcmp(e->cwd, cwd) == 0) {
+        if (e->kind == kind && e->flag == flag &&
+            e->key && strcmp(e->key, word) == 0 &&
+            e->cwd && strcmp(e->cwd, cwd) == 0) {
             e->seq = ++g_probe_seq;
             return e;
         }
         if (e->kind == 0 && free_idx < 0) free_idx = i;
-        if (e->seq < oldest_seq) {
+        if (e->pending != 2 && e->seq < oldest_seq) {
             oldest_seq = e->seq;
             oldest_idx = i;
         }
     }
     int idx = free_idx >= 0 ? free_idx : oldest_idx;
     es_probe_entry *e = &g_probe_cache[idx];
-    memset(e, 0, sizeof(*e));
+    es_probe_entry_free(e);
     e->kind = kind;
     e->flag = flag;
     e->seq = ++g_probe_seq;
-    snprintf(e->cwd, sizeof(e->cwd), "%s", cwd);
-    snprintf(e->key, sizeof(e->key), "%s", word);
+    e->cwd = strdup(cwd ? cwd : "");
+    e->key = strdup(word ? word : "");
     return e;
 }
 
 static int es_probe_query(char kind, int flag, const char *word, int *out_val, char *out_sug, size_t sug_sz, char *out_full, size_t full_sz) {
-    if (!g_es.interactive || g_probe_req_fd < 0 || !word || !word[0]) {
+    if (!g_es.interactive || !g_probe_started || !word || !word[0]) {
         return 0;
     }
-    char cwd[ES_MAX_PATH] = "";
+    char cwd[ES_MAX_PATH];
     if (!getcwd(cwd, sizeof(cwd))) cwd[0] = '\0';
-    es_probe_entry *e = es_probe_slot(kind, flag, cwd, word);
+    int ret = 0;
+    int wake = 0;
+    pthread_mutex_lock(&g_probe_mu);
+    es_probe_entry *e = es_probe_slot_locked(kind, flag, cwd, word);
     if (e->ready) {
         if (out_val) *out_val = e->val;
-        if (out_sug && sug_sz > 0) snprintf(out_sug, sug_sz, "%s", e->sug);
-        if (out_full && full_sz > 0) snprintf(out_full, full_sz, "%s", e->full);
-        return 1;
-    }
-    if (!e->pending) {
+        if (out_sug && sug_sz > 0) snprintf(out_sug, sug_sz, "%s", e->sug ? e->sug : "");
+        if (out_full && full_sz > 0) snprintf(out_full, full_sz, "%s", e->full ? e->full : "");
+        ret = 1;
+    } else if (!e->pending) {
         e->pending = 1;
-        es_probe_send(kind, flag, cwd, word);
+        wake = 1;
     }
-    return 0;
+    if (wake) {
+        pthread_cond_signal(&g_probe_cv);
+    }
+    pthread_mutex_unlock(&g_probe_mu);
+    return ret;
 }
 
 static int es_probe_drain(void) {
-    static char rbuf[ES_MAX_PATH * 4];
-    static size_t rlen = 0;
     if (g_probe_res_fd < 0) return 0;
-    int updated = 0;
-    while (1) {
-        if (rlen + 1 >= sizeof(rbuf)) {
-            rlen = 0;
-            rbuf[0] = '\0';
-        }
-        ssize_t n = read(g_probe_res_fd, rbuf + rlen, sizeof(rbuf) - rlen - 1);
-        if (n <= 0) break;
-        rlen += (size_t)n;
-        rbuf[rlen] = '\0';
-        char *start = rbuf;
-        char *nl;
-        while ((nl = strchr(start, '\n')) != NULL) {
-            *nl = '\0';
-            char *t1 = strchr(start, '\t');
-            char *t2 = t1 ? strchr(t1 + 1, '\t') : NULL;
-            char *t3 = t2 ? strchr(t2 + 1, '\t') : NULL;
-            if (t1 && t2 && t3) {
-                *t1 = '\0';
-                *t2 = '\0';
-                *t3 = '\0';
-                char kind = start[0];
-                int flag = atoi(t1 + 1);
-                const char *word = t2 + 1;
-                const char *res = t3 + 1;
-                for (int i = 0; i < ES_PROBE_CACHE_SIZE; i++) {
-                    es_probe_entry *e = &g_probe_cache[i];
-                    if (e->kind == kind && e->flag == flag && strcmp(e->key, word) == 0) {
-                        if (kind == 'S') {
-                            char *t4 = strchr(t3 + 1, '\t');
-                            if (t4) {
-                                *t4 = '\0';
-                                snprintf(e->sug, sizeof(e->sug), "%s", res);
-                                snprintf(e->full, sizeof(e->full), "%s", t4 + 1);
-                            } else {
-                                snprintf(e->sug, sizeof(e->sug), "%s", res);
-                                e->full[0] = '\0';
-                            }
-                            e->val = res[0] ? 1 : 0;
-                        } else {
-                            e->val = atoi(res);
-                        }
-                        e->pending = 0;
-                        e->ready = 1;
-                        updated = 1;
-                    }
-                }
-            }
-            start = nl + 1;
-        }
-        size_t rem = rlen - (size_t)(start - rbuf);
-        if (rem > 0) memmove(rbuf, start, rem);
-        rlen = rem;
-        rbuf[rlen] = '\0';
+    char tmp[64];
+    while (read(g_probe_res_fd, tmp, sizeof(tmp)) > 0) {
     }
+    int updated = 0;
+    pthread_mutex_lock(&g_probe_mu);
+    if (g_probe_dirty) {
+        updated = 1;
+        g_probe_dirty = 0;
+    }
+    pthread_mutex_unlock(&g_probe_mu);
     return updated;
 }
 
