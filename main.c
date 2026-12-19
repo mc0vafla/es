@@ -98,6 +98,9 @@
 #define ES_COL_PROMPT_OK "\x1b[93m"
 #define ES_COL_PROMPT_ERR "\x1b[91m"
 #define ES_COL_RPROMPT "\x1b[93m"
+#define ES_COL_TAB_ITEM "\x1b[38;5;246m"
+#define ES_COL_TAB_DIR "\x1b[38;5;110m"
+#define ES_COL_TAB_SEL "\x1b[48;5;238;97;1m"
 
 #define ES_ICO_DIR ""
 #define ES_ICO_FILE ""
@@ -2232,6 +2235,9 @@ static int read_key(void) {
         } else if (strcmp((char *)seq, "127;5u") == 0 || strcmp((char *)seq, "8;5u") == 0 ||
                    strcmp((char *)seq, "27;5;127~") == 0 || strcmp((char *)seq, "27;5;8~") == 0) {
             return ES_KEY_CTRL_BACKSPACE;
+        } else if (strcmp((char *)seq, "1;2Z") == 0 || strcmp((char *)seq, "9;2u") == 0 ||
+                   strcmp((char *)seq, "9;2:1u") == 0 || strcmp((char *)seq, "27;2;9~") == 0) {
+            return ES_KEY_SHIFT_TAB;
         }
     } else if (seq[0] == 'O') {
         if (read_byte_raw(&seq[1]) <= 0) {
@@ -3024,9 +3030,9 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
                 int pad = col_w - 2 - vis - (trunc ? 1 : 0);
                 if (pad < 0) pad = 0;
                 if (selected) {
-                    n += (size_t)snprintf(frame + n, frame_sz - n, "%s%s ", ES_COL_REVERSE, ES_COL_BOLD);
+                    n += (size_t)snprintf(frame + n, frame_sz - n, "%s ", ES_COL_TAB_SEL);
                 } else {
-                    n += (size_t)snprintf(frame + n, frame_sz - n, " ");
+                    n += (size_t)snprintf(frame + n, frame_sz - n, "%s ", ES_COL_TAB_ITEM);
                 }
                 size_t i = 0;
                 while (i < show_len && n + 64 < frame_sz) {
@@ -3034,12 +3040,13 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
                         size_t mlen = qlen;
                         if (i + mlen > show_len) mlen = show_len - i;
                         if (selected) {
-                            n += (size_t)snprintf(frame + n, frame_sz - n, "%s%s%.*s%s%s%s",
+                            n += (size_t)snprintf(frame + n, frame_sz - n, "%s%s%.*s%s%s",
                                                   ES_COL_YELLOW, ES_COL_UNDERLINE, (int)mlen, entry + i,
-                                                  ES_COL_NO_UNDERLINE, ES_COL_REVERSE, ES_COL_BOLD);
+                                                  ES_COL_NO_UNDERLINE, ES_COL_TAB_SEL);
                         } else {
-                            n += (size_t)snprintf(frame + n, frame_sz - n, "%s%s%.*s%s",
-                                                  ES_COL_CYAN, ES_COL_BOLD, (int)mlen, entry + i, ES_COL_RESET);
+                            n += (size_t)snprintf(frame + n, frame_sz - n, "%s%s%.*s%s%s",
+                                                  ES_COL_CYAN, ES_COL_BOLD, (int)mlen, entry + i,
+                                                  ES_COL_RESET, ES_COL_TAB_ITEM);
                         }
                         i += mlen;
                     } else {
@@ -3054,12 +3061,8 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
                 if (trunc && n + 16 < frame_sz) {
                     n += (size_t)snprintf(frame + n, frame_sz - n, "…");
                 }
-                if (selected) {
-                    n += (size_t)snprintf(frame + n, frame_sz - n, " %s%*s",
-                                          ES_COL_RESET, pad, "");
-                } else {
-                    n += (size_t)snprintf(frame + n, frame_sz - n, "%*s", pad + 1, "");
-                }
+                n += (size_t)snprintf(frame + n, frame_sz - n, " %s%*s",
+                                      ES_COL_RESET, pad, "");
             }
         }
 
@@ -3224,26 +3227,46 @@ static void replace_word_in_buf(char *buf, size_t buf_sz, size_t *len, size_t *p
     insert_str(buf, buf_sz, len, pos, rep);
 }
 
+static size_t es_utf8_fit_cols(const char *s, size_t slen, int max_cols, int *out_cols) {
+    size_t i = 0;
+    int cols = 0;
+    while (i < slen) {
+        size_t clen = 1;
+        unsigned int cp = es_utf8_cp_at(s + i, slen - i, &clen);
+        if (clen == 0) break;
+        int cw = es_cp_width(cp);
+        if (cw < 0) cw = 0;
+        if (cols + cw > max_cols) {
+            break;
+        }
+        cols += cw;
+        i += clen;
+    }
+    if (out_cols) *out_cols = cols;
+    return i;
+}
+
 static void draw_tab_pager(const char *prompt, const char *rprompt, const char *buf, size_t len, size_t pos,
                            char **matches, int mcount, int sel) {
     refresh_line(prompt, rprompt, buf, len, pos, 0);
     int plen = visible_len(prompt);
     int cols_term = term_cols();
-    int max_len = 0;
+    if (cols_term < 10) cols_term = 10;
+    int max_w = 0;
     for (int i = 0; i < mcount; i++) {
-        int ml = (int)strlen(matches[i]);
-        if (ml > max_len) {
-            max_len = ml;
+        int mw = es_utf8_vis_prefix(matches[i], strlen(matches[i]));
+        if (mw > max_w) {
+            max_w = mw;
         }
     }
-    int col_w = max_len + 2;
+    int col_w = max_w + 2;
     if (col_w < 8) {
         col_w = 8;
     }
-    if (col_w > cols_term) {
-        col_w = cols_term;
+    if (col_w > cols_term - 1) {
+        col_w = cols_term - 1;
     }
-    int ncols = cols_term / col_w;
+    int ncols = (cols_term - 1) / col_w;
     if (ncols < 1) {
         ncols = 1;
     }
@@ -3255,15 +3278,20 @@ static void draw_tab_pager(const char *prompt, const char *rprompt, const char *
         start_row = sel_row - vis_rows + 1;
     }
 
-    size_t frame_cap = (size_t)vis_rows * (size_t)(cols_term + 64) + 512;
+    size_t frame_cap = (size_t)vis_rows * (size_t)(cols_term * 4 + 64) + 512;
     if (frame_cap < 4096) frame_cap = 4096;
     char *frame = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, frame_cap);
     if (!frame) return;
     frame_cap = g_es.render_out_cap;
     size_t n = 0;
+    int down_to_end = g_prev_end_row - g_prev_cursor_row;
+    if (down_to_end > 0) {
+        n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dB", down_to_end);
+    }
     n += (size_t)snprintf(frame + n, frame_cap - n, "\r\n\x1b[J");
     for (int r = 0; r < vis_rows && n + 256 < frame_cap; r++) {
         int row = start_row + r;
+        int row_used = 0;
         if (r > 0) {
             n += (size_t)snprintf(frame + n, frame_cap - n, "\r\n");
         }
@@ -3273,33 +3301,44 @@ static void draw_tab_pager(const char *prompt, const char *rprompt, const char *
                 break;
             }
             const char *m = matches[idx];
-            int mlen = (int)strlen(m);
-            int pad = col_w - mlen;
-            if (pad < 1) {
-                pad = 1;
+            size_t mlen = strlen(m);
+            int max_draw = cols_term - 1 - row_used;
+            if (max_draw <= 0) {
+                break;
             }
-            int max_draw = cols_term > 1 ? cols_term - 1 : 1;
-            int draw_len = mlen < max_draw ? mlen : max_draw;
+            int cell_max = col_w < max_draw ? col_w : max_draw;
+            int draw_cols = 0;
+            size_t draw_bytes = es_utf8_fit_cols(m, mlen, cell_max, &draw_cols);
+            int pad = col_w - draw_cols;
+            if (pad < 0) pad = 0;
+            if (draw_cols + pad > max_draw) pad = max_draw - draw_cols;
             if (idx == sel) {
                 n += (size_t)snprintf(frame + n, frame_cap - n, "%s%.*s%s%*s",
-                                      ES_COL_REVERSE, draw_len, m, ES_COL_RESET, pad, "");
+                                      ES_COL_TAB_SEL, (int)draw_bytes, m, ES_COL_RESET, pad, "");
             } else {
-                const char *col = (mlen > 0 && m[mlen - 1] == '/') ? ES_COL_BLUE : ES_COL_RESET;
+                const char *col = (mlen > 0 && m[mlen - 1] == '/') ? ES_COL_TAB_DIR : ES_COL_TAB_ITEM;
                 n += (size_t)snprintf(frame + n, frame_cap - n, "%s%.*s%s%*s",
-                                      col, draw_len, m, ES_COL_RESET, pad, "");
+                                      col, (int)draw_bytes, m, ES_COL_RESET, pad, "");
             }
+            row_used += draw_cols + pad;
         }
     }
-    int cur_col = plen + es_utf8_vis_prefix(buf, pos) + 1;
-    n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dA\r\x1b[%dG", vis_rows, cur_col);
+    int up_rows = vis_rows + down_to_end;
+    int cur_vis = es_utf8_vis_prefix(buf, pos);
+    int cur_col = ((plen + cur_vis) % cols_term) + 1;
+    n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dA\r\x1b[%dG", up_rows, cur_col);
     ssize_t w = write(STDOUT_FILENO, frame, n);
     (void)w;
 }
 
 static void clear_tab_pager(void) {
-    const char *seq = "\x1b[1B\r\x1b[J\x1b[1A";
-    ssize_t w = write(STDOUT_FILENO, seq, strlen(seq));
-    (void)w;
+    int step = (g_prev_end_row - g_prev_cursor_row) + 1;
+    char seq[64];
+    int sn = snprintf(seq, sizeof(seq), "\x1b[%dB\r\x1b[J\x1b[%dA", step, step);
+    if (sn > 0) {
+        ssize_t w = write(STDOUT_FILENO, seq, (size_t)sn);
+        (void)w;
+    }
 }
 
 static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t buf_sz, size_t *len, size_t *pos, int reverse) {
@@ -3522,15 +3561,15 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
     int cols_term = term_cols();
     int max_len = 0;
     for (int i = 0; i < mcount; i++) {
-        int ml = (int)strlen(matches[i]);
+        int ml = es_utf8_vis_prefix(matches[i], strlen(matches[i]));
         if (ml > max_len) {
             max_len = ml;
         }
     }
     int col_w = max_len + 2;
     if (col_w < 8) col_w = 8;
-    if (col_w > cols_term) col_w = cols_term;
-    int ncols = cols_term / col_w;
+    if (col_w > cols_term - 1) col_w = cols_term - 1;
+    int ncols = (cols_term - 1) / col_w;
     if (ncols < 1) ncols = 1;
 
     replace_word_in_buf(buf, buf_sz, len, pos, start, matches[sel]);
