@@ -414,6 +414,11 @@ static int es_exec_line(const char *line);
 static void es_build_prompt(char *out, size_t out_sz);
 static void es_build_rprompt(char *out, size_t out_sz);
 static int es_run_ls(int argc, char **argv);
+static int cd_to(const char *target);
+static void es_maybe_auto_ls(void);
+static int es_cp_width(unsigned int cp);
+static unsigned int es_utf8_cp_at(const char *s, size_t max_len, size_t *step);
+static int es_smart_prefix(const char *str, const char *prefix, size_t plen);
 
 static void ensure_dir(const char *path) {
     mkdir(path, 0755);
@@ -572,6 +577,7 @@ typedef struct {
     char cwd[ES_MAX_PATH];
     char key[ES_MAX_PATH];
     char sug[ES_MAX_SUGGEST];
+    char full[ES_MAX_SUGGEST];
 } es_probe_entry;
 
 static pid_t g_probe_pid = -1;
@@ -595,6 +601,60 @@ static void es_probe_stop(void) {
         waitpid(g_probe_pid, &st, 0);
         g_probe_pid = -1;
     }
+}
+
+static size_t es_utf8_prev(const char *buf, size_t pos) {
+    if (pos == 0) return 0;
+    size_t p = pos - 1;
+    while (p > 0 && ((unsigned char)buf[p] & 0xC0) == 0x80) p--;
+    return p;
+}
+
+static size_t es_utf8_next(const char *buf, size_t len, size_t pos) {
+    if (pos >= len) return len;
+    unsigned char c = (unsigned char)buf[pos];
+    size_t cl = 1;
+    if ((c & 0x80) == 0) cl = 1;
+    else if ((c & 0xE0) == 0xC0) cl = 2;
+    else if ((c & 0xF0) == 0xE0) cl = 3;
+    else if ((c & 0xF8) == 0xF0) cl = 4;
+    return (pos + cl <= len) ? pos + cl : len;
+}
+
+static int es_utf8_vis_prefix(const char *buf, size_t pos) {
+    int vis = 0;
+    for (size_t i = 0; i < pos && buf[i]; ) {
+        size_t step = 0;
+        unsigned int cp = es_utf8_cp_at(buf + i, pos - i, &step);
+        if (step == 0) break;
+        vis += es_cp_width(cp);
+        i += step;
+    }
+    return vis;
+}
+
+static int es_utf8_ci_prefix(const char *str, const char *prefix, size_t plen) {
+    return es_smart_prefix(str, prefix, plen);
+}
+
+static int es_needs_path_escape(unsigned char c) {
+    return c == ' ' || c == '\t' || c == '\'' || c == '"' || c == '\\' ||
+           c == '(' || c == ')' || c == '$' || c == '&' || c == ';' ||
+           c == '|' || c == '<' || c == '>' || c == '*' || c == '?' ||
+           c == '[' || c == ']';
+}
+
+static void es_escape_path_word(const char *src, char *dst, size_t dst_sz) {
+    size_t j = 0;
+    for (size_t i = 0; src[i] && j + 2 < dst_sz; i++) {
+        unsigned char c = (unsigned char)src[i];
+        if (es_needs_path_escape(c)) {
+            if (j + 3 >= dst_sz) break;
+            dst[j++] = '\\';
+        }
+        dst[j++] = (char)c;
+    }
+    dst[j] = '\0';
 }
 
 static int es_probe_classify_sync(const char *cwd, const char *word, int dirs_only) {
@@ -641,7 +701,7 @@ static int es_probe_classify_sync(const char *cwd, const char *word, int dirs_on
     while ((de = readdir(dp)) != NULL) {
         if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
         if (base[0] != '.' && de->d_name[0] == '.') continue;
-        if (strncasecmp(de->d_name, base, blen) == 0) {
+        if (es_utf8_ci_prefix(de->d_name, base, blen)) {
             if (dirs_only) {
                 char full[ES_MAX_PATH];
                 if (strcmp(dir, "/") == 0) snprintf(full, sizeof(full), "/%s", de->d_name);
@@ -660,8 +720,9 @@ static int es_probe_classify_sync(const char *cwd, const char *word, int dirs_on
     return found ? 3 : 0;
 }
 
-static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dirs, char *out, size_t out_sz) {
+static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dirs, char *out, size_t out_sz, char *out_full, size_t full_sz) {
     out[0] = '\0';
+    if (out_full && full_sz > 0) out_full[0] = '\0';
     size_t wlen = strlen(word);
     if (wlen == 0 || wlen >= ES_MAX_PATH) return 0;
     char dpath[ES_MAX_PATH];
@@ -701,14 +762,21 @@ static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dir
             struct dirent *de;
             while ((de = readdir(d))) {
                 if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
-                if (strncasecmp(de->d_name, base, blen) == 0 && strlen(de->d_name) > blen) {
+                if (es_utf8_ci_prefix(de->d_name, base, blen) && strlen(de->d_name) > blen) {
                     char full[ES_MAX_PATH];
+                    char esc[ES_MAX_SUGGEST - 2];
                     struct stat st;
                     int is_dir = 0;
                     snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
                     if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) is_dir = 1;
                     if (only_dirs && !is_dir) continue;
-                    snprintf(out, out_sz, "%s%s", de->d_name + blen, is_dir ? "/" : "");
+                    es_escape_path_word(de->d_name + blen, esc, sizeof(esc));
+                    snprintf(out, out_sz, "%s%s", esc, is_dir ? "/" : "");
+                    if (out_full && full_sz > 0) {
+                        char fesc[ES_MAX_SUGGEST - 2];
+                        es_escape_path_word(de->d_name, fesc, sizeof(fesc));
+                        snprintf(out_full, full_sz, "%s%s", fesc, is_dir ? "/" : "");
+                    }
                     closedir(d);
                     return 1;
                 }
@@ -748,8 +816,9 @@ static void es_probe_worker_loop(int rfd, int wfd) {
                 fprintf(wfp, "C\t%d\t%s\t%d\n", flag, word, cls);
             } else {
                 char sug[ES_MAX_SUGGEST];
-                int ok = es_probe_suggest_sync(cwd, word, flag, sug, sizeof(sug));
-                fprintf(wfp, "S\t%d\t%s\t%s\n", flag, word, ok ? sug : "");
+                char full[ES_MAX_SUGGEST];
+                int ok = es_probe_suggest_sync(cwd, word, flag, sug, sizeof(sug), full, sizeof(full));
+                fprintf(wfp, "S\t%d\t%s\t%s\t%s\n", flag, word, ok ? sug : "", ok ? full : "");
             }
             fflush(wfp);
         } else if (kind == 'X') {
@@ -856,8 +925,8 @@ static es_probe_entry *es_probe_slot(char kind, int flag, const char *cwd, const
     return e;
 }
 
-static int es_probe_query(char kind, int flag, const char *word, int *out_val, char *out_sug, size_t sug_sz) {
-    if (!g_es.interactive || g_probe_req_fd < 0) {
+static int es_probe_query(char kind, int flag, const char *word, int *out_val, char *out_sug, size_t sug_sz, char *out_full, size_t full_sz) {
+    if (!g_es.interactive || g_probe_req_fd < 0 || !word || !word[0]) {
         return 0;
     }
     char cwd[ES_MAX_PATH] = "";
@@ -866,6 +935,7 @@ static int es_probe_query(char kind, int flag, const char *word, int *out_val, c
     if (e->ready) {
         if (out_val) *out_val = e->val;
         if (out_sug && sug_sz > 0) snprintf(out_sug, sug_sz, "%s", e->sug);
+        if (out_full && full_sz > 0) snprintf(out_full, full_sz, "%s", e->full);
         return 1;
     }
     if (!e->pending) {
@@ -881,6 +951,10 @@ static int es_probe_drain(void) {
     if (g_probe_res_fd < 0) return 0;
     int updated = 0;
     while (1) {
+        if (rlen + 1 >= sizeof(rbuf)) {
+            rlen = 0;
+            rbuf[0] = '\0';
+        }
         ssize_t n = read(g_probe_res_fd, rbuf + rlen, sizeof(rbuf) - rlen - 1);
         if (n <= 0) break;
         rlen += (size_t)n;
@@ -904,7 +978,15 @@ static int es_probe_drain(void) {
                     es_probe_entry *e = &g_probe_cache[i];
                     if (e->kind == kind && e->flag == flag && strcmp(e->key, word) == 0) {
                         if (kind == 'S') {
-                            snprintf(e->sug, sizeof(e->sug), "%s", res);
+                            char *t4 = strchr(t3 + 1, '\t');
+                            if (t4) {
+                                *t4 = '\0';
+                                snprintf(e->sug, sizeof(e->sug), "%s", res);
+                                snprintf(e->full, sizeof(e->full), "%s", t4 + 1);
+                            } else {
+                                snprintf(e->sug, sizeof(e->sug), "%s", res);
+                                e->full[0] = '\0';
+                            }
                             e->val = res[0] ? 1 : 0;
                         } else {
                             e->val = atoi(res);
@@ -1190,19 +1272,92 @@ static void es_record_dir(const char *path) {
     }
 }
 
+static int es_cp_is_upper(unsigned int cp) {
+    return (cp >= 'A' && cp <= 'Z') || (cp >= 0x0410 && cp <= 0x042F) || cp == 0x0401;
+}
+
+static unsigned int es_cp_lower(unsigned int cp) {
+    if (cp >= 'A' && cp <= 'Z') return cp + 32;
+    if (cp >= 0x0410 && cp <= 0x042F) return cp + 0x20;
+    if (cp == 0x0401) return 0x0451;
+    return cp;
+}
+
+static int es_has_upper(const char *s, size_t len) {
+    for (size_t i = 0; i < len && s[i]; ) {
+        size_t step = 0;
+        unsigned int cp = es_utf8_cp_at(s + i, len - i, &step);
+        if (step == 0) break;
+        if (es_cp_is_upper(cp)) return 1;
+        i += step;
+    }
+    return 0;
+}
+
+static int es_smart_prefix(const char *str, const char *prefix, size_t plen) {
+    if (plen == 0) return 1;
+    if (!str) return 0;
+    int cs = es_has_upper(prefix, plen);
+    size_t si = 0, pi = 0;
+    size_t slen = strlen(str);
+    while (pi < plen) {
+        if (si >= slen) return 0;
+        size_t sstep = 0, pstep = 0;
+        unsigned int sc = es_utf8_cp_at(str + si, slen - si, &sstep);
+        unsigned int pc = es_utf8_cp_at(prefix + pi, plen - pi, &pstep);
+        if (sstep == 0 || pstep == 0) return 0;
+        if (!cs) {
+            sc = es_cp_lower(sc);
+            pc = es_cp_lower(pc);
+        }
+        if (sc != pc) return 0;
+        si += sstep;
+        pi += pstep;
+    }
+    return 1;
+}
+
+static int es_smart_eq(const char *a, const char *query) {
+    if (!a || !query) return 0;
+    size_t qlen = strlen(query);
+    if (!es_has_upper(query, qlen)) {
+        return es_smart_prefix(a, query, qlen) && strlen(a) == qlen;
+    }
+    return strcmp(a, query) == 0;
+}
+
 static int ci_contains(const char *hay, const char *needle) {
     if (!needle || !*needle) {
         return 1;
     }
+    if (!hay || !*hay) {
+        return 0;
+    }
     size_t nlen = strlen(needle);
-    for (const char *p = hay; *p; p++) {
-        size_t i = 0;
-        while (i < nlen && p[i] && tolower((unsigned char)p[i]) == tolower((unsigned char)needle[i])) {
-            i++;
+    size_t hlen = strlen(hay);
+    int cs = es_has_upper(needle, nlen);
+    for (size_t i = 0; i < hlen; ) {
+        size_t si = i, pi = 0;
+        int match = 1;
+        while (pi < nlen) {
+            if (si >= hlen) { match = 0; break; }
+            size_t sstep = 0, pstep = 0;
+            unsigned int sc = es_utf8_cp_at(hay + si, hlen - si, &sstep);
+            unsigned int pc = es_utf8_cp_at(needle + pi, nlen - pi, &pstep);
+            if (sstep == 0 || pstep == 0) { match = 0; break; }
+            if (!cs) {
+                sc = es_cp_lower(sc);
+                pc = es_cp_lower(pc);
+            }
+            if (sc != pc) { match = 0; break; }
+            si += sstep;
+            pi += pstep;
         }
-        if (i == nlen) {
-            return 1;
-        }
+        if (match) return 1;
+        size_t step = 0;
+        es_utf8_cp_at(hay + i, hlen - i, &step);
+        if (step == 0) break;
+        i += step;
     }
     return 0;
 }
@@ -1259,9 +1414,9 @@ static const char *es_find_dir(const char *query) {
         long age = now - e->last_ts;
         double recency = age < 3600 ? 4.0 : (age < 86400 ? 2.0 : (age < 604800 ? 1.5 : 1.0));
         double bonus = 1.0;
-        if (strcasecmp(base, query) == 0) {
+        if (es_smart_eq(base, query)) {
             bonus = 4.0;
-        } else if (strncasecmp(base, query, qlen) == 0) {
+        } else if (es_smart_prefix(base, query, qlen)) {
             bonus = 2.0;
         }
         double rank = (double)e->score * recency * bonus;
@@ -1928,23 +2083,79 @@ static int term_cols(void) {
     return ES_DEFAULT_TERM_COLS;
 }
 
+static int es_cp_width(unsigned int cp) {
+    if (cp == 0) return 0;
+    if ((cp >= 0x0300 && cp <= 0x036F) || (cp >= 0xFE00 && cp <= 0xFE0F) || cp == 0x200D) return 0;
+    if ((cp >= 0x1100 && cp <= 0x115F) ||
+        (cp >= 0x2329 && cp <= 0x232A) ||
+        (cp >= 0x2E80 && cp <= 0x303E) ||
+        (cp >= 0x3040 && cp <= 0xA4CF) ||
+        (cp >= 0xAC00 && cp <= 0xD7A3) ||
+        (cp >= 0xF900 && cp <= 0xFAFF) ||
+        (cp >= 0xFE10 && cp <= 0xFE19) ||
+        (cp >= 0xFE30 && cp <= 0xFE6F) ||
+        (cp >= 0xFF01 && cp <= 0xFF60) ||
+        (cp >= 0xFFE0 && cp <= 0xFFE6) ||
+        (cp >= 0x1F300 && cp <= 0x1FAFF) ||
+        (cp >= 0x20000 && cp <= 0x2FFFD) ||
+        (cp >= 0x30000 && cp <= 0x3FFFD)) {
+        return 2;
+    }
+    return 1;
+}
+
+static unsigned int es_utf8_cp_at(const char *s, size_t max_len, size_t *step) {
+    if (max_len == 0 || !s || !*s) {
+        *step = 0;
+        return 0;
+    }
+    unsigned char c = (unsigned char)s[0];
+    if (c < 0x80) {
+        *step = 1;
+        return c;
+    }
+    if ((c & 0xE0) == 0xC0 && max_len >= 2) {
+        *step = 2;
+        return ((unsigned int)(c & 0x1F) << 6) | (unsigned int)((unsigned char)s[1] & 0x3F);
+    }
+    if ((c & 0xF0) == 0xE0 && max_len >= 3) {
+        *step = 3;
+        return ((unsigned int)(c & 0x0F) << 12) |
+               ((unsigned int)((unsigned char)s[1] & 0x3F) << 6) |
+               (unsigned int)((unsigned char)s[2] & 0x3F);
+    }
+    if ((c & 0xF8) == 0xF0 && max_len >= 4) {
+        *step = 4;
+        return ((unsigned int)(c & 0x07) << 18) |
+               ((unsigned int)((unsigned char)s[1] & 0x3F) << 12) |
+               ((unsigned int)((unsigned char)s[2] & 0x3F) << 6) |
+               (unsigned int)((unsigned char)s[3] & 0x3F);
+    }
+    *step = 1;
+    return c;
+}
+
 static int visible_len(const char *s) {
     int len = 0;
     int in_esc = 0;
-    for (const unsigned char *p = (const unsigned char *)s; *p; p++) {
+    size_t slen = strlen(s);
+    for (size_t i = 0; i < slen; ) {
+        unsigned char c = (unsigned char)s[i];
         if (in_esc) {
-            if (*p == 'm' || isalpha(*p)) {
-                in_esc = 0;
-            }
+            if (c == 'm' || isalpha(c)) in_esc = 0;
+            i++;
             continue;
         }
-        if (*p == ES_KEY_ESC && *(p + 1) == '[') {
+        if (c == ES_KEY_ESC && i + 1 < slen && s[i + 1] == '[') {
             in_esc = 1;
+            i += 2;
             continue;
         }
-        if ((*p & 0xC0) != 0x80) {
-            len++;
-        }
+        size_t step = 0;
+        unsigned int cp = es_utf8_cp_at(s + i, slen - i, &step);
+        if (step == 0) break;
+        len += es_cp_width(cp);
+        i += step;
     }
     return len;
 }
@@ -2038,25 +2249,28 @@ static int read_key(void) {
     return ES_KEY_ESC;
 }
 
-static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t out_sz) {
+static int find_bin_suggestion_ex(const char *prefix, size_t len, char *out, size_t out_sz, char *out_rep, size_t rep_sz) {
     if (len == 0 || strchr(prefix, ' ') || strchr(prefix, '\t') || strchr(prefix, '/')) {
         return 0;
     }
     for (int i = 0; i < g_es.alias_count; i++) {
-        if (strncasecmp(g_es.aliases[i].name, prefix, len) == 0 && strlen(g_es.aliases[i].name) > len) {
+        if (es_smart_prefix(g_es.aliases[i].name, prefix, len) && strlen(g_es.aliases[i].name) > len) {
             snprintf(out, out_sz, "%s", g_es.aliases[i].name + len);
+            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.aliases[i].name);
             return 1;
         }
     }
     for (int i = 0; i < g_es.func_count; i++) {
-        if (strncasecmp(g_es.funcs[i].name, prefix, len) == 0 && strlen(g_es.funcs[i].name) > len) {
+        if (es_smart_prefix(g_es.funcs[i].name, prefix, len) && strlen(g_es.funcs[i].name) > len) {
             snprintf(out, out_sz, "%s", g_es.funcs[i].name + len);
+            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.funcs[i].name);
             return 1;
         }
     }
     for (int i = 0; k_builtins[i]; i++) {
-        if (strncasecmp(k_builtins[i], prefix, len) == 0 && strlen(k_builtins[i]) > len) {
+        if (es_smart_prefix(k_builtins[i], prefix, len) && strlen(k_builtins[i]) > len) {
             snprintf(out, out_sz, "%s", k_builtins[i] + len);
+            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", k_builtins[i]);
             return 1;
         }
     }
@@ -2077,7 +2291,7 @@ static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t
                 struct dirent *de;
                 while ((de = readdir(d))) {
                     size_t nlen = strlen(de->d_name);
-                    if (de->d_name[0] != '.' && strncasecmp(de->d_name, prefix, len) == 0 && nlen > len) {
+                    if (de->d_name[0] != '.' && es_smart_prefix(de->d_name, prefix, len) && nlen > len) {
                         char full[ES_MAX_PATH];
                         struct stat st;
                         if (dlen + nlen + 2 <= sizeof(full)) {
@@ -2086,6 +2300,7 @@ static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t
                             memcpy(full + dlen + 1, de->d_name, nlen + 1);
                             if (stat(full, &st) == 0 && !S_ISDIR(st.st_mode) && access(full, X_OK) == 0) {
                                 snprintf(out, out_sz, "%s", de->d_name + len);
+                                if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", de->d_name);
                                 closedir(d);
                                 return 1;
                             }
@@ -2101,7 +2316,11 @@ static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t
     return 0;
 }
 
-static int find_arg_suggestion(const char *buf, size_t len, char *out, size_t out_sz) {
+static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t out_sz) {
+    return find_bin_suggestion_ex(prefix, len, out, out_sz, NULL, 0);
+}
+
+static int find_arg_suggestion_ex(const char *buf, size_t len, char *out, size_t out_sz, char *out_rep, size_t rep_sz, size_t *out_rep_start) {
     size_t cmd_start = 0;
     while (cmd_start < len && (buf[cmd_start] == ' ' || buf[cmd_start] == '\t')) {
         cmd_start++;
@@ -2164,7 +2383,10 @@ static int find_arg_suggestion(const char *buf, size_t len, char *out, size_t ou
     size_t blen = strlen(base);
     if (blen > 0) {
         int found_val = 0;
-        if (es_probe_query('S', only_dirs, word, &found_val, out, out_sz) && found_val && out[0]) {
+        if (es_probe_query('S', only_dirs, word, &found_val, out, out_sz, out_rep, rep_sz) && found_val && out[0]) {
+            if (out_rep_start) {
+                *out_rep_start = slash ? (wstart + (size_t)(slash - word) + 1) : wstart;
+            }
             return 1;
         }
     }
@@ -2182,11 +2404,11 @@ static int find_arg_suggestion(const char *buf, size_t len, char *out, size_t ou
                 continue;
             }
             const char *dbase = es_path_basename(e->path);
-            if (!*dbase || strncasecmp(dbase, word, wlen) != 0 || strlen(dbase) <= wlen) {
+            if (!*dbase || !es_smart_prefix(dbase, word, wlen) || strlen(dbase) <= wlen) {
                 continue;
             }
             int cls = 0;
-            if (!es_probe_query('C', 1, e->path, &cls, NULL, 0) || cls != 1) {
+            if (!es_probe_query('C', 1, e->path, &cls, NULL, 0, NULL, 0) || cls != 1) {
                 continue;
             }
             long age = now - e->last_ts;
@@ -2199,27 +2421,38 @@ static int find_arg_suggestion(const char *buf, size_t len, char *out, size_t ou
         }
         if (best_base) {
             snprintf(out, out_sz, "%s", best_base + wlen);
+            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", best_base);
+            if (out_rep_start) *out_rep_start = wstart;
             return 1;
         }
     }
     return 0;
 }
 
-static int find_suggestion(const char *buf, size_t len, char *out, size_t out_sz) {
+static int find_suggestion_ex(const char *buf, size_t len, char *out, size_t out_sz, char *out_rep, size_t rep_sz, size_t *out_rep_start) {
     out[0] = '\0';
+    if (out_rep && rep_sz > 0) out_rep[0] = '\0';
+    if (out_rep_start) *out_rep_start = len;
     if (!g_es.autosuggest_enabled || len == 0) {
         return 0;
     }
     for (int i = g_es.history_count - 1; i >= 0; i--) {
-        if (strncmp(g_es.history[i], buf, len) == 0 && strlen(g_es.history[i]) > len) {
+        if (es_smart_prefix(g_es.history[i], buf, len) && strlen(g_es.history[i]) > len) {
             snprintf(out, out_sz, "%s", g_es.history[i] + len);
+            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.history[i]);
+            if (out_rep_start) *out_rep_start = 0;
             return 1;
         }
     }
-    if (find_bin_suggestion(buf, len, out, out_sz)) {
+    if (find_bin_suggestion_ex(buf, len, out, out_sz, out_rep, rep_sz)) {
+        if (out_rep_start) *out_rep_start = 0;
         return 1;
     }
-    return find_arg_suggestion(buf, len, out, out_sz);
+    return find_arg_suggestion_ex(buf, len, out, out_sz, out_rep, rep_sz, out_rep_start);
+}
+
+static int find_suggestion(const char *buf, size_t len, char *out, size_t out_sz) {
+    return find_suggestion_ex(buf, len, out, out_sz, NULL, 0, NULL);
 }
 
 static int is_operator_char(char c) {
@@ -2316,7 +2549,7 @@ static int classify_path_word(const char *word, int dirs_only) {
     }
     if (g_es.interactive && g_probe_req_fd >= 0) {
         int cls = 0;
-        if (es_probe_query('C', dirs_only, word, &cls, NULL, 0)) {
+        if (es_probe_query('C', dirs_only, word, &cls, NULL, 0, NULL, 0)) {
             return cls;
         }
         return -1;
@@ -2371,7 +2604,7 @@ static int classify_path_word(const char *word, int dirs_only) {
         if (base[0] != '.' && de->d_name[0] == '.') {
             continue;
         }
-        if (strncasecmp(de->d_name, base, blen) == 0) {
+        if (es_utf8_ci_prefix(de->d_name, base, blen)) {
             if (dirs_only) {
                 char full[ES_MAX_PATH];
                 if (strcmp(dir, "/") == 0) {
@@ -2511,7 +2744,7 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
                 int pcls = classify_path_word(word, 0);
                 if (pcls == 1) {
                     col = ES_COL_PATH_DIR;
-                } else if (es_probe_query('X', 0, word, &xok, NULL, 0) && xok) {
+                } else if (es_probe_query('X', 0, word, &xok, NULL, 0, NULL, 0) && xok) {
                     col = ES_COL_CMD_OK;
                 } else if (pcls == 3) {
                     col = ES_COL_CMD_PARTIAL;
@@ -2566,6 +2799,9 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
     }
 }
 
+static int g_prev_cursor_row = 0;
+static int g_prev_end_row = 0;
+
 static void refresh_line(const char *prompt, const char *rprompt, const char *buf, size_t len, size_t pos, int show_suggest) {
     size_t hl_need = len * 2 + 256;
     size_t out_need = len * 3 + 1024;
@@ -2580,25 +2816,69 @@ static void refresh_line(const char *prompt, const char *rprompt, const char *bu
     render_highlighted(buf, len, hl, hl_cap);
 
     int plen = visible_len(prompt);
-    int has_sug = (show_suggest && pos == len) ? find_suggestion(buf, len, suggest, sizeof(suggest)) : 0;
-    int suglen = has_sug ? visible_len(suggest) : 0;
-    int rlen = (rprompt && rprompt[0]) ? visible_len(rprompt) : 0;
+    int vis_len = es_utf8_vis_prefix(buf, len);
+    int vis_pos = es_utf8_vis_prefix(buf, pos <= len ? pos : len);
     int cols = term_cols();
+    if (cols < 1) cols = 1;
+    int has_sug = (show_suggest && pos == len) ? find_suggestion(buf, len, suggest, sizeof(suggest)) : 0;
+    int suglen = 0;
+    if (has_sug) {
+        int used_on_row = (plen + vis_len) % cols;
+        int avail = cols - used_on_row - 1;
+        if (avail <= 0) {
+            has_sug = 0;
+            suggest[0] = '\0';
+        } else {
+            size_t si = 0;
+            int sv = 0;
+            size_t sbytes = strlen(suggest);
+            while (si < sbytes && sv < avail) {
+                size_t step = 0;
+                unsigned int cp = es_utf8_cp_at(suggest + si, sbytes - si, &step);
+                if (step == 0) break;
+                int cw = es_cp_width(cp);
+                if (sv + cw > avail) break;
+                si += step;
+                sv += cw;
+            }
+            suggest[si] = '\0';
+            suglen = sv;
+            if (suglen == 0) {
+                has_sug = 0;
+            }
+        }
+    }
+    int rlen = (rprompt && rprompt[0]) ? visible_len(rprompt) : 0;
+
+    int total_vis = plen + vis_len + suglen;
+    int draw_end_row = total_vis > 0 ? (total_vis - 1) / cols : 0;
+    int cursor_abs = plen + vis_pos;
+    int cursor_row = cursor_abs / cols;
+    int cursor_col = (cursor_abs % cols) + 1;
 
     size_t n = 0;
-    n += (size_t)snprintf(out + n, out_cap - n, "\r%s%s", prompt, hl);
+    if (g_prev_cursor_row > 0) {
+        n += (size_t)snprintf(out + n, out_cap - n, "\x1b[%dA", g_prev_cursor_row);
+    }
+    n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[J%s%s", prompt, hl);
     if (has_sug && n + strlen(suggest) + 32 < out_cap) {
         n += (size_t)snprintf(out + n, out_cap - n, "%s%s%s", ES_COL_SUGGEST, suggest, ES_COL_RESET);
     }
-    if (n + 4 < out_cap) {
-        n += (size_t)snprintf(out + n, out_cap - n, "\x1b[K");
-    }
-    if (rlen > 0 && plen + (int)len + suglen + rlen + 2 < cols) {
+    if (rlen > 0 && draw_end_row == 0 && total_vis + rlen + 2 < cols) {
         int rcol = cols - rlen + 1;
         n += (size_t)snprintf(out + n, out_cap - n, "\x1b[%dG%s", rcol, rprompt);
     }
-    int col = plen + (int)pos + 1;
-    n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[%dG", col);
+    if (draw_end_row > cursor_row) {
+        n += (size_t)snprintf(out + n, out_cap - n, "\x1b[%dA", draw_end_row - cursor_row);
+    } else if (cursor_row > draw_end_row) {
+        for (int i = draw_end_row; i < cursor_row && n + 8 < out_cap; i++) {
+            n += (size_t)snprintf(out + n, out_cap - n, "\r\n");
+        }
+    }
+    n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[%dG", cursor_col);
+
+    g_prev_cursor_row = cursor_row;
+    g_prev_end_row = (total_vis > 0 && total_vis % cols == 0) ? (draw_end_row + 1) : draw_end_row;
 
     ssize_t w = write(STDOUT_FILENO, out, n);
     (void)w;
@@ -2750,7 +3030,7 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
                 }
                 size_t i = 0;
                 while (i < show_len && n + 64 < frame_sz) {
-                    if (qlen > 0 && i + qlen <= elen && strncasecmp(entry + i, query, qlen) == 0) {
+                    if (qlen > 0 && i + qlen <= elen && es_smart_prefix(entry + i, query, qlen)) {
                         size_t mlen = qlen;
                         if (i + mlen > show_len) mlen = show_len - i;
                         if (selected) {
@@ -2849,9 +3129,21 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
             qlen = 0;
             sel = 0;
         } else if (key >= 32 && key < 256 && qlen + 1 < sizeof(query)) {
-            query[qlen++] = (char)key;
-            query[qlen] = '\0';
-            sel = 0;
+            size_t need = es_utf8_char_len((unsigned char)key);
+            char u[5];
+            u[0] = (char)key;
+            size_t got = 1;
+            while (got < need && got < 4) {
+                unsigned char nb = 0;
+                if (read_byte_raw(&nb) <= 0) break;
+                u[got++] = (char)nb;
+            }
+            if (qlen + got < sizeof(query)) {
+                memcpy(query + qlen, u, got);
+                qlen += got;
+                query[qlen] = '\0';
+                sel = 0;
+            }
         }
     }
 }
@@ -2887,9 +3179,16 @@ static int get_clipboard(char *out, size_t out_sz) {
 }
 
 static void insert_str(char *buf, size_t buf_sz, size_t *len, size_t *pos, const char *s) {
+    if (!buf || !len || !pos || !s || buf_sz == 0 || *len + 1 >= buf_sz) {
+        return;
+    }
+    if (*pos > *len) {
+        *pos = *len;
+    }
     size_t slen = strlen(s);
-    if (*len + slen >= buf_sz) {
-        slen = buf_sz - *len - 1;
+    size_t avail = buf_sz - *len - 1;
+    if (slen > avail) {
+        slen = avail;
     }
     if (slen == 0) {
         return;
@@ -2991,7 +3290,7 @@ static void draw_tab_pager(const char *prompt, const char *rprompt, const char *
             }
         }
     }
-    int cur_col = plen + (int)pos + 1;
+    int cur_col = plen + es_utf8_vis_prefix(buf, pos) + 1;
     n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dA\r\x1b[%dG", vis_rows, cur_col);
     ssize_t w = write(STDOUT_FILENO, frame, n);
     (void)w;
@@ -3003,7 +3302,7 @@ static void clear_tab_pager(void) {
     (void)w;
 }
 
-static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t buf_sz, size_t *len, size_t *pos) {
+static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t buf_sz, size_t *len, size_t *pos, int reverse) {
     size_t start = *pos;
     while (start > 0 && buf[start - 1] != ' ' && buf[start - 1] != '\t' && !is_operator_char(buf[start - 1])) {
         start--;
@@ -3046,17 +3345,17 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
 
     if (is_cmd && !strchr(prefix, '/')) {
         for (int i = 0; k_builtins[i] && mcount < ES_MAX_MATCHES; i++) {
-            if (strncasecmp(k_builtins[i], prefix, wlen) == 0) {
+            if (es_smart_prefix(k_builtins[i], prefix, wlen)) {
                 add_unique_match(matches, &mcount, k_builtins[i]);
             }
         }
         for (int i = 0; i < g_es.alias_count && mcount < ES_MAX_MATCHES; i++) {
-            if (strncasecmp(g_es.aliases[i].name, prefix, wlen) == 0) {
+            if (es_smart_prefix(g_es.aliases[i].name, prefix, wlen)) {
                 add_unique_match(matches, &mcount, g_es.aliases[i].name);
             }
         }
         for (int i = 0; i < g_es.func_count && mcount < ES_MAX_MATCHES; i++) {
-            if (strncasecmp(g_es.funcs[i].name, prefix, wlen) == 0) {
+            if (es_smart_prefix(g_es.funcs[i].name, prefix, wlen)) {
                 add_unique_match(matches, &mcount, g_es.funcs[i].name);
             }
         }
@@ -3075,7 +3374,7 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                         if (d) {
                             struct dirent *de;
                             while ((de = readdir(d)) && mcount < ES_MAX_MATCHES) {
-                                if (de->d_name[0] != '.' && strncasecmp(de->d_name, prefix, wlen) == 0) {
+                                if (de->d_name[0] != '.' && es_smart_prefix(de->d_name, prefix, wlen)) {
                                     size_t nlen = strlen(de->d_name);
                                     char full[ES_MAX_PATH];
                                     struct stat st;
@@ -3134,8 +3433,9 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                 if (blen == 0 && de->d_name[0] == '.') {
                     continue;
                 }
-                if (strncasecmp(de->d_name, base, blen) == 0) {
+                if (es_utf8_ci_prefix(de->d_name, base, blen)) {
                     char full[ES_MAX_PATH];
+                    char esc[ES_MAX_PATH / 2];
                     struct stat st;
                     int is_dir = 0;
                     snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
@@ -3145,15 +3445,16 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                     if (only_dirs && !is_dir) {
                         continue;
                     }
+                    es_escape_path_word(de->d_name, esc, sizeof(esc));
                     char entry[ES_MAX_PATH];
                     if (slash) {
                         if (strcmp(disp_dir, "/") == 0) {
-                            snprintf(entry, sizeof(entry), "/%s%s", de->d_name, is_dir ? "/" : "");
+                            snprintf(entry, sizeof(entry), "/%s%s", esc, is_dir ? "/" : "");
                         } else {
-                            snprintf(entry, sizeof(entry), "%s/%s%s", disp_dir, de->d_name, is_dir ? "/" : "");
+                            snprintf(entry, sizeof(entry), "%s/%s%s", disp_dir, esc, is_dir ? "/" : "");
                         }
                     } else {
-                        snprintf(entry, sizeof(entry), "%s%s", de->d_name, is_dir ? "/" : "");
+                        snprintf(entry, sizeof(entry), "%s%s", esc, is_dir ? "/" : "");
                     }
                     add_unique_match(matches, &mcount, entry);
                 }
@@ -3171,7 +3472,7 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                     continue;
                 }
                 const char *dbase = es_path_basename(e->path);
-                if (!*dbase || strncasecmp(dbase, base, blen) != 0) {
+                if (!*dbase || !es_smart_prefix(dbase, base, blen)) {
                     continue;
                 }
                 struct stat st;
@@ -3216,7 +3517,7 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
     size_t orig_len = *len;
     size_t orig_pos = *pos;
 
-    int sel = 0;
+    int sel = reverse ? (mcount - 1) : 0;
     int pending_key = 0;
     int cols_term = term_cols();
     int max_len = 0;
@@ -3308,6 +3609,8 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
     snprintf(cur_prompt, sizeof(cur_prompt), "%s", prompt ? prompt : "");
     snprintf(cur_rprompt, sizeof(cur_rprompt), "%s", rprompt ? rprompt : "");
 
+    g_prev_cursor_row = 0;
+    g_prev_end_row = 0;
     es_probe_start();
     refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
 
@@ -3324,7 +3627,9 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
                 disable_raw();
                 return -1;
             }
-            if ((pfds[1].revents & POLLIN) && es_probe_drain()) {
+            if (pfds[1].revents & (POLLHUP | POLLERR | POLLNVAL)) {
+                es_probe_stop();
+            } else if ((pfds[1].revents & POLLIN) && es_probe_drain()) {
                 refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
             }
             if (!(pfds[0].revents & (POLLIN | POLLHUP | POLLERR))) {
@@ -3379,6 +3684,16 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
             case ES_KEY_ENTER_CR:
             case ES_KEY_ENTER_LF: {
                 refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 0);
+                if (g_prev_end_row > g_prev_cursor_row) {
+                    char mv[32];
+                    int mn = snprintf(mv, sizeof(mv), "\x1b[%dB", g_prev_end_row - g_prev_cursor_row);
+                    if (mn > 0) {
+                        ssize_t mw = write(STDOUT_FILENO, mv, (size_t)mn);
+                        (void)mw;
+                    }
+                }
+                g_prev_cursor_row = 0;
+                g_prev_end_row = 0;
                 ssize_t w = write(STDOUT_FILENO, "\r\n", 2);
                 (void)w;
                 disable_raw();
@@ -3395,9 +3710,7 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
                 break;
             case ES_KEY_CTRL_B:
             case ES_KEY_ARROW_LEFT:
-                if (pos > 0) {
-                    pos--;
-                }
+                pos = es_utf8_prev(buf, pos);
                 break;
             case ES_KEY_CTRL_LEFT:
                 while (pos > 0 && (buf[pos - 1] == ' ' || buf[pos - 1] == '\t' || buf[pos - 1] == '/')) {
@@ -3408,29 +3721,89 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
                 }
                 break;
             case ES_KEY_CTRL_RIGHT:
-                while (pos < len && buf[pos] != ' ' && buf[pos] != '\t' && buf[pos] != '/') {
-                    pos++;
-                }
-                while (pos < len && (buf[pos] == ' ' || buf[pos] == '\t' || buf[pos] == '/')) {
-                    pos++;
+                if (pos < len) {
+                    while (pos < len && buf[pos] != ' ' && buf[pos] != '\t' && buf[pos] != '/') {
+                        pos = es_utf8_next(buf, len, pos);
+                    }
+                    while (pos < len && (buf[pos] == ' ' || buf[pos] == '\t' || buf[pos] == '/')) {
+                        pos = es_utf8_next(buf, len, pos);
+                    }
+                } else {
+                    char sug[ES_MAX_SUGGEST];
+                    char rep[ES_MAX_LINE];
+                    size_t rep_start = len;
+                    if (find_suggestion_ex(buf, len, sug, sizeof(sug), rep, sizeof(rep), &rep_start) && sug[0] != '\0') {
+                        if (rep[0] != '\0' && rep_start <= len) {
+                            size_t rlen = strlen(rep);
+                            size_t pref = len - rep_start;
+                            size_t take = pref <= rlen ? pref : rlen;
+                            while (take < rlen && rep[take] != ' ' && rep[take] != '\t' && rep[take] != '/') {
+                                take = es_utf8_next(rep, rlen, take);
+                            }
+                            while (take < rlen && (rep[take] == ' ' || rep[take] == '\t' || rep[take] == '/')) {
+                                take = es_utf8_next(rep, rlen, take);
+                            }
+                            if (take <= pref) take = rlen;
+                            if (take < sizeof(rep)) {
+                                rep[take] = '\0';
+                            }
+                            buf[rep_start] = '\0';
+                            len = rep_start;
+                            pos = rep_start;
+                            insert_str(buf, buf_sz, &len, &pos, rep);
+                        } else {
+                            size_t slen = strlen(sug);
+                            size_t take = 0;
+                            while (take < slen && sug[take] != ' ' && sug[take] != '\t' && sug[take] != '/') {
+                                take = es_utf8_next(sug, slen, take);
+                            }
+                            while (take < slen && (sug[take] == ' ' || sug[take] == '\t' || sug[take] == '/')) {
+                                take = es_utf8_next(sug, slen, take);
+                            }
+                            if (take == 0) take = slen;
+                            if (take < sizeof(sug)) {
+                                sug[take] = '\0';
+                            }
+                            insert_str(buf, buf_sz, &len, &pos, sug);
+                        }
+                    }
                 }
                 break;
             case ES_KEY_CTRL_F:
             case ES_KEY_ARROW_RIGHT:
                 if (pos < len) {
-                    pos++;
+                    pos = es_utf8_next(buf, len, pos);
                 } else {
                     char sug[ES_MAX_SUGGEST];
-                    if (find_suggestion(buf, len, sug, sizeof(sug))) {
-                        insert_str(buf, buf_sz, &len, &pos, sug);
+                    char rep[ES_MAX_LINE];
+                    size_t rep_start = len;
+                    if (find_suggestion_ex(buf, len, sug, sizeof(sug), rep, sizeof(rep), &rep_start) && sug[0] != '\0') {
+                        if (rep[0] != '\0' && rep_start <= len) {
+                            buf[rep_start] = '\0';
+                            len = rep_start;
+                            pos = rep_start;
+                            insert_str(buf, buf_sz, &len, &pos, rep);
+                        } else {
+                            insert_str(buf, buf_sz, &len, &pos, sug);
+                        }
                     }
                 }
                 break;
             case ES_KEY_CTRL_R:
+                if (g_prev_cursor_row > 0) {
+                    char mv[32];
+                    int mn = snprintf(mv, sizeof(mv), "\x1b[%dA", g_prev_cursor_row);
+                    if (mn > 0) {
+                        ssize_t mw = write(STDOUT_FILENO, mv, (size_t)mn);
+                        (void)mw;
+                    }
+                }
                 if (run_history_menu(cur_prompt, cur_rprompt, buf, buf_sz)) {
                     len = strlen(buf);
                     pos = len;
                 }
+                g_prev_cursor_row = 0;
+                g_prev_end_row = 0;
                 break;
             case ES_KEY_CTRL_V: {
                 char clip[ES_MAX_LINE];
@@ -3461,15 +3834,19 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
                     return -1;
                 }
                 if (pos < len) {
-                    memmove(buf + pos, buf + pos + 1, len - pos);
-                    len--;
+                    size_t nxt = es_utf8_next(buf, len, pos);
+                    size_t dlen = nxt - pos;
+                    memmove(buf + pos, buf + nxt, len - nxt + 1);
+                    len -= dlen;
                 }
                 break;
             case ES_KEY_BACKSPACE:
                 if (pos > 0) {
-                    memmove(buf + pos - 1, buf + pos, len - pos + 1);
-                    pos--;
-                    len--;
+                    size_t prev = es_utf8_prev(buf, pos);
+                    size_t dlen = pos - prev;
+                    memmove(buf + prev, buf + pos, len - pos + 1);
+                    pos = prev;
+                    len -= dlen;
                 }
                 break;
             case ES_KEY_CTRL_BACKSPACE:
@@ -3487,8 +3864,10 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
             }
             case ES_KEY_DELETE:
                 if (pos < len) {
-                    memmove(buf + pos, buf + pos + 1, len - pos);
-                    len--;
+                    size_t nxt = es_utf8_next(buf, len, pos);
+                    size_t dlen = nxt - pos;
+                    memmove(buf + pos, buf + nxt, len - nxt + 1);
+                    len -= dlen;
                 }
                 break;
             case ES_KEY_CTRL_U:
@@ -3515,6 +3894,8 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
                 break;
             }
             case ES_KEY_CTRL_L: {
+                g_prev_cursor_row = 0;
+                g_prev_end_row = 0;
                 ssize_t w = write(STDOUT_FILENO, "\x1b[2J\x1b[H", 7);
                 (void)w;
                 break;
@@ -3542,8 +3923,9 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
                     pos = len;
                 }
                 break;
-            case ES_KEY_TAB: {
-                int pk = handle_tab(prompt, rprompt, buf, buf_sz, &len, &pos);
+            case ES_KEY_TAB:
+            case ES_KEY_SHIFT_TAB: {
+                int pk = handle_tab(prompt, rprompt, buf, buf_sz, &len, &pos, key == ES_KEY_SHIFT_TAB);
                 if (pk >= 32 && pk < 256) {
                     char s[2] = { (char)pk, '\0' };
                     insert_str(buf, buf_sz, &len, &pos, s);
@@ -3558,7 +3940,16 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
             }
             default:
                 if (key >= 32 && key < 256) {
-                    char s[2] = { (char)key, '\0' };
+                    size_t need = es_utf8_char_len((unsigned char)key);
+                    char s[5];
+                    s[0] = (char)key;
+                    size_t got = 1;
+                    while (got < need && got < 4) {
+                        unsigned char nb = 0;
+                        if (read_byte_raw(&nb) <= 0) break;
+                        s[got++] = (char)nb;
+                    }
+                    s[got] = '\0';
                     insert_str(buf, buf_sz, &len, &pos, s);
                 }
                 break;
@@ -4145,6 +4536,17 @@ static int exec_pipeline(es_token *toks, int start, int end, int bg, const char 
             g_es.depth--;
             free_cmd(c);
             return rc;
+        }
+        if (c->argc == 1 && c->argv[0][0] == '/') {
+            struct stat dst;
+            if (stat(c->argv[0], &dst) == 0 && S_ISDIR(dst.st_mode)) {
+                int rc = (cd_to(c->argv[0]) == 0) ? ES_EXIT_OK : ES_EXIT_FAIL;
+                if (rc == ES_EXIT_OK) {
+                    es_maybe_auto_ls();
+                }
+                free_cmd(c);
+                return rc;
+            }
         }
         if (es_is_builtin(c->argv[0])) {
             int saved_in = dup(STDIN_FILENO);
@@ -5698,6 +6100,7 @@ static void setup_signals(void) {
     signal(SIGTSTP, SIG_IGN);
     signal(SIGTTOU, SIG_IGN);
     signal(SIGTTIN, SIG_IGN);
+    signal(SIGPIPE, SIG_IGN);
 }
 
 int main(int argc, char **argv) {
