@@ -2222,23 +2222,27 @@ static void refresh_line(const char *prompt, const char *rprompt, const char *bu
     (void)w;
 }
 
-static int run_history_menu(char *buf, size_t buf_sz) {
+static size_t es_utf8_char_len(unsigned char c) {
+    if ((c & 0x80) == 0) return 1;
+    if ((c & 0xE0) == 0xC0) return 2;
+    if ((c & 0xF0) == 0xE0) return 3;
+    if ((c & 0xF8) == 0xF0) return 4;
+    return 1;
+}
+
+static int run_history_menu(const char *prompt, const char *rprompt, char *buf, size_t buf_sz) {
     char query[ES_MAX_SUGGEST];
     strncpy(query, buf, sizeof(query) - 1);
     query[sizeof(query) - 1] = '\0';
     size_t qlen = strlen(query);
     int sel = 0;
-    size_t frame_sz = ES_MAX_LINE * 4;
-    char *frame = malloc(frame_sz);
-    if (!frame) {
-        return 0;
-    }
+    int first_frame = 1;
 
     while (1) {
         const char *matches[ES_MAX_HISTORY];
         int mcount = 0;
         for (int i = g_es.history_count - 1; i >= 0 && mcount < ES_MAX_HISTORY; i--) {
-            if (!ci_contains(g_es.history[i], query)) {
+            if (qlen > 0 && !ci_contains(g_es.history[i], query)) {
                 continue;
             }
             int dup = 0;
@@ -2261,78 +2265,146 @@ static int run_history_menu(char *buf, size_t buf_sz) {
         }
 
         int cols = term_cols();
-        if (cols < 20) {
-            cols = 20;
-        }
+        if (cols < 20) cols = 20;
+
         int max_w = 0;
         int measure = mcount < (ES_MAX_MENU_ROWS * 8) ? mcount : (ES_MAX_MENU_ROWS * 8);
         for (int i = 0; i < measure; i++) {
             int l = visible_len(matches[i]);
-            if (l > max_w) {
-                max_w = l;
-            }
+            if (l > max_w) max_w = l;
         }
         int max_cell = cols > 4 ? cols - 2 : 18;
         if (max_cell > 44 && mcount > ES_MAX_MENU_ROWS) {
             max_cell = 44;
         }
-        if (max_w > max_cell) {
-            max_w = max_cell;
-        }
-        if (max_w < 8) {
-            max_w = 8;
-        }
+        if (max_w > max_cell) max_w = max_cell;
+        if (max_w < 8) max_w = 8;
+
         int col_w = max_w + 3;
         int ncols = (cols > 1 ? cols - 1 : cols) / col_w;
-        if (ncols < 1) {
-            ncols = 1;
-        }
+        if (ncols < 1) ncols = 1;
         int total_rows = (mcount + ncols - 1) / ncols;
         int vis_rows = total_rows < ES_MAX_MENU_ROWS ? total_rows : ES_MAX_MENU_ROWS;
         int sel_row = mcount > 0 ? (sel / ncols) : 0;
         int row_offset = sel_row >= vis_rows ? sel_row - vis_rows + 1 : 0;
-        if (row_offset < 0) {
-            row_offset = 0;
+        if (row_offset < 0) row_offset = 0;
+
+        const char *preview = mcount > 0 ? matches[sel] : buf;
+        size_t preview_len = strlen(preview);
+        size_t hl_need = preview_len * 2 + 256;
+        if (hl_need < 2048) hl_need = 2048;
+        char *hl = es_ensure_buf(&g_es.render_hl, &g_es.render_hl_cap, hl_need);
+        if (!hl) return 0;
+        render_highlighted(preview, preview_len, hl, g_es.render_hl_cap);
+
+        size_t frame_need = (size_t)(vis_rows + 3) * (size_t)(cols * 4 + 128) + preview_len * 2 + 1024;
+        if (frame_need < 4096) frame_need = 4096;
+        char *frame = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, frame_need);
+        if (!frame) return 0;
+        size_t frame_sz = g_es.render_out_cap;
+
+        int plen = visible_len(prompt);
+        int rlen = (rprompt && rprompt[0]) ? visible_len(rprompt) : 0;
+        size_t n = 0;
+        n += (size_t)snprintf(frame + n, frame_sz - n, "%s\r\x1b[2K\x1b[J%s%s", first_frame ? "" : "\x1b[1A", prompt, hl);
+        first_frame = 0;
+        if (rlen > 0 && plen + (int)preview_len + rlen + 2 < cols) {
+            int rcol = cols - rlen + 1;
+            n += (size_t)snprintf(frame + n, frame_sz - n, "\x1b[%dG%s", rcol, rprompt);
         }
 
-        size_t n = 0;
-        n += (size_t)snprintf(frame + n, frame_sz - n, "\r\x1b[2K\x1b[J%s%s(history) %s%s",
-                              ES_COL_CYAN, ES_COL_BOLD, ES_COL_RESET, query);
+        const char *hdr = "history> ";
+        int hdr_len = (int)strlen(hdr);
+        int qvis = visible_len(query);
+        char status[32];
+        if (mcount > 0) {
+            snprintf(status, sizeof(status), "%d/%d", sel + 1, mcount);
+        } else {
+            snprintf(status, sizeof(status), "no matches");
+        }
+        int status_len = (int)strlen(status);
+        n += (size_t)snprintf(frame + n, frame_sz - n, "\r\n%s%s%s%s%s",
+                              ES_COL_CYAN, ES_COL_BOLD, hdr, ES_COL_RESET, query);
+        if (hdr_len + qvis + status_len + 2 < cols) {
+            int scol = cols - status_len + 1;
+            n += (size_t)snprintf(frame + n, frame_sz - n, "\x1b[%dG%s%s%s",
+                                  scol, mcount > 0 ? ES_COL_SUGGEST : ES_COL_RED, status, ES_COL_RESET);
+        }
+
         int text_w = col_w > 3 ? col_w - 3 : col_w;
         for (int r = 0; r < vis_rows && n + 256 < frame_sz; r++) {
             n += (size_t)snprintf(frame + n, frame_sz - n, "\r\n");
             for (int c = 0; c < ncols && n + 256 < frame_sz; c++) {
                 int idx = (row_offset + r) * ncols + c;
-                if (idx >= mcount) {
-                    break;
-                }
+                if (idx >= mcount) break;
                 const char *entry = matches[idx];
-                int elen = (int)strlen(entry);
-                if (elen > text_w) {
-                    elen = text_w;
-                }
-                int pad = col_w - 2 - elen;
-                if (pad < 1) {
-                    pad = 1;
-                }
-                if (idx == sel) {
-                    n += (size_t)snprintf(frame + n, frame_sz - n, "%s %.*s %s%*s",
-                                          ES_COL_REVERSE, elen, entry, ES_COL_RESET, pad > 1 ? pad - 1 : 0, "");
-                } else {
-                    size_t hl_need = (size_t)elen * 2 + 128;
-                    char *hl = es_ensure_buf(&g_es.render_hl, &g_es.render_hl_cap, hl_need);
-                    if (hl) {
-                        render_highlighted(entry, (size_t)elen, hl, g_es.render_hl_cap);
-                        n += (size_t)snprintf(frame + n, frame_sz - n, " %s%s%*s",
-                                              hl, ES_COL_RESET, pad, "");
+                int selected = (idx == sel);
+                size_t elen = strlen(entry);
+                int trunc = 0;
+                size_t show_len = 0;
+                int vis = 0;
+                while (show_len < elen) {
+                    size_t cl = es_utf8_char_len((unsigned char)entry[show_len]);
+                    if (show_len + cl > elen) cl = elen - show_len;
+                    if (vis + 1 > text_w) {
+                        trunc = 1;
+                        break;
                     }
+                    show_len += cl;
+                    vis++;
+                }
+                if (trunc && text_w > 1 && show_len > 0) {
+                    size_t prev = show_len - 1;
+                    while (prev > 0 && ((unsigned char)entry[prev] & 0xC0) == 0x80) prev--;
+                    show_len = prev;
+                    vis--;
+                }
+                int pad = col_w - 2 - vis - (trunc ? 1 : 0);
+                if (pad < 0) pad = 0;
+                if (selected) {
+                    n += (size_t)snprintf(frame + n, frame_sz - n, "%s%s ", ES_COL_REVERSE, ES_COL_BOLD);
+                } else {
+                    n += (size_t)snprintf(frame + n, frame_sz - n, " ");
+                }
+                size_t i = 0;
+                while (i < show_len && n + 64 < frame_sz) {
+                    if (qlen > 0 && i + qlen <= elen && strncasecmp(entry + i, query, qlen) == 0) {
+                        size_t mlen = qlen;
+                        if (i + mlen > show_len) mlen = show_len - i;
+                        if (selected) {
+                            n += (size_t)snprintf(frame + n, frame_sz - n, "%s%s%.*s%s%s%s",
+                                                  ES_COL_YELLOW, ES_COL_UNDERLINE, (int)mlen, entry + i,
+                                                  ES_COL_NO_UNDERLINE, ES_COL_REVERSE, ES_COL_BOLD);
+                        } else {
+                            n += (size_t)snprintf(frame + n, frame_sz - n, "%s%s%.*s%s",
+                                                  ES_COL_CYAN, ES_COL_BOLD, (int)mlen, entry + i, ES_COL_RESET);
+                        }
+                        i += mlen;
+                    } else {
+                        size_t cl = es_utf8_char_len((unsigned char)entry[i]);
+                        if (i + cl > show_len) cl = show_len - i;
+                        memcpy(frame + n, entry + i, cl);
+                        n += cl;
+                        frame[n] = '\0';
+                        i += cl;
+                    }
+                }
+                if (trunc && n + 16 < frame_sz) {
+                    n += (size_t)snprintf(frame + n, frame_sz - n, "…");
+                }
+                if (selected) {
+                    n += (size_t)snprintf(frame + n, frame_sz - n, " %s%*s",
+                                          ES_COL_RESET, pad, "");
+                } else {
+                    n += (size_t)snprintf(frame + n, frame_sz - n, "%*s", pad + 1, "");
                 }
             }
         }
+
         if (vis_rows > 0) {
             n += (size_t)snprintf(frame + n, frame_sz - n, "\x1b[%dA", vis_rows);
         }
-        int cur = visible_len("(history) ") + (int)qlen + 1;
+        int cur = hdr_len + qvis + 1;
         n += (size_t)snprintf(frame + n, frame_sz - n, "\r\x1b[%dG", cur);
 
         ssize_t w = write(STDOUT_FILENO, frame, n);
@@ -2340,10 +2412,9 @@ static int run_history_menu(char *buf, size_t buf_sz) {
 
         int key = read_key();
         if (key == ES_KEY_ENTER_CR || key == ES_KEY_ENTER_LF) {
-            const char *clr = "\r\x1b[2K\x1b[J";
+            const char *clr = "\x1b[1A\r\x1b[2K\x1b[J";
             w = write(STDOUT_FILENO, clr, strlen(clr));
             (void)w;
-            free(frame);
             if (mcount > 0) {
                 snprintf(buf, buf_sz, "%s", matches[sel]);
                 return 1;
@@ -2351,10 +2422,9 @@ static int run_history_menu(char *buf, size_t buf_sz) {
             return 0;
         }
         if (key == ES_KEY_ESC || key == ES_KEY_CTRL_C || key == ES_KEY_CTRL_D) {
-            const char *clr = "\r\x1b[2K\x1b[J";
+            const char *clr = "\x1b[1A\r\x1b[2K\x1b[J";
             w = write(STDOUT_FILENO, clr, strlen(clr));
             (void)w;
-            free(frame);
             return 0;
         }
         if (key == ES_KEY_ARROW_DOWN || key == ES_KEY_CTRL_N) {
@@ -2372,25 +2442,26 @@ static int run_history_menu(char *buf, size_t buf_sz) {
                 } else {
                     int col = sel % ncols;
                     int last = ((total_rows - 1) * ncols) + col;
-                    if (last >= mcount) {
-                        last -= ncols;
-                    }
+                    if (last >= mcount) last -= ncols;
                     sel = last >= 0 ? last : 0;
                 }
             }
         } else if (key == ES_KEY_ARROW_RIGHT || key == ES_KEY_CTRL_R || key == ES_KEY_TAB) {
-            if (mcount > 0) {
-                sel = (sel + 1) % mcount;
-            }
-        } else if (key == ES_KEY_ARROW_LEFT) {
-            if (mcount > 0) {
-                sel = (sel - 1 + mcount) % mcount;
-            }
+            if (mcount > 0) sel = (sel + 1) % mcount;
+        } else if (key == ES_KEY_ARROW_LEFT || key == ES_KEY_SHIFT_TAB) {
+            if (mcount > 0) sel = (sel - 1 + mcount) % mcount;
         } else if (key == ES_KEY_BACKSPACE || key == ES_KEY_CTRL_H) {
             if (qlen > 0) {
-                query[--qlen] = '\0';
+                qlen--;
+                while (qlen > 0 && ((unsigned char)query[qlen] & 0xC0) == 0x80) qlen--;
+                query[qlen] = '\0';
                 sel = 0;
             }
+        } else if (key == ES_KEY_CTRL_W) {
+            while (qlen > 0 && (query[qlen - 1] == ' ' || query[qlen - 1] == '\t')) qlen--;
+            while (qlen > 0 && query[qlen - 1] != ' ' && query[qlen - 1] != '\t') qlen--;
+            query[qlen] = '\0';
+            sel = 0;
         } else if (key == ES_KEY_CTRL_U) {
             query[0] = '\0';
             qlen = 0;
@@ -2943,7 +3014,7 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
                 }
                 break;
             case ES_KEY_CTRL_R:
-                if (run_history_menu(buf, buf_sz)) {
+                if (run_history_menu(cur_prompt, cur_rprompt, buf, buf_sz)) {
                     len = strlen(buf);
                     pos = len;
                 }
