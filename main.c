@@ -1056,52 +1056,64 @@ static void es_reap_jobs(int announce) {
         int status = 0;
         pid_t r = waitpid(g_es.jobs[i].pid, &status, WNOHANG);
         if (r > 0) {
-            if (announce && g_es.interactive) {
-                free(g_es.jobs[i].cmd);
-                g_es.jobs[i].cmd = NULL;
-            }
+            (void)announce;
+            free(g_es.jobs[i].cmd);
+            g_es.jobs[i].cmd = NULL;
             g_es.jobs[i].active = 0;
         }
     }
 }
 
-static char *es_find_in_path(const char *cmd) {
+static int es_lookup_in_path(const char *cmd, char *out, size_t out_sz) {
     if (!cmd || !*cmd) {
-        return NULL;
+        return 0;
     }
     if (strchr(cmd, '/')) {
         if (access(cmd, X_OK) == 0) {
-            return strdup(cmd);
+            if (out && out_sz > 0) {
+                snprintf(out, out_sz, "%s", cmd);
+            }
+            return 1;
         }
-        return NULL;
+        return 0;
     }
     const char *path = getenv("PATH");
     if (!path) {
-        return NULL;
+        return 0;
     }
-    char *pcopy = strdup(path);
     char full[ES_MAX_PATH];
-    char *dir = strtok(pcopy, ":");
-    while (dir) {
-        snprintf(full, sizeof(full), "%s/%s", dir, cmd);
-        struct stat st;
-        if (stat(full, &st) == 0 && !S_ISDIR(st.st_mode) && access(full, X_OK) == 0) {
-            free(pcopy);
-            return strdup(full);
+    const char *p = path;
+    while (*p) {
+        const char *colon = strchr(p, ':');
+        size_t dlen = colon ? (size_t)(colon - p) : strlen(p);
+        if (dlen > 0 && dlen + strlen(cmd) + 2 < sizeof(full)) {
+            memcpy(full, p, dlen);
+            full[dlen] = '/';
+            strcpy(full + dlen + 1, cmd);
+            struct stat st;
+            if (stat(full, &st) == 0 && !S_ISDIR(st.st_mode) && access(full, X_OK) == 0) {
+                if (out && out_sz > 0) {
+                    snprintf(out, out_sz, "%s", full);
+                }
+                return 1;
+            }
         }
-        dir = strtok(NULL, ":");
+        if (!colon) break;
+        p = colon + 1;
     }
-    free(pcopy);
+    return 0;
+}
+
+static char *es_find_in_path(const char *cmd) {
+    char full[ES_MAX_PATH];
+    if (es_lookup_in_path(cmd, full, sizeof(full))) {
+        return strdup(full);
+    }
     return NULL;
 }
 
 static int es_is_in_path(const char *cmd) {
-    char *p = es_find_in_path(cmd);
-    if (p) {
-        free(p);
-        return 1;
-    }
-    return 0;
+    return es_lookup_in_path(cmd, NULL, 0);
 }
 
 static void es_get_git_branch(char *out, size_t out_sz) {
@@ -1686,30 +1698,40 @@ static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t
     if (!path) {
         return 0;
     }
-    char *pcopy = strdup(path);
-    char *dir = strtok(pcopy, ":");
-    while (dir) {
-        DIR *d = opendir(dir);
-        if (d) {
-            struct dirent *de;
-            while ((de = readdir(d))) {
-                if (de->d_name[0] != '.' && strncasecmp(de->d_name, prefix, len) == 0 && strlen(de->d_name) > len) {
-                    char full[ES_MAX_PATH];
-                    struct stat st;
-                    snprintf(full, sizeof(full), "%s/%s", dir, de->d_name);
-                    if (stat(full, &st) == 0 && !S_ISDIR(st.st_mode) && access(full, X_OK) == 0) {
-                        snprintf(out, out_sz, "%s", de->d_name + len);
-                        closedir(d);
-                        free(pcopy);
-                        return 1;
+    char dir[ES_MAX_PATH];
+    const char *p = path;
+    while (*p) {
+        const char *colon = strchr(p, ':');
+        size_t dlen = colon ? (size_t)(colon - p) : strlen(p);
+        if (dlen > 0 && dlen < sizeof(dir)) {
+            memcpy(dir, p, dlen);
+            dir[dlen] = '\0';
+            DIR *d = opendir(dir);
+            if (d) {
+                struct dirent *de;
+                while ((de = readdir(d))) {
+                    size_t nlen = strlen(de->d_name);
+                    if (de->d_name[0] != '.' && strncasecmp(de->d_name, prefix, len) == 0 && nlen > len) {
+                        char full[ES_MAX_PATH];
+                        struct stat st;
+                        if (dlen + nlen + 2 <= sizeof(full)) {
+                            memcpy(full, dir, dlen);
+                            full[dlen] = '/';
+                            memcpy(full + dlen + 1, de->d_name, nlen + 1);
+                            if (stat(full, &st) == 0 && !S_ISDIR(st.st_mode) && access(full, X_OK) == 0) {
+                                snprintf(out, out_sz, "%s", de->d_name + len);
+                                closedir(d);
+                                return 1;
+                            }
+                        }
                     }
                 }
+                closedir(d);
             }
-            closedir(d);
         }
-        dir = strtok(NULL, ":");
+        if (!colon) break;
+        p = colon + 1;
     }
-    free(pcopy);
     return 0;
 }
 
@@ -2207,9 +2229,12 @@ static void refresh_line(const char *prompt, const char *rprompt, const char *bu
     int cols = term_cols();
 
     size_t n = 0;
-    n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[2K%s%s", prompt, hl);
+    n += (size_t)snprintf(out + n, out_cap - n, "\r%s%s", prompt, hl);
     if (has_sug && n + strlen(suggest) + 32 < out_cap) {
         n += (size_t)snprintf(out + n, out_cap - n, "%s%s%s", ES_COL_SUGGEST, suggest, ES_COL_RESET);
+    }
+    if (n + 4 < out_cap) {
+        n += (size_t)snprintf(out + n, out_cap - n, "\x1b[K");
     }
     if (rlen > 0 && plen + (int)len + suglen + rlen + 2 < cols) {
         int rcol = cols - rlen + 1;
@@ -2306,7 +2331,7 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
         int plen = visible_len(prompt);
         int rlen = (rprompt && rprompt[0]) ? visible_len(rprompt) : 0;
         size_t n = 0;
-        n += (size_t)snprintf(frame + n, frame_sz - n, "%s\r\x1b[2K\x1b[J%s%s", first_frame ? "" : "\x1b[1A", prompt, hl);
+        n += (size_t)snprintf(frame + n, frame_sz - n, "%s\r%s%s\x1b[K", first_frame ? "" : "\x1b[1A", prompt, hl);
         first_frame = 0;
         if (rlen > 0 && plen + (int)preview_len + rlen + 2 < cols) {
             int rcol = cols - rlen + 1;
@@ -2323,7 +2348,7 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
             snprintf(status, sizeof(status), "no matches");
         }
         int status_len = (int)strlen(status);
-        n += (size_t)snprintf(frame + n, frame_sz - n, "\r\n%s%s%s%s%s",
+        n += (size_t)snprintf(frame + n, frame_sz - n, "\r\n\x1b[J%s%s%s%s%s",
                               ES_COL_CYAN, ES_COL_BOLD, hdr, ES_COL_RESET, query);
         if (hdr_len + qvis + status_len + 2 < cols) {
             int scol = cols - status_len + 1;
@@ -2412,7 +2437,7 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
 
         int key = read_key();
         if (key == ES_KEY_ENTER_CR || key == ES_KEY_ENTER_LF) {
-            const char *clr = "\x1b[1A\r\x1b[2K\x1b[J";
+            const char *clr = "\r\x1b[J\x1b[1A";
             w = write(STDOUT_FILENO, clr, strlen(clr));
             (void)w;
             if (mcount > 0) {
@@ -2422,7 +2447,7 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
             return 0;
         }
         if (key == ES_KEY_ESC || key == ES_KEY_CTRL_C || key == ES_KEY_CTRL_D) {
-            const char *clr = "\x1b[1A\r\x1b[2K\x1b[J";
+            const char *clr = "\r\x1b[J\x1b[1A";
             w = write(STDOUT_FILENO, clr, strlen(clr));
             (void)w;
             return 0;
@@ -2681,27 +2706,38 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
         if (wlen > 0) {
             const char *path = getenv("PATH");
             if (path) {
-                char *pcopy = strdup(path);
-                char *dir = strtok(pcopy, ":");
-                while (dir && mcount < ES_MAX_MATCHES) {
-                    DIR *d = opendir(dir);
-                    if (d) {
-                        struct dirent *de;
-                        while ((de = readdir(d)) && mcount < ES_MAX_MATCHES) {
-                            if (de->d_name[0] != '.' && strncasecmp(de->d_name, prefix, wlen) == 0) {
-                                char full[ES_MAX_PATH];
-                                struct stat st;
-                                snprintf(full, sizeof(full), "%s/%s", dir, de->d_name);
-                                if (stat(full, &st) == 0 && !S_ISDIR(st.st_mode) && access(full, X_OK) == 0) {
-                                    add_unique_match(matches, &mcount, de->d_name);
+                char dir[ES_MAX_PATH];
+                const char *p = path;
+                while (*p && mcount < ES_MAX_MATCHES) {
+                    const char *colon = strchr(p, ':');
+                    size_t dlen = colon ? (size_t)(colon - p) : strlen(p);
+                    if (dlen > 0 && dlen < sizeof(dir)) {
+                        memcpy(dir, p, dlen);
+                        dir[dlen] = '\0';
+                        DIR *d = opendir(dir);
+                        if (d) {
+                            struct dirent *de;
+                            while ((de = readdir(d)) && mcount < ES_MAX_MATCHES) {
+                                if (de->d_name[0] != '.' && strncasecmp(de->d_name, prefix, wlen) == 0) {
+                                    size_t nlen = strlen(de->d_name);
+                                    char full[ES_MAX_PATH];
+                                    struct stat st;
+                                    if (dlen + nlen + 2 <= sizeof(full)) {
+                                        memcpy(full, dir, dlen);
+                                        full[dlen] = '/';
+                                        memcpy(full + dlen + 1, de->d_name, nlen + 1);
+                                        if (stat(full, &st) == 0 && !S_ISDIR(st.st_mode) && access(full, X_OK) == 0) {
+                                            add_unique_match(matches, &mcount, de->d_name);
+                                        }
+                                    }
                                 }
                             }
+                            closedir(d);
                         }
-                        closedir(d);
                     }
-                    dir = strtok(NULL, ":");
+                    if (!colon) break;
+                    p = colon + 1;
                 }
-                free(pcopy);
             }
         }
     } else {
@@ -3156,20 +3192,38 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
 
 static void buf_append_ch(char **buf, size_t *cap, size_t *len, char c) {
     if (*len + 2 >= *cap) {
-        *cap *= 2;
-        *buf = realloc(*buf, *cap);
+        size_t ncap = *cap ? *cap * 2 : 64;
+        char *p = realloc(*buf, ncap);
+        if (!p) {
+            return;
+        }
+        *buf = p;
+        *cap = ncap;
     }
     (*buf)[(*len)++] = c;
     (*buf)[*len] = '\0';
 }
 
 static void buf_append_str(char **buf, size_t *cap, size_t *len, const char *s) {
-    if (!s) {
+    if (!s || !*s) {
         return;
     }
-    while (*s) {
-        buf_append_ch(buf, cap, len, *s++);
+    size_t slen = strlen(s);
+    if (*len + slen + 1 > *cap) {
+        size_t ncap = *cap ? *cap : 64;
+        while (ncap < *len + slen + 1) {
+            ncap *= 2;
+        }
+        char *p = realloc(*buf, ncap);
+        if (!p) {
+            return;
+        }
+        *buf = p;
+        *cap = ncap;
     }
+    memcpy(*buf + *len, s, slen);
+    *len += slen;
+    (*buf)[*len] = '\0';
 }
 
 static char *run_cmd_subst(const char *cmd) {
@@ -3307,18 +3361,24 @@ static char *es_expand_word(const char *word) {
                 while (word[j] && word[j] != '}') {
                     j++;
                 }
-                char *vname = strndup(word + start, j - start);
-                if (strcmp(vname, "status") == 0) {
-                    char num[32];
-                    snprintf(num, sizeof(num), "%d", g_es.last_status);
-                    buf_append_str(&out, &cap, &len, num);
-                } else {
-                    char *val = es_get_var(vname);
-                    if (val) {
-                        buf_append_str(&out, &cap, &len, val);
+                size_t vlen = j - start;
+                char vbuf[ES_MAX_NAME];
+                char *vname = (vlen < sizeof(vbuf)) ? vbuf : malloc(vlen + 1);
+                if (vname) {
+                    memcpy(vname, word + start, vlen);
+                    vname[vlen] = '\0';
+                    if (strcmp(vname, "status") == 0) {
+                        char num[32];
+                        snprintf(num, sizeof(num), "%d", g_es.last_status);
+                        buf_append_str(&out, &cap, &len, num);
+                    } else {
+                        char *val = es_get_var(vname);
+                        if (val) {
+                            buf_append_str(&out, &cap, &len, val);
+                        }
                     }
+                    if (vname != vbuf) free(vname);
                 }
-                free(vname);
                 i = word[j] ? j + 1 : j;
                 continue;
             }
@@ -3328,18 +3388,24 @@ static char *es_expand_word(const char *word) {
                 while (word[j] && (isalnum((unsigned char)word[j]) || word[j] == '_')) {
                     j++;
                 }
-                char *vname = strndup(word + start, j - start);
-                if (strcmp(vname, "status") == 0) {
-                    char num[32];
-                    snprintf(num, sizeof(num), "%d", g_es.last_status);
-                    buf_append_str(&out, &cap, &len, num);
-                } else {
-                    char *val = es_get_var(vname);
-                    if (val) {
-                        buf_append_str(&out, &cap, &len, val);
+                size_t vlen = j - start;
+                char vbuf[ES_MAX_NAME];
+                char *vname = (vlen < sizeof(vbuf)) ? vbuf : malloc(vlen + 1);
+                if (vname) {
+                    memcpy(vname, word + start, vlen);
+                    vname[vlen] = '\0';
+                    if (strcmp(vname, "status") == 0) {
+                        char num[32];
+                        snprintf(num, sizeof(num), "%d", g_es.last_status);
+                        buf_append_str(&out, &cap, &len, num);
+                    } else {
+                        char *val = es_get_var(vname);
+                        if (val) {
+                            buf_append_str(&out, &cap, &len, val);
+                        }
                     }
+                    if (vname != vbuf) free(vname);
                 }
-                free(vname);
                 i = j;
                 continue;
             }
@@ -3361,35 +3427,35 @@ static int tokenize(const char *line, es_token *toks, int max_toks) {
             break;
         }
         if (strncmp(p, "2>&1", 4) == 0 && (p[4] == '\0' || isspace((unsigned char)p[4]) || p[4] == ';' || p[4] == '|' || p[4] == '&')) {
-            toks[count++] = (es_token){ ES_TOK_REDIR_ERR2OUT, strdup("2>&1") };
+            toks[count++] = (es_token){ ES_TOK_REDIR_ERR2OUT, "2>&1" };
             p += 4;
             continue;
         }
         if (strncmp(p, "2>", 2) == 0) {
-            toks[count++] = (es_token){ ES_TOK_REDIR_ERR, strdup("2>") };
+            toks[count++] = (es_token){ ES_TOK_REDIR_ERR, "2>" };
             p += 2;
             continue;
         }
         if (strncmp(p, ">>", 2) == 0) {
-            toks[count++] = (es_token){ ES_TOK_REDIR_APP, strdup(">>") };
+            toks[count++] = (es_token){ ES_TOK_REDIR_APP, ">>" };
             p += 2;
             continue;
         }
         if (strncmp(p, "&&", 2) == 0) {
-            toks[count++] = (es_token){ ES_TOK_AND, strdup("&&") };
+            toks[count++] = (es_token){ ES_TOK_AND, "&&" };
             p += 2;
             continue;
         }
         if (strncmp(p, "||", 2) == 0) {
-            toks[count++] = (es_token){ ES_TOK_OR, strdup("||") };
+            toks[count++] = (es_token){ ES_TOK_OR, "||" };
             p += 2;
             continue;
         }
-        if (*p == '|') { toks[count++] = (es_token){ ES_TOK_PIPE, strdup("|") }; p++; continue; }
-        if (*p == ';') { toks[count++] = (es_token){ ES_TOK_SEMI, strdup(";") }; p++; continue; }
-        if (*p == '&') { toks[count++] = (es_token){ ES_TOK_BG, strdup("&") }; p++; continue; }
-        if (*p == '<') { toks[count++] = (es_token){ ES_TOK_REDIR_IN, strdup("<") }; p++; continue; }
-        if (*p == '>') { toks[count++] = (es_token){ ES_TOK_REDIR_OUT, strdup(">") }; p++; continue; }
+        if (*p == '|') { toks[count++] = (es_token){ ES_TOK_PIPE, "|" }; p++; continue; }
+        if (*p == ';') { toks[count++] = (es_token){ ES_TOK_SEMI, ";" }; p++; continue; }
+        if (*p == '&') { toks[count++] = (es_token){ ES_TOK_BG, "&" }; p++; continue; }
+        if (*p == '<') { toks[count++] = (es_token){ ES_TOK_REDIR_IN, "<" }; p++; continue; }
+        if (*p == '>') { toks[count++] = (es_token){ ES_TOK_REDIR_OUT, ">" }; p++; continue; }
 
         const char *start = p;
         int in_sq = 0, in_dq = 0, paren_d = 0;
@@ -3419,7 +3485,9 @@ static int tokenize(const char *line, es_token *toks, int max_toks) {
 
 static void free_tokens(es_token *toks, int count) {
     for (int i = 0; i < count; i++) {
-        free(toks[i].text);
+        if (toks[i].type == ES_TOK_WORD) {
+            free(toks[i].text);
+        }
     }
 }
 
@@ -3718,6 +3786,9 @@ static int exec_pipeline(es_token *toks, int start, int end, int bg, const char 
     }
 
     if (g_es.reloading_config) {
+        for (int i = 0; i < ncmds; i++) {
+            free_cmd(&cmds[i]);
+        }
         return ES_EXIT_OK;
     }
 
@@ -4300,7 +4371,7 @@ static int bi_z(int argc, char **argv) {
 }
 
 typedef struct {
-    char name[ES_MAX_PATH];
+    char *name;
     struct stat lst;
     int is_dir;
     int is_link;
@@ -4376,7 +4447,7 @@ static int list_dir(const char *path, int show_all, int long_fmt, int one_col, i
         if (lstat(path, &st) == 0) {
             es_ls_item it;
             memset(&it, 0, sizeof(it));
-            snprintf(it.name, sizeof(it.name), "%s", path);
+            it.name = (char *)path;
             it.lst = st;
             it.is_dir = S_ISDIR(st.st_mode);
             it.is_link = S_ISLNK(st.st_mode);
@@ -4394,18 +4465,26 @@ static int list_dir(const char *path, int show_all, int long_fmt, int one_col, i
 
     size_t cap = 64, count = 0;
     es_ls_item *items = malloc(sizeof(es_ls_item) * cap);
+    if (!items) {
+        closedir(d);
+        return ES_EXIT_FAIL;
+    }
     struct dirent *de;
     while ((de = readdir(d))) {
         if (!show_all && de->d_name[0] == '.') {
             continue;
         }
         if (count >= cap) {
-            cap *= 2;
-            items = realloc(items, sizeof(es_ls_item) * cap);
+            size_t ncap = cap * 2;
+            es_ls_item *tmp = realloc(items, sizeof(es_ls_item) * ncap);
+            if (!tmp) break;
+            items = tmp;
+            cap = ncap;
         }
         es_ls_item *it = &items[count];
         memset(it, 0, sizeof(*it));
-        snprintf(it->name, sizeof(it->name), "%s", de->d_name);
+        it->name = strdup(de->d_name);
+        if (!it->name) break;
         char full[ES_MAX_PATH];
         snprintf(full, sizeof(full), "%s/%s", path, de->d_name);
         if (lstat(full, &it->lst) == 0) {
@@ -4608,6 +4687,9 @@ static int list_dir(const char *path, int show_all, int long_fmt, int one_col, i
         }
         free(col_w);
         free(widths);
+    }
+    for (size_t i = 0; i < count; i++) {
+        free(items[i].name);
     }
     free(items);
     return ES_EXIT_OK;
