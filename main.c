@@ -2082,7 +2082,7 @@ static void disable_raw(void) {
             ssize_t w = write(STDOUT_FILENO, off, strlen(off));
             (void)w;
         }
-        tcsetattr(STDIN_FILENO, TCSAFLUSH, &orig_termios);
+        tcsetattr(STDIN_FILENO, TCSADRAIN, &orig_termios);
         raw_active = 0;
     }
 }
@@ -2101,7 +2101,7 @@ static int enable_raw(void) {
     raw.c_lflag &= ~(unsigned)(ECHO | ICANON | IEXTEN | ISIG);
     raw.c_cc[VMIN] = 1;
     raw.c_cc[VTIME] = 0;
-    if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw) == -1) {
+    if (tcsetattr(STDIN_FILENO, TCSADRAIN, &raw) == -1) {
         return -1;
     }
     raw_active = 1;
