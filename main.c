@@ -426,6 +426,7 @@ static int es_cp_width(unsigned int cp);
 static unsigned int es_utf8_cp_at(const char *s, size_t max_len, size_t *step);
 static int es_smart_prefix(const char *str, const char *prefix, size_t plen);
 static int ci_contains(const char *hay, const char *needle);
+static int es_match_rank(const char *hay, const char *needle, size_t nlen);
 
 static void ensure_dir(const char *path) {
     mkdir(path, 0755);
@@ -754,6 +755,45 @@ static int es_probe_classify_sync(const char *cwd, const char *word, int dirs_on
     return found ? 3 : 0;
 }
 
+static int es_cp_is_word(unsigned int cp) {
+    if ((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || (cp >= '0' && cp <= '9') || cp == '_') return 1;
+    if (cp >= 0x0400 && cp <= 0x04FF) return 1;
+    return 0;
+}
+
+static int es_match_rank(const char *hay, const char *needle, size_t nlen) {
+    if (!hay || !needle || nlen == 0) return 0;
+    size_t hlen = strlen(hay);
+    if (nlen > hlen) return 0;
+    int best = 0;
+    int prev_word = 0;
+    for (size_t i = 0; i + nlen <= hlen; ) {
+        if (es_smart_prefix(hay + i, needle, nlen)) {
+            int at_start = (i == 0);
+            int wb_before = (i == 0 || !prev_word);
+            int wb_after = 1;
+            if (i + nlen < hlen) {
+                size_t ns = 0;
+                unsigned int ncp = es_utf8_cp_at(hay + i + nlen, hlen - (i + nlen), &ns);
+                wb_after = !es_cp_is_word(ncp);
+            }
+            int tier = 5;
+            if (at_start && wb_after) tier = 1;
+            else if (at_start) tier = 2;
+            else if (wb_before && wb_after) tier = 3;
+            else if (wb_before) tier = 4;
+            int score = tier * 10000 + (int)(i < 9999 ? i : 9999);
+            if (best == 0 || score < best) best = score;
+        }
+        size_t step = 0;
+        unsigned int cp = es_utf8_cp_at(hay + i, hlen - i, &step);
+        if (step == 0) break;
+        prev_word = es_cp_is_word(cp);
+        i += step;
+    }
+    return best;
+}
+
 static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dirs, char *out, size_t out_sz, char *out_full, size_t full_sz) {
     out[0] = '\0';
     if (out_full && full_sz > 0) out_full[0] = '\0';
@@ -794,49 +834,42 @@ static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dir
         DIR *d = opendir(dpath);
         if (d) {
             struct dirent *de;
-            char sub_name[ES_MAX_PATH];
-            int sub_found = 0;
-            int sub_is_dir = 0;
-            sub_name[0] = '\0';
+            char best_name[ES_MAX_PATH];
+            int best_rank = 0;
+            int best_is_dir = 0;
+            int best_is_prefix = 0;
+            best_name[0] = '\0';
             while ((de = readdir(d))) {
                 if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
-                if (es_utf8_ci_prefix(de->d_name, base, blen) && strlen(de->d_name) > blen) {
-                    char full[ES_MAX_PATH];
-                    char esc[ES_MAX_SUGGEST - 2];
-                    struct stat st;
-                    int is_dir = 0;
-                    snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
-                    if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) is_dir = 1;
-                    if (only_dirs && !is_dir) continue;
-                    es_escape_path_word(de->d_name + blen, esc, sizeof(esc));
-                    snprintf(out, out_sz, "%s%s", esc, is_dir ? "/" : "");
-                    if (out_full && full_sz > 0) {
-                        char fesc[ES_MAX_SUGGEST - 2];
-                        es_escape_path_word(de->d_name, fesc, sizeof(fesc));
-                        snprintf(out_full, full_sz, "%s%s", fesc, is_dir ? "/" : "");
-                    }
-                    closedir(d);
-                    return 1;
-                }
-                if (!sub_found && ci_contains(de->d_name, base)) {
-                    char full[ES_MAX_PATH];
-                    struct stat st;
-                    int is_dir = 0;
-                    snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
-                    if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) is_dir = 1;
-                    if (only_dirs && !is_dir) continue;
-                    snprintf(sub_name, sizeof(sub_name), "%s", de->d_name);
-                    sub_is_dir = is_dir;
-                    sub_found = 1;
-                }
+                int rank = es_match_rank(de->d_name, base, blen);
+                if (rank <= 0) continue;
+                int is_prefix = es_utf8_ci_prefix(de->d_name, base, blen) && strlen(de->d_name) > blen;
+                if (best_rank > 0 && rank >= best_rank) continue;
+                char full[ES_MAX_PATH];
+                struct stat st;
+                int is_dir = 0;
+                snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
+                if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) is_dir = 1;
+                if (only_dirs && !is_dir) continue;
+                best_rank = rank;
+                best_is_dir = is_dir;
+                best_is_prefix = is_prefix;
+                snprintf(best_name, sizeof(best_name), "%s", de->d_name);
+                if (rank == 10000) break;
             }
             closedir(d);
-            if (sub_found) {
+            if (best_rank > 0) {
                 char fesc[ES_MAX_SUGGEST - 8];
-                es_escape_path_word(sub_name, fesc, sizeof(fesc));
-                snprintf(out, out_sz, " -> %s%s", fesc, sub_is_dir ? "/" : "");
+                es_escape_path_word(best_name, fesc, sizeof(fesc));
+                if (best_is_prefix) {
+                    char esc[ES_MAX_SUGGEST - 2];
+                    es_escape_path_word(best_name + blen, esc, sizeof(esc));
+                    snprintf(out, out_sz, "%s%s", esc, best_is_dir ? "/" : "");
+                } else {
+                    snprintf(out, out_sz, " -> %s%s", fesc, best_is_dir ? "/" : "");
+                }
                 if (out_full && full_sz > 0) {
-                    snprintf(out_full, full_sz, "%s%s", fesc, sub_is_dir ? "/" : "");
+                    snprintf(out_full, full_sz, "%s%s", fesc, best_is_dir ? "/" : "");
                 }
                 return 1;
             }
