@@ -791,7 +791,44 @@ static int es_match_rank(const char *hay, const char *needle, size_t nlen) {
         prev_word = es_cp_is_word(cp);
         i += step;
     }
-    return best;
+    if (best > 0) return best;
+    char chay[ES_MAX_PATH];
+    char cneedle[ES_MAX_PATH];
+    size_t ch = 0, cn = 0;
+    for (size_t i = 0; i < hlen && ch + 5 < sizeof(chay); ) {
+        size_t step = 0;
+        unsigned int cp = es_utf8_cp_at(hay + i, hlen - i, &step);
+        if (step == 0) break;
+        if (es_cp_is_word(cp)) {
+            memcpy(chay + ch, hay + i, step);
+            ch += step;
+        }
+        i += step;
+    }
+    chay[ch] = '\0';
+    for (size_t i = 0; i < nlen && cn + 5 < sizeof(cneedle); ) {
+        size_t step = 0;
+        unsigned int cp = es_utf8_cp_at(needle + i, nlen - i, &step);
+        if (step == 0) break;
+        if (es_cp_is_word(cp)) {
+            memcpy(cneedle + cn, needle + i, step);
+            cn += step;
+        }
+        i += step;
+    }
+    cneedle[cn] = '\0';
+    if (cn > 0 && ch >= cn) {
+        for (size_t i = 0; i + cn <= ch; ) {
+            if (es_smart_prefix(chay + i, cneedle, cn)) {
+                return 60000 + (int)(i < 9999 ? i : 9999);
+            }
+            size_t step = 0;
+            es_utf8_cp_at(chay + i, ch - i, &step);
+            if (step == 0) break;
+            i += step;
+        }
+    }
+    return 0;
 }
 
 static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dirs, char *out, size_t out_sz, char *out_full, size_t full_sz) {
@@ -2115,7 +2152,12 @@ static void disable_raw(void) {
             ssize_t w = write(STDOUT_FILENO, off, strlen(off));
             (void)w;
         }
-        tcsetattr(STDIN_FILENO, TCSADRAIN, &orig_termios);
+        struct termios cooked = orig_termios;
+        cooked.c_lflag |= (unsigned)(ECHOE | ECHOK);
+#ifdef IUTF8
+        cooked.c_iflag |= (unsigned)IUTF8;
+#endif
+        tcsetattr(STDIN_FILENO, TCSADRAIN, &cooked);
         raw_active = 0;
     }
 }
@@ -2976,10 +3018,15 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
 
     while (1) {
         const char *matches[ES_MAX_HISTORY];
+        int ranks[ES_MAX_HISTORY];
         int mcount = 0;
         for (int i = g_es.history_count - 1; i >= 0 && mcount < ES_MAX_HISTORY; i--) {
-            if (qlen > 0 && !ci_contains(g_es.history[i], query)) {
-                continue;
+            int rank = 0;
+            if (qlen > 0) {
+                rank = es_match_rank(g_es.history[i], query, qlen);
+                if (rank <= 0) {
+                    continue;
+                }
             }
             int dup = 0;
             for (int j = 0; j < mcount; j++) {
@@ -2988,9 +3035,24 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
                     break;
                 }
             }
-            if (!dup) {
+            if (dup) continue;
+            if (qlen == 0) {
+                ranks[mcount] = 0;
                 matches[mcount++] = g_es.history[i];
+                continue;
             }
+            int tier = rank / 10000;
+            int ins = mcount;
+            while (ins > 0 && (ranks[ins - 1] / 10000) > tier) {
+                ins--;
+            }
+            for (int j = mcount; j > ins; j--) {
+                matches[j] = matches[j - 1];
+                ranks[j] = ranks[j - 1];
+            }
+            matches[ins] = g_es.history[i];
+            ranks[ins] = rank;
+            mcount++;
         }
         if (mcount == 0) {
             sel = 0;
@@ -3576,7 +3638,7 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                     if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) {
                         continue;
                     }
-                    if (ci_contains(de->d_name, base)) {
+                    if (es_match_rank(de->d_name, base, blen) > 0) {
                         char full[ES_MAX_PATH];
                         char esc[ES_MAX_PATH / 2];
                         struct stat st;
