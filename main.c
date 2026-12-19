@@ -425,6 +425,7 @@ static void es_maybe_auto_ls(void);
 static int es_cp_width(unsigned int cp);
 static unsigned int es_utf8_cp_at(const char *s, size_t max_len, size_t *step);
 static int es_smart_prefix(const char *str, const char *prefix, size_t plen);
+static int ci_contains(const char *hay, const char *needle);
 
 static void ensure_dir(const char *path) {
     mkdir(path, 0755);
@@ -793,6 +794,10 @@ static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dir
         DIR *d = opendir(dpath);
         if (d) {
             struct dirent *de;
+            char sub_name[ES_MAX_PATH];
+            int sub_found = 0;
+            int sub_is_dir = 0;
+            sub_name[0] = '\0';
             while ((de = readdir(d))) {
                 if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
                 if (es_utf8_ci_prefix(de->d_name, base, blen) && strlen(de->d_name) > blen) {
@@ -813,8 +818,28 @@ static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dir
                     closedir(d);
                     return 1;
                 }
+                if (!sub_found && ci_contains(de->d_name, base)) {
+                    char full[ES_MAX_PATH];
+                    struct stat st;
+                    int is_dir = 0;
+                    snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
+                    if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) is_dir = 1;
+                    if (only_dirs && !is_dir) continue;
+                    snprintf(sub_name, sizeof(sub_name), "%s", de->d_name);
+                    sub_is_dir = is_dir;
+                    sub_found = 1;
+                }
             }
             closedir(d);
+            if (sub_found) {
+                char fesc[ES_MAX_SUGGEST - 8];
+                es_escape_path_word(sub_name, fesc, sizeof(fesc));
+                snprintf(out, out_sz, " -> %s%s", fesc, sub_is_dir ? "/" : "");
+                if (out_full && full_sz > 0) {
+                    snprintf(out_full, full_sz, "%s%s", fesc, sub_is_dir ? "/" : "");
+                }
+                return 1;
+            }
         }
     }
     return 0;
@@ -3509,6 +3534,43 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                 }
             }
             closedir(d);
+        }
+        if (blen > 0 && mcount == 0) {
+            DIR *d2 = opendir(dpath);
+            if (d2) {
+                struct dirent *de;
+                while ((de = readdir(d2)) && mcount < ES_MAX_MATCHES) {
+                    if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) {
+                        continue;
+                    }
+                    if (ci_contains(de->d_name, base)) {
+                        char full[ES_MAX_PATH];
+                        char esc[ES_MAX_PATH / 2];
+                        struct stat st;
+                        int is_dir = 0;
+                        snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
+                        if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) {
+                            is_dir = 1;
+                        }
+                        if (only_dirs && !is_dir) {
+                            continue;
+                        }
+                        es_escape_path_word(de->d_name, esc, sizeof(esc));
+                        char entry[ES_MAX_PATH];
+                        if (slash) {
+                            if (strcmp(disp_dir, "/") == 0) {
+                                snprintf(entry, sizeof(entry), "/%s%s", esc, is_dir ? "/" : "");
+                            } else {
+                                snprintf(entry, sizeof(entry), "%s/%s%s", disp_dir, esc, is_dir ? "/" : "");
+                            }
+                        } else {
+                            snprintf(entry, sizeof(entry), "%s%s", esc, is_dir ? "/" : "");
+                        }
+                        add_unique_match(matches, &mcount, entry);
+                    }
+                }
+                closedir(d2);
+            }
         }
         if (only_dirs && !slash && blen > 0 && mcount < ES_MAX_MATCHES) {
             char cwd[ES_MAX_PATH] = "";
