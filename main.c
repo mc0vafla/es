@@ -5,6 +5,7 @@
 #include <glob.h>
 #include <grp.h>
 #include <limits.h>
+#include <locale.h>
 #include <pwd.h>
 #include <signal.h>
 #include <stdio.h>
@@ -27,6 +28,8 @@
 #define ES_CACHE_SUBDIR "/.cache/es"
 #define ES_HISTORY_FILE "/.cache/es/history"
 #define ES_DIRS_FILE "/.cache/es/dirs"
+#define ES_LOCALE_FILE "/etc/locale.conf"
+#define ES_FALLBACK_LOCALE "C.UTF-8"
 
 #define ES_MAX_LINE 8192
 #define ES_MAX_CMD 16384
@@ -424,8 +427,64 @@ static void ensure_dirs(void) {
     ensure_dir(dir);
 }
 
+static void es_load_locale_file(const char *path) {
+    FILE *fp = fopen(path, "r");
+    if (!fp) {
+        return;
+    }
+    char line[256];
+    while (fgets(line, sizeof(line), fp)) {
+        char *s = line;
+        while (*s == ' ' || *s == '\t') s++;
+        if (*s == '#' || *s == '\n' || *s == '\r' || *s == '\0') continue;
+        char *eq = strchr(s, '=');
+        if (!eq) continue;
+        *eq = '\0';
+        char *key = s;
+        char *kend = eq;
+        while (kend > key && (kend[-1] == ' ' || kend[-1] == '\t')) kend--;
+        *kend = '\0';
+        if (strcmp(key, "LANG") != 0 && strncmp(key, "LC_", 3) != 0) continue;
+        char *val = eq + 1;
+        while (*val == ' ' || *val == '\t') val++;
+        size_t vlen = strlen(val);
+        while (vlen > 0 && (val[vlen - 1] == '\n' || val[vlen - 1] == '\r' || val[vlen - 1] == ' ' || val[vlen - 1] == '\t')) {
+            val[--vlen] = '\0';
+        }
+        if (vlen >= 2 && ((val[0] == '"' && val[vlen - 1] == '"') || (val[0] == '\'' && val[vlen - 1] == '\''))) {
+            val[vlen - 1] = '\0';
+            val++;
+        }
+        if (*val) {
+            const char *cur = getenv(key);
+            if (!cur || !*cur) {
+                setenv(key, val, 1);
+            }
+        }
+    }
+    fclose(fp);
+}
+
+static void es_init_locale(void) {
+    const char *lang = getenv("LANG");
+    const char *lc_all = getenv("LC_ALL");
+    const char *lc_ctype = getenv("LC_CTYPE");
+    if ((!lang || !*lang) && (!lc_all || !*lc_all)) {
+        es_load_locale_file(ES_LOCALE_FILE);
+        lang = getenv("LANG");
+        lc_all = getenv("LC_ALL");
+        lc_ctype = getenv("LC_CTYPE");
+    }
+    if ((!lc_all || !*lc_all) && (!lc_ctype || !*lc_ctype) &&
+        (!lang || !*lang || strcmp(lang, "C") == 0 || strcmp(lang, "POSIX") == 0)) {
+        setenv("LANG", ES_FALLBACK_LOCALE, 1);
+    }
+    setlocale(LC_ALL, "");
+}
+
 static void es_init_state(void) {
     memset(&g_es, 0, sizeof(g_es));
+    es_init_locale();
     g_es.last_status = ES_EXIT_OK;
     g_es.next_job_id = 1;
     g_es.highlight_enabled = ES_ENABLE_HIGHLIGHT;
