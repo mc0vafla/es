@@ -63,6 +63,9 @@
 #define ES_ENABLE_AUTO_LS 0
 #define ES_ENABLE_BRACKETED_PASTE 1
 #define ES_HIST_SAVE_ON_EXIT 1
+#define ES_SKIP_SLOW_PATHS 1
+#define ES_SLOW_MOUNTS_TTL 2
+#define ES_MAX_SLOW_MOUNTS 32
 
 #define ES_COL_RESET "\x1b[0m"
 #define ES_COL_BOLD "\x1b[1m"
@@ -1064,6 +1067,127 @@ static void es_reap_jobs(int announce) {
     }
 }
 
+static char g_slow_mounts[ES_MAX_SLOW_MOUNTS][ES_MAX_PATH];
+static int g_slow_mount_count = 0;
+static time_t g_slow_mounts_ts = 0;
+
+static int es_path_has_prefix(const char *path, const char *prefix) {
+    size_t plen = strlen(prefix);
+    if (plen == 0) {
+        return 0;
+    }
+    if (strncmp(path, prefix, plen) != 0) {
+        return 0;
+    }
+    return path[plen] == '\0' || path[plen] == '/';
+}
+
+static int es_is_slow_fstype(const char *fs) {
+    if (!fs || !*fs) {
+        return 0;
+    }
+    if (strcmp(fs, "fuse") == 0 || strncmp(fs, "fuse.", 5) == 0) return 1;
+    if (strcmp(fs, "nfs") == 0 || strcmp(fs, "nfs4") == 0) return 1;
+    if (strcmp(fs, "cifs") == 0 || strcmp(fs, "smb") == 0 || strcmp(fs, "smb3") == 0) return 1;
+    if (strcmp(fs, "ntfs") == 0 || strcmp(fs, "ntfs3") == 0 || strcmp(fs, "exfat") == 0) return 1;
+    if (strcmp(fs, "sshfs") == 0 || strcmp(fs, "davfs") == 0 || strcmp(fs, "rclone") == 0) return 1;
+    if (strcmp(fs, "iso9660") == 0 || strcmp(fs, "udf") == 0 || strcmp(fs, "9p") == 0) return 1;
+    return 0;
+}
+
+static void es_unescape_mount_path(const char *src, char *dst, size_t dst_sz) {
+    size_t i = 0, j = 0;
+    while (src[i] && j + 1 < dst_sz) {
+        if (src[i] == '\\' && src[i + 1] >= '0' && src[i + 1] <= '7' &&
+            src[i + 2] >= '0' && src[i + 2] <= '7' &&
+            src[i + 3] >= '0' && src[i + 3] <= '7') {
+            int val = (src[i + 1] - '0') * 64 + (src[i + 2] - '0') * 8 + (src[i + 3] - '0');
+            dst[j++] = (char)val;
+            i += 4;
+        } else {
+            dst[j++] = src[i++];
+        }
+    }
+    dst[j] = '\0';
+}
+
+static void es_refresh_slow_mounts(void) {
+    time_t now = time(NULL);
+    if (g_slow_mounts_ts != 0 && now - g_slow_mounts_ts < ES_SLOW_MOUNTS_TTL) {
+        return;
+    }
+    g_slow_mounts_ts = now;
+    g_slow_mount_count = 0;
+    FILE *fp = fopen("/proc/mounts", "r");
+    if (!fp) {
+        return;
+    }
+    char line[ES_MAX_PATH + 256];
+    while (fgets(line, sizeof(line), fp) && g_slow_mount_count < ES_MAX_SLOW_MOUNTS) {
+        char *sp1 = strchr(line, ' ');
+        if (!sp1) continue;
+        char *mp_raw = sp1 + 1;
+        char *sp2 = strchr(mp_raw, ' ');
+        if (!sp2) continue;
+        *sp2 = '\0';
+        char *fs = sp2 + 1;
+        char *sp3 = strchr(fs, ' ');
+        if (sp3) *sp3 = '\0';
+        if (!es_is_slow_fstype(fs)) continue;
+        char mp[ES_MAX_PATH];
+        es_unescape_mount_path(mp_raw, mp, sizeof(mp));
+        if (mp[0] != '/' || strcmp(mp, "/") == 0 ||
+            strcmp(mp, "/proc") == 0 || strcmp(mp, "/sys") == 0 ||
+            strcmp(mp, "/dev") == 0 || strcmp(mp, "/run") == 0 ||
+            strcmp(mp, "/tmp") == 0 || strcmp(mp, "/boot") == 0 ||
+            strcmp(mp, "/efi") == 0) {
+            continue;
+        }
+        snprintf(g_slow_mounts[g_slow_mount_count], ES_MAX_PATH, "%s", mp);
+        g_slow_mount_count++;
+    }
+    fclose(fp);
+}
+
+static int es_is_slow_path_abs(const char *path) {
+    static const char *const k_prefixes[] = { "/mnt", "/media", "/run/media", NULL };
+    for (int i = 0; k_prefixes[i]; i++) {
+        if (es_path_has_prefix(path, k_prefixes[i])) {
+            return 1;
+        }
+    }
+    es_refresh_slow_mounts();
+    for (int i = 0; i < g_slow_mount_count; i++) {
+        if (es_path_has_prefix(path, g_slow_mounts[i])) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static int es_is_slow_path(const char *path) {
+    if (!ES_SKIP_SLOW_PATHS || !path || !*path) {
+        return 0;
+    }
+    if (path[0] == '~' && (path[1] == '\0' || path[1] == '/')) {
+        const char *home = getenv("HOME");
+        if (home && home[0] == '/') {
+            char expanded[ES_MAX_PATH];
+            snprintf(expanded, sizeof(expanded), "%s%s", home, path + 1);
+            return es_is_slow_path_abs(expanded);
+        }
+        return 0;
+    }
+    if (path[0] == '/') {
+        return es_is_slow_path_abs(path);
+    }
+    char cwd[ES_MAX_PATH];
+    if (getcwd(cwd, sizeof(cwd))) {
+        return es_is_slow_path_abs(cwd);
+    }
+    return 0;
+}
+
 static int es_lookup_in_path(const char *cmd, char *out, size_t out_sz) {
     if (!cmd || !*cmd) {
         return 0;
@@ -1120,6 +1244,9 @@ static void es_get_git_branch(char *out, size_t out_sz) {
     out[0] = '\0';
     char dir[ES_MAX_PATH];
     if (!getcwd(dir, sizeof(dir))) {
+        return;
+    }
+    if (es_is_slow_path_abs(dir)) {
         return;
     }
     while (1) {
@@ -1796,7 +1923,7 @@ static int find_arg_suggestion(const char *buf, size_t len, char *out, size_t ou
         base = slash + 1;
     }
     size_t blen = strlen(base);
-    if (blen > 0) {
+    if (blen > 0 && !es_is_slow_path(dpath)) {
         DIR *d = opendir(dpath);
         if (d) {
             struct dirent *de;
@@ -1838,6 +1965,9 @@ static int find_arg_suggestion(const char *buf, size_t len, char *out, size_t ou
             }
             const char *dbase = es_path_basename(e->path);
             if (!*dbase || strncasecmp(dbase, word, wlen) != 0 || strlen(dbase) <= wlen) {
+                continue;
+            }
+            if (es_is_slow_path(e->path)) {
                 continue;
             }
             struct stat st;
@@ -1977,6 +2107,9 @@ static int classify_path_word(const char *word, int dirs_only) {
             snprintf(expanded, sizeof(expanded), "%s%s", home, word + 1);
             path = expanded;
         }
+    }
+    if (es_is_slow_path(path)) {
+        return 0;
     }
     struct stat st;
     if (stat(path, &st) == 0) {
@@ -2154,6 +2287,8 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
                 col = ES_COL_BUILTIN;
             } else if (es_get_alias(word) || es_get_func(word)) {
                 col = ES_COL_ALIAS;
+            } else if (strchr(word, '/') && es_is_slow_path(word)) {
+                col = NULL;
             } else if (es_is_in_path(word)) {
                 col = ES_COL_CMD_OK;
             } else if (strchr(word, '/')) {
@@ -2181,15 +2316,19 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
             col = ES_COL_NUM;
         } else {
             int dirs_only = (strcmp(cur_cmd, "cd") == 0 || strcmp(cur_cmd, "z") == 0);
-            int pcls = classify_path_word(word, dirs_only);
-            if (pcls == 1) {
-                col = ES_COL_PATH_DIR;
-            } else if (pcls == 2) {
-                col = ES_COL_PATH_FILE;
-            } else if (pcls == 3) {
-                col = ES_COL_PATH_PARTIAL;
-            } else if (strchr(word, '/') || (word[0] == '~' && (word[1] == '\0' || word[1] == '/')) || is_path_cmd(cur_cmd)) {
-                col = ES_COL_PATH_BAD;
+            if (es_is_slow_path(word)) {
+                col = NULL;
+            } else {
+                int pcls = classify_path_word(word, dirs_only);
+                if (pcls == 1) {
+                    col = ES_COL_PATH_DIR;
+                } else if (pcls == 2) {
+                    col = ES_COL_PATH_FILE;
+                } else if (pcls == 3) {
+                    col = ES_COL_PATH_PARTIAL;
+                } else if (strchr(word, '/') || (word[0] == '~' && (word[1] == '\0' || word[1] == '/')) || is_path_cmd(cur_cmd)) {
+                    col = ES_COL_PATH_BAD;
+                }
             }
         }
 
@@ -2815,6 +2954,9 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
                 }
                 const char *dbase = es_path_basename(e->path);
                 if (!*dbase || strncasecmp(dbase, base, blen) != 0) {
+                    continue;
+                }
+                if (es_is_slow_path(e->path)) {
                     continue;
                 }
                 struct stat st;
