@@ -5524,9 +5524,591 @@ static char *es_rewrite_check_call(const char *line) {
     return out;
 }
 
+typedef struct {
+    const char *s;
+    const char *p;
+} es_arith_ctx;
+
+static void es_arith_skip_ws(es_arith_ctx *c) {
+    while (*c->p == ' ' || *c->p == '\t' || *c->p == '\n' || *c->p == '\r') {
+        c->p++;
+    }
+}
+
+static long long es_arith_get_var(const char *name) {
+    char *v = es_get_var(name);
+    if (!v || !v[0]) {
+        return 0;
+    }
+    char *ep = NULL;
+    long long val = strtoll(v, &ep, 0);
+    return ep && ep != v ? val : 0;
+}
+
+static void es_arith_set_var(const char *name, long long val) {
+    char buf[64];
+    snprintf(buf, sizeof(buf), "%lld", val);
+    es_set_var(name, buf, 0);
+}
+
+static int es_arith_read_ident(es_arith_ctx *c, char *out, size_t out_sz) {
+    es_arith_skip_ws(c);
+    const char *st = c->p;
+    if (*st == '$') {
+        st++;
+    }
+    if (!isalpha((unsigned char)*st) && *st != '_') {
+        return 0;
+    }
+    size_t len = 0;
+    while (isalnum((unsigned char)st[len]) || st[len] == '_') {
+        if (len + 1 < out_sz) {
+            out[len] = st[len];
+        }
+        len++;
+    }
+    if (out_sz > 0) {
+        out[len < out_sz ? len : out_sz - 1] = '\0';
+    }
+    c->p = st + len;
+    return 1;
+}
+
+static long long es_arith_comma(es_arith_ctx *c);
+
+static long long es_arith_primary(es_arith_ctx *c) {
+    es_arith_skip_ws(c);
+    if (*c->p == '(') {
+        c->p++;
+        long long v = es_arith_comma(c);
+        es_arith_skip_ws(c);
+        if (*c->p == ')') {
+            c->p++;
+        }
+        return v;
+    }
+    if (isdigit((unsigned char)*c->p)) {
+        char *ep = NULL;
+        long long v = strtoll(c->p, &ep, 0);
+        if (ep && ep > c->p) {
+            c->p = ep;
+        }
+        return v;
+    }
+    char name[ES_MAX_NAME];
+    const char *save = c->p;
+    if (es_arith_read_ident(c, name, sizeof(name))) {
+        es_arith_skip_ws(c);
+        if (c->p[0] == '+' && c->p[1] == '+') {
+            c->p += 2;
+            long long v = es_arith_get_var(name);
+            es_arith_set_var(name, v + 1);
+            return v;
+        }
+        if (c->p[0] == '-' && c->p[1] == '-') {
+            c->p += 2;
+            long long v = es_arith_get_var(name);
+            es_arith_set_var(name, v - 1);
+            return v;
+        }
+        return es_arith_get_var(name);
+    }
+    c->p = save;
+    return 0;
+}
+
+static long long es_arith_unary(es_arith_ctx *c) {
+    es_arith_skip_ws(c);
+    if (c->p[0] == '+' && c->p[1] == '+') {
+        c->p += 2;
+        char name[ES_MAX_NAME];
+        if (es_arith_read_ident(c, name, sizeof(name))) {
+            long long v = es_arith_get_var(name) + 1;
+            es_arith_set_var(name, v);
+            return v;
+        }
+        return 0;
+    }
+    if (c->p[0] == '-' && c->p[1] == '-') {
+        c->p += 2;
+        char name[ES_MAX_NAME];
+        if (es_arith_read_ident(c, name, sizeof(name))) {
+            long long v = es_arith_get_var(name) - 1;
+            es_arith_set_var(name, v);
+            return v;
+        }
+        return 0;
+    }
+    if (*c->p == '+') {
+        c->p++;
+        return es_arith_unary(c);
+    }
+    if (*c->p == '-') {
+        c->p++;
+        return -es_arith_unary(c);
+    }
+    if (*c->p == '!') {
+        c->p++;
+        return !es_arith_unary(c);
+    }
+    if (*c->p == '~') {
+        c->p++;
+        return ~es_arith_unary(c);
+    }
+    return es_arith_primary(c);
+}
+
+static long long es_arith_mul(es_arith_ctx *c) {
+    long long v = es_arith_unary(c);
+    while (1) {
+        es_arith_skip_ws(c);
+        char op = *c->p;
+        if (op == '*' || op == '/' || op == '%') {
+            c->p++;
+            long long r = es_arith_unary(c);
+            if (op == '*') v *= r;
+            else if (op == '/') v = (r != 0) ? (v / r) : 0;
+            else v = (r != 0) ? (v % r) : 0;
+        } else {
+            break;
+        }
+    }
+    return v;
+}
+
+static long long es_arith_add(es_arith_ctx *c) {
+    long long v = es_arith_mul(c);
+    while (1) {
+        es_arith_skip_ws(c);
+        char op = *c->p;
+        if ((op == '+' || op == '-') && c->p[1] != op && c->p[1] != '=') {
+            c->p++;
+            long long r = es_arith_mul(c);
+            v = (op == '+') ? (v + r) : (v - r);
+        } else {
+            break;
+        }
+    }
+    return v;
+}
+
+static long long es_arith_rel(es_arith_ctx *c) {
+    long long v = es_arith_add(c);
+    while (1) {
+        es_arith_skip_ws(c);
+        if (c->p[0] == '<' && c->p[1] == '=') {
+            c->p += 2;
+            v = (v <= es_arith_add(c));
+        } else if (c->p[0] == '>' && c->p[1] == '=') {
+            c->p += 2;
+            v = (v >= es_arith_add(c));
+        } else if (c->p[0] == '<') {
+            c->p++;
+            v = (v < es_arith_add(c));
+        } else if (c->p[0] == '>') {
+            c->p++;
+            v = (v > es_arith_add(c));
+        } else {
+            break;
+        }
+    }
+    return v;
+}
+
+static long long es_arith_eq(es_arith_ctx *c) {
+    long long v = es_arith_rel(c);
+    while (1) {
+        es_arith_skip_ws(c);
+        if (c->p[0] == '=' && c->p[1] == '=') {
+            c->p += 2;
+            v = (v == es_arith_rel(c));
+        } else if (c->p[0] == '!' && c->p[1] == '=') {
+            c->p += 2;
+            v = (v != es_arith_rel(c));
+        } else {
+            break;
+        }
+    }
+    return v;
+}
+
+static long long es_arith_and(es_arith_ctx *c) {
+    long long v = es_arith_eq(c);
+    while (1) {
+        es_arith_skip_ws(c);
+        if (c->p[0] == '&' && c->p[1] == '&') {
+            c->p += 2;
+            long long r = es_arith_eq(c);
+            v = (v && r);
+        } else {
+            break;
+        }
+    }
+    return v;
+}
+
+static long long es_arith_or(es_arith_ctx *c) {
+    long long v = es_arith_and(c);
+    while (1) {
+        es_arith_skip_ws(c);
+        if (c->p[0] == '|' && c->p[1] == '|') {
+            c->p += 2;
+            long long r = es_arith_and(c);
+            v = (v || r);
+        } else {
+            break;
+        }
+    }
+    return v;
+}
+
+static long long es_arith_assign(es_arith_ctx *c) {
+    es_arith_skip_ws(c);
+    if (strncmp(c->p, "int", 3) == 0 && (c->p[3] == ' ' || c->p[3] == '\t')) {
+        c->p += 3;
+        es_arith_skip_ws(c);
+    }
+    const char *save = c->p;
+    char name[ES_MAX_NAME];
+    if (es_arith_read_ident(c, name, sizeof(name))) {
+        es_arith_skip_ws(c);
+        int op = 0;
+        if (c->p[0] == '=' && c->p[1] != '=') { op = '='; c->p++; }
+        else if (c->p[0] == '+' && c->p[1] == '=') { op = '+'; c->p += 2; }
+        else if (c->p[0] == '-' && c->p[1] == '=') { op = '-'; c->p += 2; }
+        else if (c->p[0] == '*' && c->p[1] == '=') { op = '*'; c->p += 2; }
+        else if (c->p[0] == '/' && c->p[1] == '=') { op = '/'; c->p += 2; }
+        else if (c->p[0] == '%' && c->p[1] == '=') { op = '%'; c->p += 2; }
+        if (op) {
+            long long r = es_arith_assign(c);
+            long long cur = es_arith_get_var(name);
+            long long nv = r;
+            if (op == '+') nv = cur + r;
+            else if (op == '-') nv = cur - r;
+            else if (op == '*') nv = cur * r;
+            else if (op == '/') nv = (r != 0) ? (cur / r) : 0;
+            else if (op == '%') nv = (r != 0) ? (cur % r) : 0;
+            es_arith_set_var(name, nv);
+            return nv;
+        }
+        c->p = save;
+    }
+    return es_arith_or(c);
+}
+
+static long long es_arith_comma(es_arith_ctx *c) {
+    long long v = es_arith_assign(c);
+    while (1) {
+        es_arith_skip_ws(c);
+        if (*c->p == ',') {
+            c->p++;
+            v = es_arith_assign(c);
+        } else {
+            break;
+        }
+    }
+    return v;
+}
+
+static long long es_arith_eval(const char *expr) {
+    if (!expr) {
+        return 0;
+    }
+    es_arith_ctx ctx = { expr, expr };
+    es_arith_skip_ws(&ctx);
+    if (!*ctx.p) {
+        return 0;
+    }
+    return es_arith_comma(&ctx);
+}
+
+static const char *es_c_for_match_close_block(const char *start) {
+    const char *p = start;
+    int depth = 1;
+    int in_sq = 0;
+    int in_dq = 0;
+    while (*p) {
+        char ch = *p;
+        if (in_sq) {
+            if (ch == '\'') in_sq = 0;
+            p++;
+            continue;
+        }
+        if (in_dq) {
+            if (ch == '\\' && p[1]) { p += 2; continue; }
+            if (ch == '"') in_dq = 0;
+            p++;
+            continue;
+        }
+        if (ch == '\'') { in_sq = 1; p++; continue; }
+        if (ch == '"') { in_dq = 1; p++; continue; }
+        if (ch == '\\' && p[1]) { p += 2; continue; }
+        if (ch == '{') {
+            depth++;
+            p++;
+            continue;
+        }
+        if (ch == '}') {
+            depth--;
+            if (depth == 0) {
+                return p;
+            }
+            p++;
+            continue;
+        }
+        p++;
+    }
+    return NULL;
+}
+
+static int es_c_for_match_word(const char *p, const char *kw) {
+    size_t kl = strlen(kw);
+    if (strncmp(p, kw, kl) != 0) {
+        return 0;
+    }
+    char after = p[kl];
+    return after == '\0' || isspace((unsigned char)after) || after == ';' || after == '(' || after == ')' || after == '{' || after == '}';
+}
+
+static const char *es_c_for_find_end_kw(const char *start, size_t *out_kw_len) {
+    const char *p = start;
+    int depth = 1;
+    int in_sq = 0;
+    int in_dq = 0;
+    int at_cmd = 1;
+    while (*p) {
+        char ch = *p;
+        if (in_sq) {
+            if (ch == '\'') in_sq = 0;
+            p++;
+            continue;
+        }
+        if (in_dq) {
+            if (ch == '\\' && p[1]) { p += 2; continue; }
+            if (ch == '"') in_dq = 0;
+            p++;
+            continue;
+        }
+        if (ch == '\'') { in_sq = 1; at_cmd = 0; p++; continue; }
+        if (ch == '"') { in_dq = 1; at_cmd = 0; p++; continue; }
+        if (ch == '\\' && p[1]) { at_cmd = 0; p += 2; continue; }
+        if (ch == ';') { at_cmd = 1; p++; continue; }
+        if (isspace((unsigned char)ch)) { p++; continue; }
+        if (at_cmd) {
+            if (es_c_for_match_word(p, "if") || es_c_for_match_word(p, "for") ||
+                es_c_for_match_word(p, "while") || es_c_for_match_word(p, "fn") ||
+                es_c_for_match_word(p, "function")) {
+                if (es_c_for_match_word(p, "for")) {
+                    const char *q = p + 3;
+                    while (*q == ' ' || *q == '\t') q++;
+                    if (*q == '(') {
+                        int pd = 0;
+                        while (*q) {
+                            if (*q == '(') pd++;
+                            else if (*q == ')') { pd--; if (pd == 0) { q++; break; } }
+                            q++;
+                        }
+                        while (*q == ' ' || *q == '\t') q++;
+                        if (*q == '{') {
+                            const char *cb = es_c_for_match_close_block(q + 1);
+                            if (cb) { p = cb + 1; at_cmd = 0; continue; }
+                        }
+                    }
+                }
+                depth++;
+            } else if (es_c_for_match_word(p, "end") || es_c_for_match_word(p, "fi") || es_c_for_match_word(p, "done")) {
+                size_t kl = es_c_for_match_word(p, "done") ? 4 : (es_c_for_match_word(p, "end") ? 3 : 2);
+                if (depth == 1 && (kl == 3 || kl == 4)) {
+                    if (out_kw_len) *out_kw_len = kl;
+                    return p;
+                }
+                depth--;
+                if (depth == 0) {
+                    if (out_kw_len) *out_kw_len = kl;
+                    return p;
+                }
+            }
+            at_cmd = 0;
+        }
+        p++;
+    }
+    return NULL;
+}
+
+static int es_try_exec_c_for(const char *line, int *out_status) {
+    const char *p = line;
+    while (*p == ' ' || *p == '\t') {
+        p++;
+    }
+    if (strncmp(p, "for", 3) != 0) {
+        return 0;
+    }
+    if (p[3] != ' ' && p[3] != '\t' && p[3] != '(') {
+        return 0;
+    }
+    p += 3;
+    while (*p == ' ' || *p == '\t') {
+        p++;
+    }
+    if (*p != '(') {
+        return 0;
+    }
+    int dbl_paren = (p[1] == '(');
+    const char *hdr_start = p + (dbl_paren ? 2 : 1);
+    const char *q = p;
+    int pd = 0;
+    int in_sq = 0;
+    int in_dq = 0;
+    const char *hdr_end = NULL;
+    const char *after_paren = NULL;
+    while (*q) {
+        char ch = *q;
+        if (in_sq) {
+            if (ch == '\'') in_sq = 0;
+            q++;
+            continue;
+        }
+        if (in_dq) {
+            if (ch == '\\' && q[1]) { q += 2; continue; }
+            if (ch == '"') in_dq = 0;
+            q++;
+            continue;
+        }
+        if (ch == '\'') { in_sq = 1; q++; continue; }
+        if (ch == '"') { in_dq = 1; q++; continue; }
+        if (ch == '\\' && q[1]) { q += 2; continue; }
+        if (ch == '(') pd++;
+        else if (ch == ')') {
+            pd--;
+            if (pd == 0) {
+                if (dbl_paren) {
+                    if (q > hdr_start && q[-1] == ')') {
+                        hdr_end = q - 1;
+                        after_paren = q + 1;
+                    }
+                } else {
+                    hdr_end = q;
+                    after_paren = q + 1;
+                }
+                break;
+            }
+        }
+        q++;
+    }
+    if (!hdr_end || !after_paren) {
+        return 0;
+    }
+    const char *semi1 = NULL;
+    const char *semi2 = NULL;
+    int sub_pd = 0;
+    for (const char *s = hdr_start; s < hdr_end; s++) {
+        if (*s == '(') sub_pd++;
+        else if (*s == ')') sub_pd--;
+        else if (*s == ';' && sub_pd == 0) {
+            if (!semi1) semi1 = s;
+            else if (!semi2) semi2 = s;
+            else return 0;
+        }
+    }
+    if (!semi1 || !semi2) {
+        return 0;
+    }
+    char *init_expr = strndup(hdr_start, (size_t)(semi1 - hdr_start));
+    char *cond_expr = strndup(semi1 + 1, (size_t)(semi2 - (semi1 + 1)));
+    char *step_expr = strndup(semi2 + 1, (size_t)(hdr_end - (semi2 + 1)));
+
+    const char *bp = after_paren;
+    while (*bp == ' ' || *bp == '\t') {
+        bp++;
+    }
+    char *body = NULL;
+    const char *trailing = NULL;
+    if (*bp == '{') {
+        const char *cb = es_c_for_match_close_block(bp + 1);
+        if (!cb) {
+            fprintf(stderr, "%s: for: missing closing '}'\n", ES_NAME);
+            free(init_expr);
+            free(cond_expr);
+            free(step_expr);
+            *out_status = ES_EXIT_FAIL;
+            return 1;
+        }
+        body = strndup(bp + 1, (size_t)(cb - (bp + 1)));
+        trailing = cb + 1;
+    } else {
+        int had_sep = 0;
+        if (*bp == ';') {
+            had_sep = 1;
+            bp++;
+            while (*bp == ' ' || *bp == '\t') bp++;
+        }
+        if (es_c_for_match_word(bp, "do")) {
+            had_sep = 1;
+            bp += 2;
+            while (*bp == ' ' || *bp == '\t' || *bp == ';') bp++;
+        }
+        size_t kw_len = 0;
+        const char *end_kw = es_c_for_find_end_kw(bp, &kw_len);
+        if (end_kw) {
+            body = strndup(bp, (size_t)(end_kw - bp));
+            trailing = end_kw + kw_len;
+        } else if (!had_sep && *bp) {
+            body = strdup(bp);
+            trailing = bp + strlen(bp);
+        } else {
+            body = strdup(bp);
+            trailing = bp + strlen(bp);
+        }
+    }
+
+    int status = ES_EXIT_OK;
+    es_arith_eval(init_expr);
+    int has_cond = 0;
+    for (const char *cs = cond_expr; *cs; cs++) {
+        if (!isspace((unsigned char)*cs)) {
+            has_cond = 1;
+            break;
+        }
+    }
+    while (!g_es.should_exit) {
+        if (has_cond && !es_arith_eval(cond_expr)) {
+            break;
+        }
+        if (body && *body) {
+            status = es_exec_line(body);
+            g_es.last_status = status;
+        }
+        if (g_es.should_exit) {
+            break;
+        }
+        es_arith_eval(step_expr);
+    }
+
+    free(init_expr);
+    free(cond_expr);
+    free(step_expr);
+    free(body);
+
+    if (trailing) {
+        while (*trailing == ' ' || *trailing == '\t' || *trailing == ';') {
+            trailing++;
+        }
+        if (*trailing && !g_es.should_exit) {
+            status = es_exec_line(trailing);
+        }
+    }
+    g_es.last_status = status;
+    *out_status = status;
+    return 1;
+}
+
 static int es_exec_line(const char *line) {
     if (!line || !*line) {
         return g_es.last_status;
+    }
+    int cfor_status = 0;
+    if (es_try_exec_c_for(line, &cfor_status)) {
+        return cfor_status;
     }
     char *rewritten = es_rewrite_check_call(line);
     const char *src = rewritten ? rewritten : line;
@@ -5576,6 +6158,7 @@ static int es_exec_script(const char *path) {
     char *accum = malloc(cap);
     accum[0] = '\0';
     int block_depth = 0;
+    int brace_depth = 0;
     int status = ES_EXIT_OK;
     char line[ES_MAX_LINE];
 
@@ -5593,15 +6176,45 @@ static int es_exec_script(const char *path) {
         }
         char first[ES_MAX_NAME];
         size_t fi = 0;
-        while (p[fi] && !isspace((unsigned char)p[fi]) && p[fi] != ';' && fi + 1 < sizeof(first)) {
+        while (p[fi] && !isspace((unsigned char)p[fi]) && p[fi] != ';' && p[fi] != '(' && fi + 1 < sizeof(first)) {
             first[fi] = p[fi];
             fi++;
         }
         first[fi] = '\0';
-        if (strcmp(first, "if") == 0 || strcmp(first, "for") == 0 ||
+        int is_cfor_brace = 0;
+        if (strcmp(first, "for") == 0) {
+            const char *fp2 = p + fi;
+            while (*fp2 == ' ' || *fp2 == '\t') fp2++;
+            if (*fp2 == '(') {
+                int pd = 0;
+                const char *q = fp2;
+                while (*q) {
+                    if (*q == '(') pd++;
+                    else if (*q == ')') { pd--; if (pd == 0) { q++; break; } }
+                    q++;
+                }
+                while (*q == ' ' || *q == '\t') q++;
+                if (*q == '{') {
+                    is_cfor_brace = 1;
+                }
+            }
+        }
+        if (!is_cfor_brace && (strcmp(first, "if") == 0 || strcmp(first, "for") == 0 ||
             strcmp(first, "while") == 0 || strcmp(first, "fn") == 0 ||
-            strcmp(first, "function") == 0) {
+            strcmp(first, "function") == 0)) {
             block_depth++;
+        }
+        if (is_cfor_brace || brace_depth > 0) {
+            int in_sq = 0;
+            int in_dq = 0;
+            for (const char *bp = p; *bp; bp++) {
+                if (in_sq) { if (*bp == '\'') in_sq = 0; continue; }
+                if (in_dq) { if (*bp == '\\' && bp[1]) { bp++; continue; } if (*bp == '"') in_dq = 0; continue; }
+                if (*bp == '\'') { in_sq = 1; continue; }
+                if (*bp == '"') { in_dq = 1; continue; }
+                if (*bp == '{') brace_depth++;
+                else if (*bp == '}' && brace_depth > 0) brace_depth--;
+            }
         }
         if (len > 0) {
             buf_append_str(&accum, &cap, &len, " ; ");
@@ -5610,7 +6223,7 @@ static int es_exec_script(const char *path) {
         if (block_depth > 0 && (strcmp(first, "end") == 0 || strcmp(first, "fi") == 0 || strcmp(first, "done") == 0)) {
             block_depth--;
         }
-        if (block_depth == 0) {
+        if (block_depth == 0 && brace_depth == 0) {
             status = es_exec_line(accum);
             len = 0;
             accum[0] = '\0';
