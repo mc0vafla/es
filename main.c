@@ -240,6 +240,7 @@ typedef struct {
     int dir_count;
     int next_job_id;
     char *history[ES_MAX_HISTORY];
+    char *hist_cwd[ES_MAX_HISTORY];
     es_pair aliases[ES_MAX_ALIASES];
     es_pair vars[ES_MAX_VARS];
     es_func funcs[ES_MAX_FUNCS];
@@ -415,6 +416,8 @@ static int es_exec_line(const char *line);
 static char *join_args(int argc, char **argv, int start);
 static int es_exec_script(const char *path);
 static int es_is_builtin(const char *cmd);
+static int is_keyword_word(const char *word);
+static int is_operator_char(char c);
 static int es_run_builtin(int argc, char **argv);
 static int run_function(const char *body, int argc, char **argv);
 static int es_exec_line(const char *line);
@@ -1120,6 +1123,7 @@ static int es_probe_drain(void) {
 static void es_free_state(void) {
     for (int i = 0; i < g_es.history_count; i++) {
         free(g_es.history[i]);
+        free(g_es.hist_cwd[i]);
     }
     for (int i = 0; i < g_es.alias_count; i++) {
         free(g_es.aliases[i].name);
@@ -1274,19 +1278,36 @@ static void es_create_default_config(void) {
     fclose(fp);
 }
 
-static void es_history_add(const char *line) {
+static void es_history_add_cwd(const char *line, const char *cwd) {
     if (!line || !*line) {
         return;
     }
     if (g_es.history_count > 0 && strcmp(g_es.history[g_es.history_count - 1], line) == 0) {
+        if (cwd && cwd[0]) {
+            free(g_es.hist_cwd[g_es.history_count - 1]);
+            g_es.hist_cwd[g_es.history_count - 1] = strdup(cwd);
+        }
         return;
     }
     if (g_es.history_count >= ES_MAX_HISTORY) {
         free(g_es.history[0]);
+        free(g_es.hist_cwd[0]);
         memmove(&g_es.history[0], &g_es.history[1], sizeof(char *) * (ES_MAX_HISTORY - 1));
+        memmove(&g_es.hist_cwd[0], &g_es.hist_cwd[1], sizeof(char *) * (ES_MAX_HISTORY - 1));
         g_es.history_count--;
     }
-    g_es.history[g_es.history_count++] = strdup(line);
+    int idx = g_es.history_count++;
+    g_es.history[idx] = strdup(line);
+    g_es.hist_cwd[idx] = (cwd && cwd[0]) ? strdup(cwd) : NULL;
+}
+
+static void es_history_add(const char *line) {
+    char cwd[ES_MAX_PATH];
+    if (getcwd(cwd, sizeof(cwd))) {
+        es_history_add_cwd(line, cwd);
+    } else {
+        es_history_add_cwd(line, NULL);
+    }
 }
 
 static void es_load_history(void) {
@@ -1301,7 +1322,7 @@ static void es_load_history(void) {
             line[--len] = '\0';
         }
         if (len > 0) {
-            es_history_add(line);
+            es_history_add_cwd(line, NULL);
         }
     }
     fclose(fp);
@@ -2646,6 +2667,200 @@ static int find_arg_suggestion_ex(const char *buf, size_t len, char *out, size_t
     return 0;
 }
 
+static int es_cmd_exists(const char *cmd) {
+    if (!cmd || !cmd[0]) {
+        return 0;
+    }
+    if (es_is_builtin(cmd) || is_keyword_word(cmd)) {
+        return 1;
+    }
+    if (es_get_alias(cmd) != NULL || es_get_func(cmd) != NULL) {
+        return 1;
+    }
+    if (strchr(cmd, '/')) {
+        char path[ES_MAX_PATH];
+        if (cmd[0] == '~' && (cmd[1] == '\0' || cmd[1] == '/')) {
+            const char *home = getenv("HOME");
+            if (home) {
+                snprintf(path, sizeof(path), "%s%s", home, cmd + 1);
+            } else {
+                snprintf(path, sizeof(path), "%s", cmd);
+            }
+        } else {
+            snprintf(path, sizeof(path), "%s", cmd);
+        }
+        struct stat st;
+        if (stat(path, &st) != 0) {
+            return 0;
+        }
+        if (S_ISDIR(st.st_mode)) {
+            return 1;
+        }
+        return access(path, X_OK) == 0;
+    }
+    return es_is_in_path(cmd);
+}
+
+static int es_history_token_unescape(const char *src, char *dst, size_t dst_sz, const char **next_p, int *has_dynamic) {
+    const char *p = src;
+    while (*p == ' ' || *p == '\t') {
+        p++;
+    }
+    if (*p == '\0' || is_operator_char(*p)) {
+        if (next_p) *next_p = p;
+        if (dst_sz > 0) dst[0] = '\0';
+        return 0;
+    }
+    size_t di = 0;
+    int dyn = 0;
+    int in_sq = 0;
+    int in_dq = 0;
+    while (*p) {
+        char c = *p;
+        if (in_sq) {
+            if (c == '\'') {
+                in_sq = 0;
+            } else if (di + 1 < dst_sz) {
+                dst[di++] = c;
+            }
+            p++;
+            continue;
+        }
+        if (in_dq) {
+            if (c == '"') {
+                in_dq = 0;
+                p++;
+                continue;
+            }
+            if (c == '\\' && p[1]) {
+                p++;
+                if (di + 1 < dst_sz) dst[di++] = *p;
+                p++;
+                continue;
+            }
+            if (c == '$' || c == '`') dyn = 1;
+            if (di + 1 < dst_sz) dst[di++] = c;
+            p++;
+            continue;
+        }
+        if (c == ' ' || c == '\t' || is_operator_char(c)) {
+            break;
+        }
+        if (c == '\'') {
+            in_sq = 1;
+            p++;
+            continue;
+        }
+        if (c == '"') {
+            in_dq = 1;
+            p++;
+            continue;
+        }
+        if (c == '\\' && p[1]) {
+            p++;
+            if (di + 1 < dst_sz) dst[di++] = *p;
+            p++;
+            continue;
+        }
+        if (c == '$' || c == '`' || c == '*' || c == '?' || c == '[' || c == ']') {
+            dyn = 1;
+        }
+        if (di + 1 < dst_sz) dst[di++] = c;
+        p++;
+    }
+    if (dst_sz > 0) dst[di] = '\0';
+    if (next_p) *next_p = p;
+    if (has_dynamic) *has_dynamic = dyn;
+    return 1;
+}
+
+static int es_cmd_checks_arg_paths(const char *cmd, int arg_mode) {
+    if (arg_mode == ES_ARG_NONE || arg_mode == ES_ARG_SUBCMD) {
+        return 0;
+    }
+    if (strcasecmp(cmd, "mkdir") == 0 ||
+        strcasecmp(cmd, "grep") == 0 ||
+        strcasecmp(cmd, "egrep") == 0 ||
+        strcasecmp(cmd, "fgrep") == 0 ||
+        strcasecmp(cmd, "rg") == 0 ||
+        strcasecmp(cmd, "fd") == 0 ||
+        strcasecmp(cmd, "find") == 0 ||
+        strcasecmp(cmd, "man") == 0 ||
+        strcasecmp(cmd, "which") == 0 ||
+        strcasecmp(cmd, "whatis") == 0 ||
+        strcasecmp(cmd, "whereis") == 0 ||
+        strcasecmp(cmd, "type") == 0) {
+        return 0;
+    }
+    return 1;
+}
+
+static int es_history_entry_valid_here(const char *entry) {
+    if (!entry || !entry[0]) {
+        return 0;
+    }
+    const char *p = entry;
+    char tok[ES_MAX_PATH];
+    int dyn = 0;
+    char cmd[ES_MAX_PATH];
+    cmd[0] = '\0';
+    while (es_history_token_unescape(p, tok, sizeof(tok), &p, &dyn)) {
+        if (!tok[0]) {
+            continue;
+        }
+        const char *eq = strchr(tok, '=');
+        if (eq && eq != tok && !strchr(tok, '/')) {
+            continue;
+        }
+        snprintf(cmd, sizeof(cmd), "%s", tok);
+        break;
+    }
+    if (!cmd[0]) {
+        return 0;
+    }
+    if (!es_cmd_exists(cmd)) {
+        return 0;
+    }
+    int arg_mode = es_cmd_arg_mode(cmd, 1);
+    if (!es_cmd_checks_arg_paths(cmd, arg_mode)) {
+        return 1;
+    }
+    while (es_history_token_unescape(p, tok, sizeof(tok), &p, &dyn)) {
+        if (!tok[0] || tok[0] == '-' || dyn) {
+            continue;
+        }
+        if (strcmp(tok, ".") == 0 || strcmp(tok, "..") == 0 || strcmp(tok, "~") == 0) {
+            continue;
+        }
+        if (strstr(tok, "://") != NULL) {
+            continue;
+        }
+        int look_path = (arg_mode == ES_ARG_DIRS) || (strchr(tok, '/') != NULL) || (strchr(tok, '.') != NULL);
+        if (!look_path) {
+            continue;
+        }
+        char path[ES_MAX_PATH];
+        if (tok[0] == '~' && (tok[1] == '\0' || tok[1] == '/')) {
+            const char *home = getenv("HOME");
+            if (home) {
+                snprintf(path, sizeof(path), "%s%s", home, tok + 1);
+            } else {
+                snprintf(path, sizeof(path), "%s", tok);
+            }
+        } else {
+            snprintf(path, sizeof(path), "%s", tok);
+        }
+        struct stat st;
+        if (stat(path, &st) != 0) {
+            return 0;
+        }
+        if (arg_mode == ES_ARG_DIRS && !S_ISDIR(st.st_mode)) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static int find_suggestion_ex(const char *buf, size_t len, char *out, size_t out_sz, char *out_rep, size_t rep_sz, size_t *out_rep_start) {
     out[0] = '\0';
     if (out_rep && rep_sz > 0) out_rep[0] = '\0';
@@ -2653,8 +2868,30 @@ static int find_suggestion_ex(const char *buf, size_t len, char *out, size_t out
     if (!g_es.autosuggest_enabled || len == 0) {
         return 0;
     }
+    char cwd[ES_MAX_PATH];
+    if (!getcwd(cwd, sizeof(cwd))) {
+        cwd[0] = '\0';
+    }
+    if (cwd[0]) {
+        for (int i = g_es.history_count - 1; i >= 0; i--) {
+            if (!g_es.hist_cwd[i] || strcmp(g_es.hist_cwd[i], cwd) != 0) {
+                continue;
+            }
+            if (es_smart_prefix(g_es.history[i], buf, len) && strlen(g_es.history[i]) > len &&
+                es_history_entry_valid_here(g_es.history[i])) {
+                snprintf(out, out_sz, "%s", g_es.history[i] + len);
+                if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.history[i]);
+                if (out_rep_start) *out_rep_start = 0;
+                return 1;
+            }
+        }
+    }
     for (int i = g_es.history_count - 1; i >= 0; i--) {
-        if (es_smart_prefix(g_es.history[i], buf, len) && strlen(g_es.history[i]) > len) {
+        if (cwd[0] && g_es.hist_cwd[i] && strcmp(g_es.hist_cwd[i], cwd) == 0) {
+            continue;
+        }
+        if (es_smart_prefix(g_es.history[i], buf, len) && strlen(g_es.history[i]) > len &&
+            es_history_entry_valid_here(g_es.history[i])) {
             snprintf(out, out_sz, "%s", g_es.history[i] + len);
             if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.history[i]);
             if (out_rep_start) *out_rep_start = 0;
@@ -3745,7 +3982,7 @@ static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t
         if (!is_cmd && blen > 0 && mcount == 0) {
             for (int i = g_es.history_count - 1; i >= 0 && mcount < ES_MAX_MATCHES; i--) {
                 const char *h = g_es.history[i];
-                if (es_smart_prefix(h, buf, *pos) && strlen(h) > *pos) {
+                if (es_smart_prefix(h, buf, *pos) && strlen(h) > *pos && es_history_entry_valid_here(h)) {
                     const char *hw = h + start;
                     char cand[ES_MAX_PATH];
                     size_t ci = 0;
