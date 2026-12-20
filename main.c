@@ -427,6 +427,7 @@ static unsigned int es_utf8_cp_at(const char *s, size_t max_len, size_t *step);
 static int es_smart_prefix(const char *str, const char *prefix, size_t plen);
 static int ci_contains(const char *hay, const char *needle);
 static int es_match_rank(const char *hay, const char *needle, size_t nlen);
+static size_t es_utf8_fit_cols(const char *s, size_t slen, int max_cols, int *out_cols);
 
 static void ensure_dir(const char *path) {
     mkdir(path, 0755);
@@ -3188,24 +3189,34 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
 
         const char *preview = mcount > 0 ? matches[sel] : buf;
         size_t preview_len = strlen(preview);
-        size_t hl_need = preview_len * 2 + 256;
+        int plen = visible_len(prompt);
+        int avail_prev = cols - plen - 1;
+        if (avail_prev < 1) avail_prev = 1;
+        int prev_vis = 0;
+        size_t fit_len = es_utf8_fit_cols(preview, preview_len, avail_prev, &prev_vis);
+        int prev_trunc = (fit_len < preview_len);
+        if (prev_trunc && avail_prev > 1) {
+            fit_len = es_utf8_fit_cols(preview, preview_len, avail_prev - 1, &prev_vis);
+        }
+        size_t hl_need = fit_len * 2 + 256;
         if (hl_need < 2048) hl_need = 2048;
         char *hl = es_ensure_buf(&g_es.render_hl, &g_es.render_hl_cap, hl_need);
         if (!hl) return 0;
-        render_highlighted(preview, preview_len, hl, g_es.render_hl_cap);
+        render_highlighted(preview, fit_len, hl, g_es.render_hl_cap);
 
-        size_t frame_need = (size_t)(vis_rows + 3) * (size_t)(cols * 4 + 128) + preview_len * 2 + 1024;
+        size_t frame_need = (size_t)(vis_rows + 3) * (size_t)(cols * 4 + 128) + fit_len * 2 + 1024;
         if (frame_need < 4096) frame_need = 4096;
         char *frame = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, frame_need);
         if (!frame) return 0;
         size_t frame_sz = g_es.render_out_cap;
 
-        int plen = visible_len(prompt);
         int rlen = (rprompt && rprompt[0]) ? visible_len(rprompt) : 0;
         size_t n = 0;
-        n += (size_t)snprintf(frame + n, frame_sz - n, "%s\r%s%s\x1b[K", first_frame ? "" : "\x1b[1A", prompt, hl);
+        n += (size_t)snprintf(frame + n, frame_sz - n, "%s\r%s%s%s\x1b[K",
+                              first_frame ? "" : "\x1b[1A", prompt, hl, prev_trunc ? "…" : "");
         first_frame = 0;
-        if (rlen > 0 && plen + (int)preview_len + rlen + 2 < cols) {
+        int shown_prev_vis = prev_vis + (prev_trunc ? 1 : 0);
+        if (rlen > 0 && plen + shown_prev_vis + rlen + 2 < cols) {
             int rcol = cols - rlen + 1;
             n += (size_t)snprintf(frame + n, frame_sz - n, "\x1b[%dG%s", rcol, rprompt);
         }
