@@ -4809,6 +4809,8 @@ static int tokenize(const char *line, es_token *toks, int max_toks) {
         if (*p == '|') { toks[count++] = (es_token){ ES_TOK_PIPE, "|" }; p++; continue; }
         if (*p == ';') { toks[count++] = (es_token){ ES_TOK_SEMI, ";" }; p++; continue; }
         if (*p == '&') { toks[count++] = (es_token){ ES_TOK_BG, "&" }; p++; continue; }
+        if (strncmp(p, "<=", 2) == 0) { toks[count++] = (es_token){ ES_TOK_WORD, strdup("<=") }; p += 2; continue; }
+        if (strncmp(p, ">=", 2) == 0) { toks[count++] = (es_token){ ES_TOK_WORD, strdup(">=") }; p += 2; continue; }
         if (*p == '<') { toks[count++] = (es_token){ ES_TOK_REDIR_IN, "<" }; p++; continue; }
         if (*p == '>') { toks[count++] = (es_token){ ES_TOK_REDIR_OUT, ">" }; p++; continue; }
 
@@ -5076,7 +5078,101 @@ static int parse_pipeline_cmds(es_token *toks, int start, int end, es_cmd *cmds,
     return 0;
 }
 
+static int es_eval_cmp_values(const char *a, const char *op, const char *b) {
+    char *ea = NULL;
+    char *eb = NULL;
+    long long na = strtoll(a, &ea, 0);
+    long long nb = strtoll(b, &eb, 0);
+    int a_num = (a[0] != '\0' && ea && *ea == '\0');
+    int b_num = (b[0] != '\0' && eb && *eb == '\0');
+    if (strcmp(op, "==") == 0) {
+        return (a_num && b_num) ? (na == nb) : (strcmp(a, b) == 0);
+    }
+    if (strcmp(op, "<=") == 0) {
+        return (a_num && b_num) ? (na <= nb) : (strcmp(a, b) <= 0);
+    }
+    if (strcmp(op, ">=") == 0) {
+        return (a_num && b_num) ? (na >= nb) : (strcmp(a, b) >= 0);
+    }
+    return 0;
+}
+
+static char *es_trim_dup_range(const char *start, const char *end) {
+    while (start < end && (*start == ' ' || *start == '\t')) start++;
+    while (end > start && (end[-1] == ' ' || end[-1] == '\t')) end--;
+    return strndup(start, (size_t)(end - start));
+}
+
+static int es_try_exec_cmp_tokens(es_token *toks, int start, int end, int *out_status) {
+    if (end - start == 3 &&
+        toks[start].type == ES_TOK_WORD &&
+        toks[start + 1].type == ES_TOK_WORD &&
+        toks[start + 2].type == ES_TOK_WORD) {
+        const char *op = toks[start + 1].text;
+        if (strcmp(op, "==") == 0 || strcmp(op, "<=") == 0 || strcmp(op, ">=") == 0) {
+            char *a = es_expand_word(toks[start].text);
+            char *b = es_expand_word(toks[start + 2].text);
+            int res = es_eval_cmp_values(a, op, b);
+            free(a);
+            free(b);
+            *out_status = res ? ES_EXIT_OK : ES_EXIT_FAIL;
+            return 1;
+        }
+    }
+    if (end - start == 1 && toks[start].type == ES_TOK_WORD) {
+        const char *raw = toks[start].text;
+        const char *s = raw;
+        size_t slen = strlen(s);
+        char *inner = NULL;
+        if (slen >= 2 && s[0] == '(' && s[slen - 1] == ')') {
+            inner = strndup(s + 1, slen - 2);
+            s = inner;
+        }
+        const char *op_pos = NULL;
+        const char *op = NULL;
+        int in_sq = 0;
+        int in_dq = 0;
+        for (const char *p = s; *p; p++) {
+            if (*p == '\\' && !in_sq && p[1]) { p++; continue; }
+            if (*p == '\'' && !in_dq) { in_sq = !in_sq; continue; }
+            if (*p == '"' && !in_sq) { in_dq = !in_dq; continue; }
+            if (!in_sq && !in_dq) {
+                if (strncmp(p, "==", 2) == 0) { op_pos = p; op = "=="; break; }
+                if (strncmp(p, "<=", 2) == 0) { op_pos = p; op = "<="; break; }
+                if (strncmp(p, ">=", 2) == 0) { op_pos = p; op = ">="; break; }
+            }
+        }
+        if (op_pos && op_pos > s && op_pos[2] != '\0') {
+            char *lraw = es_trim_dup_range(s, op_pos);
+            char *rraw = es_trim_dup_range(op_pos + 2, op_pos + 2 + strlen(op_pos + 2));
+            if (lraw[0] && rraw[0]) {
+                char *a = es_expand_word(lraw);
+                char *b = es_expand_word(rraw);
+                int res = es_eval_cmp_values(a, op, b);
+                free(a);
+                free(b);
+                free(lraw);
+                free(rraw);
+                free(inner);
+                *out_status = res ? ES_EXIT_OK : ES_EXIT_FAIL;
+                return 1;
+            }
+            free(lraw);
+            free(rraw);
+        }
+        free(inner);
+    }
+    return 0;
+}
+
 static int exec_pipeline(es_token *toks, int start, int end, int bg, const char *raw_cmd) {
+    if (!bg) {
+        int cmp_status = 0;
+        if (es_try_exec_cmp_tokens(toks, start, end, &cmp_status)) {
+            g_es.last_status = cmp_status;
+            return cmp_status;
+        }
+    }
     es_cmd cmds[ES_MAX_CMDS];
     int ncmds = 0;
     parse_pipeline_cmds(toks, start, end, cmds, &ncmds);
@@ -7035,8 +7131,8 @@ static int bi_test(int argc, char **argv) {
         else if (strcmp(op, "-ne") == 0) res = (atoi(a) != atoi(b));
         else if (strcmp(op, "-lt") == 0) res = (atoi(a) < atoi(b));
         else if (strcmp(op, "-gt") == 0) res = (atoi(a) > atoi(b));
-        else if (strcmp(op, "-le") == 0) res = (atoi(a) <= atoi(b));
-        else if (strcmp(op, "-ge") == 0) res = (atoi(a) >= atoi(b));
+        else if (strcmp(op, "-le") == 0 || strcmp(op, "<=") == 0) res = (strtoll(a, NULL, 0) <= strtoll(b, NULL, 0));
+        else if (strcmp(op, "-ge") == 0 || strcmp(op, ">=") == 0) res = (strtoll(a, NULL, 0) >= strtoll(b, NULL, 0));
     }
     if (neg) res = !res;
     return res ? ES_EXIT_OK : ES_EXIT_FAIL;
