@@ -3171,7 +3171,7 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
             int l = visible_len(matches[i]);
             if (l > max_w) max_w = l;
         }
-        int max_cell = cols > 4 ? cols - 2 : 18;
+        int max_cell = cols > 5 ? cols - 4 : 18;
         if (max_cell > 44 && mcount > ES_MAX_MENU_ROWS) {
             max_cell = 44;
         }
@@ -3248,24 +3248,11 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
                 const char *entry = matches[idx];
                 int selected = (idx == sel);
                 size_t elen = strlen(entry);
-                int trunc = 0;
-                size_t show_len = 0;
                 int vis = 0;
-                while (show_len < elen) {
-                    size_t cl = es_utf8_char_len((unsigned char)entry[show_len]);
-                    if (show_len + cl > elen) cl = elen - show_len;
-                    if (vis + 1 > text_w) {
-                        trunc = 1;
-                        break;
-                    }
-                    show_len += cl;
-                    vis++;
-                }
-                if (trunc && text_w > 1 && show_len > 0) {
-                    size_t prev = show_len - 1;
-                    while (prev > 0 && ((unsigned char)entry[prev] & 0xC0) == 0x80) prev--;
-                    show_len = prev;
-                    vis--;
+                size_t show_len = es_utf8_fit_cols(entry, elen, text_w, &vis);
+                int trunc = (show_len < elen);
+                if (trunc && text_w > 1) {
+                    show_len = es_utf8_fit_cols(entry, elen, text_w - 1, &vis);
                 }
                 int pad = col_w - 2 - vis - (trunc ? 1 : 0);
                 if (pad < 0) pad = 0;
