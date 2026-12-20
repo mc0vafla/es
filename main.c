@@ -5354,6 +5354,45 @@ static int is_kw(const char *s, const char *kw) {
     return strcmp(s, kw) == 0;
 }
 
+static int es_tok_is_header_dot(const es_token *tok) {
+    if (tok->type != ES_TOK_WORD || !tok->text) {
+        return 0;
+    }
+    return strcmp(tok->text, ".") == 0;
+}
+
+static int es_tok_ends_with_dot(const es_token *tok) {
+    if (tok->type != ES_TOK_WORD || !tok->text) {
+        return 0;
+    }
+    size_t l = strlen(tok->text);
+    if (l >= 2 && tok->text[l - 1] == '.' && tok->text[l - 2] != '.' && tok->text[l - 2] != '/') {
+        return 1;
+    }
+    return 0;
+}
+
+static char *es_join_toks_trim_dot(es_token *toks, int a, int b) {
+    size_t cap = 64;
+    size_t len = 0;
+    char *out = malloc(cap);
+    out[0] = '\0';
+    for (int i = a; i < b; i++) {
+        if (i > a) {
+            buf_append_ch(&out, &cap, &len, ' ');
+        }
+        const char *t = toks[i].text;
+        size_t tl = strlen(t);
+        if (i == b - 1 && es_tok_ends_with_dot(&toks[i]) && tl > 0) {
+            tl--;
+        }
+        for (size_t k = 0; k < tl; k++) {
+            buf_append_ch(&out, &cap, &len, t[k]);
+        }
+    }
+    return out;
+}
+
 static char *join_toks(es_token *toks, int a, int b) {
     size_t cap = 64;
     size_t len = 0;
@@ -5383,12 +5422,22 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
         if (toks[i].type == ES_TOK_WORD && is_kw(toks[i].text, "if")) {
             int cond_start = i + 1;
             int cond_end = cond_start;
+            int had_dot = 0;
             while (cond_end < end && toks[cond_end].type != ES_TOK_SEMI &&
                    !(toks[cond_end].type == ES_TOK_WORD && is_kw(toks[cond_end].text, "then"))) {
+                if (es_tok_is_header_dot(&toks[cond_end])) {
+                    had_dot = 1;
+                    break;
+                }
+                if (es_tok_ends_with_dot(&toks[cond_end])) {
+                    cond_end++;
+                    had_dot = 1;
+                    break;
+                }
                 cond_end++;
             }
             int body_start = cond_end;
-            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "then"))) {
+            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "then") || es_tok_is_header_dot(&toks[body_start]))) {
                 body_start++;
             }
             int depth = 1, else_pos = -1, end_pos = end;
@@ -5398,7 +5447,7 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                         is_kw(toks[k].text, "while") || is_kw(toks[k].text, "fn") ||
                         is_kw(toks[k].text, "function")) {
                         depth++;
-                    } else if (is_kw(toks[k].text, "else") && depth == 1 && else_pos == -1) {
+                    } else if ((is_kw(toks[k].text, "else") || is_kw(toks[k].text, "else.")) && depth == 1 && else_pos == -1) {
                         else_pos = k;
                     } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "fi")) {
                         depth--;
@@ -5409,13 +5458,17 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                     }
                 }
             }
-            char *cond_s = join_toks(toks, cond_start, cond_end);
+            char *cond_s = had_dot ? es_join_toks_trim_dot(toks, cond_start, cond_end) : join_toks(toks, cond_start, cond_end);
             int cstat = es_exec_line(cond_s);
             free(cond_s);
             if (cstat == 0) {
                 status = exec_tokens_range(toks, body_start, else_pos != -1 ? else_pos : end_pos, raw_line);
             } else if (else_pos != -1) {
-                status = exec_tokens_range(toks, else_pos + 1, end_pos, raw_line);
+                int ebody = else_pos + 1;
+                if (ebody < end_pos && (toks[ebody].type == ES_TOK_SEMI || es_tok_is_header_dot(&toks[ebody]))) {
+                    ebody++;
+                }
+                status = exec_tokens_range(toks, ebody, end_pos, raw_line);
             }
             g_es.last_status = status;
             i = end_pos < end ? end_pos + 1 : end;
@@ -5425,12 +5478,22 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
             char *var_name = toks[i + 1].text;
             int list_start = i + 3;
             int list_end = list_start;
+            int had_dot = 0;
             while (list_end < end && toks[list_end].type != ES_TOK_SEMI &&
                    !(toks[list_end].type == ES_TOK_WORD && is_kw(toks[list_end].text, "do"))) {
+                if (es_tok_is_header_dot(&toks[list_end])) {
+                    had_dot = 1;
+                    break;
+                }
+                if (es_tok_ends_with_dot(&toks[list_end])) {
+                    list_end++;
+                    had_dot = 1;
+                    break;
+                }
                 list_end++;
             }
             int body_start = list_end;
-            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do"))) {
+            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
                 body_start++;
             }
             int depth = 1, end_pos = end;
@@ -5450,7 +5513,12 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                 }
             }
             for (int k = list_start; k < list_end && !g_es.should_exit; k++) {
-                char *val = es_expand_word(toks[k].text);
+                char *raw_item = NULL;
+                if (had_dot && k == list_end - 1 && es_tok_ends_with_dot(&toks[k])) {
+                    raw_item = strndup(toks[k].text, strlen(toks[k].text) - 1);
+                }
+                char *val = es_expand_word(raw_item ? raw_item : toks[k].text);
+                free(raw_item);
                 es_set_var(var_name, val, 0);
                 free(val);
                 status = exec_tokens_range(toks, body_start, end_pos, raw_line);
@@ -5462,12 +5530,22 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
         if (toks[i].type == ES_TOK_WORD && is_kw(toks[i].text, "while")) {
             int cond_start = i + 1;
             int cond_end = cond_start;
+            int had_dot = 0;
             while (cond_end < end && toks[cond_end].type != ES_TOK_SEMI &&
                    !(toks[cond_end].type == ES_TOK_WORD && is_kw(toks[cond_end].text, "do"))) {
+                if (es_tok_is_header_dot(&toks[cond_end])) {
+                    had_dot = 1;
+                    break;
+                }
+                if (es_tok_ends_with_dot(&toks[cond_end])) {
+                    cond_end++;
+                    had_dot = 1;
+                    break;
+                }
                 cond_end++;
             }
             int body_start = cond_end;
-            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do"))) {
+            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
                 body_start++;
             }
             int depth = 1, end_pos = end;
@@ -5486,7 +5564,7 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                     }
                 }
             }
-            char *cond_s = join_toks(toks, cond_start, cond_end);
+            char *cond_s = had_dot ? es_join_toks_trim_dot(toks, cond_start, cond_end) : join_toks(toks, cond_start, cond_end);
             while (!g_es.should_exit && es_exec_line(cond_s) == 0) {
                 status = exec_tokens_range(toks, body_start, end_pos, raw_line);
                 g_es.last_status = status;
@@ -5496,9 +5574,14 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
             continue;
         }
         if (toks[i].type == ES_TOK_WORD && (is_kw(toks[i].text, "fn") || is_kw(toks[i].text, "function")) && i + 1 < end) {
+            char *fname_dup = NULL;
             char *fname = toks[i + 1].text;
+            if (es_tok_ends_with_dot(&toks[i + 1])) {
+                fname_dup = strndup(toks[i + 1].text, strlen(toks[i + 1].text) - 1);
+                fname = fname_dup;
+            }
             int body_start = i + 2;
-            if (body_start < end && toks[body_start].type == ES_TOK_SEMI) {
+            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || es_tok_is_header_dot(&toks[body_start]))) {
                 body_start++;
             }
             int depth = 1, end_pos = end;
@@ -5519,6 +5602,7 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
             }
             char *body = join_toks(toks, body_start, end_pos);
             es_set_func(fname, body);
+            free(fname_dup);
             free(body);
             status = ES_EXIT_OK;
             g_es.last_status = status;
