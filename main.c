@@ -5950,56 +5950,103 @@ static int es_try_exec_c_for(const char *line, int *out_status) {
     while (*p == ' ' || *p == '\t') {
         p++;
     }
-    if (*p != '(') {
-        return 0;
-    }
-    int dbl_paren = (p[1] == '(');
-    const char *hdr_start = p + (dbl_paren ? 2 : 1);
-    const char *q = p;
-    int pd = 0;
-    int in_sq = 0;
-    int in_dq = 0;
+    const char *hdr_start = NULL;
     const char *hdr_end = NULL;
     const char *after_paren = NULL;
-    while (*q) {
-        char ch = *q;
-        if (in_sq) {
-            if (ch == '\'') in_sq = 0;
-            q++;
-            continue;
-        }
-        if (in_dq) {
+    if (*p == '(') {
+        int dbl_paren = (p[1] == '(');
+        hdr_start = p + (dbl_paren ? 2 : 1);
+        const char *q = p;
+        int pd = 0;
+        int in_sq = 0;
+        int in_dq = 0;
+        while (*q) {
+            char ch = *q;
+            if (in_sq) {
+                if (ch == '\'') in_sq = 0;
+                q++;
+                continue;
+            }
+            if (in_dq) {
+                if (ch == '\\' && q[1]) { q += 2; continue; }
+                if (ch == '"') in_dq = 0;
+                q++;
+                continue;
+            }
+            if (ch == '\'') { in_sq = 1; q++; continue; }
+            if (ch == '"') { in_dq = 1; q++; continue; }
             if (ch == '\\' && q[1]) { q += 2; continue; }
-            if (ch == '"') in_dq = 0;
-            q++;
-            continue;
-        }
-        if (ch == '\'') { in_sq = 1; q++; continue; }
-        if (ch == '"') { in_dq = 1; q++; continue; }
-        if (ch == '\\' && q[1]) { q += 2; continue; }
-        if (ch == '(') pd++;
-        else if (ch == ')') {
-            pd--;
-            if (pd == 0) {
-                if (dbl_paren) {
-                    if (q > hdr_start && q[-1] == ')') {
-                        hdr_end = q - 1;
+            if (ch == '(') pd++;
+            else if (ch == ')') {
+                pd--;
+                if (pd == 0) {
+                    if (dbl_paren) {
+                        if (q > hdr_start && q[-1] == ')') {
+                            hdr_end = q - 1;
+                            after_paren = q + 1;
+                        }
+                    } else {
+                        hdr_end = q;
                         after_paren = q + 1;
                     }
-                } else {
-                    hdr_end = q;
-                    after_paren = q + 1;
+                    break;
                 }
-                break;
+            }
+            q++;
+        }
+    } else {
+        const char *tw = p;
+        while (*tw && !isspace((unsigned char)*tw) && *tw != ';' && *tw != ',' && *tw != '=') {
+            tw++;
+        }
+        if (*tw == ' ' || *tw == '\t') {
+            const char *nw = tw;
+            while (*nw == ' ' || *nw == '\t') nw++;
+            if (es_c_for_match_word(nw, "in")) {
+                return 0;
             }
         }
-        q++;
+        hdr_start = p;
+        const char *q = p;
+        int pd = 0;
+        int in_sq = 0;
+        int in_dq = 0;
+        while (*q) {
+            char ch = *q;
+            if (in_sq) {
+                if (ch == '\'') in_sq = 0;
+                q++;
+                continue;
+            }
+            if (in_dq) {
+                if (ch == '\\' && q[1]) { q += 2; continue; }
+                if (ch == '"') in_dq = 0;
+                q++;
+                continue;
+            }
+            if (ch == '\'') { in_sq = 1; q++; continue; }
+            if (ch == '"') { in_dq = 1; q++; continue; }
+            if (ch == '\\' && q[1]) { q += 2; continue; }
+            if (ch == '(') { pd++; q++; continue; }
+            if (ch == ')' && pd > 0) { pd--; q++; continue; }
+            if (ch == '.' && pd == 0) {
+                char nxt = q[1];
+                int prev_dot = (q > hdr_start && q[-1] == '.');
+                if (!prev_dot && (nxt == '\0' || nxt == ' ' || nxt == '\t' || nxt == '{' || nxt == ';')) {
+                    hdr_end = q;
+                    after_paren = q + 1;
+                    break;
+                }
+            }
+            q++;
+        }
     }
-    if (!hdr_end || !after_paren) {
+    if (!hdr_start || !hdr_end || !after_paren) {
         return 0;
     }
     const char *semi1 = NULL;
     const char *semi2 = NULL;
+    int semi_cnt = 0;
     int sub_pd = 0;
     for (const char *s = hdr_start; s < hdr_end; s++) {
         if (*s == '(') sub_pd++;
@@ -6007,10 +6054,27 @@ static int es_try_exec_c_for(const char *line, int *out_status) {
         else if (*s == ';' && sub_pd == 0) {
             if (!semi1) semi1 = s;
             else if (!semi2) semi2 = s;
-            else return 0;
+            semi_cnt++;
         }
     }
-    if (!semi1 || !semi2) {
+    if (semi_cnt == 0) {
+        semi1 = NULL;
+        semi2 = NULL;
+        int comma_cnt = 0;
+        sub_pd = 0;
+        for (const char *s = hdr_start; s < hdr_end; s++) {
+            if (*s == '(') sub_pd++;
+            else if (*s == ')') sub_pd--;
+            else if (*s == ',' && sub_pd == 0) {
+                if (!semi1) semi1 = s;
+                else if (!semi2) semi2 = s;
+                comma_cnt++;
+            }
+        }
+        if (comma_cnt != 2) {
+            return 0;
+        }
+    } else if (semi_cnt != 2) {
         return 0;
     }
     char *init_expr = strndup(hdr_start, (size_t)(semi1 - hdr_start));
@@ -6196,6 +6260,25 @@ static int es_exec_script(const char *path) {
                 while (*q == ' ' || *q == '\t') q++;
                 if (*q == '{') {
                     is_cfor_brace = 1;
+                }
+            } else {
+                const char *q = fp2;
+                int pd = 0;
+                while (*q) {
+                    if (*q == '(') pd++;
+                    else if (*q == ')' && pd > 0) pd--;
+                    else if (*q == '.' && pd == 0) {
+                        char nxt = q[1];
+                        if (q > fp2 && q[-1] != '.' && (nxt == '\0' || nxt == ' ' || nxt == '\t' || nxt == '{')) {
+                            q++;
+                            while (*q == ' ' || *q == '\t') q++;
+                            if (*q == '{') {
+                                is_cfor_brace = 1;
+                            }
+                            break;
+                        }
+                    }
+                    q++;
                 }
             }
         }
