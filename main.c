@@ -68,6 +68,7 @@
 #define ES_PROBE_CACHE_SIZE 64
 #define ES_PROBE_WORKERS 2
 #define ES_PROBE_STACK_SIZE (128 * 1024)
+#define ES_CONFIG_POLL_MS 500
 
 #define ES_COL_RESET "\x1b[0m"
 #define ES_COL_BOLD "\x1b[1m"
@@ -3950,22 +3951,36 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
     refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
 
     while (1) {
-        if (g_probe_res_fd >= 0) {
+        {
             struct pollfd pfds[2];
+            nfds_t nfds = 1;
             pfds[0].fd = STDIN_FILENO;
             pfds[0].events = POLLIN;
-            pfds[1].fd = g_probe_res_fd;
-            pfds[1].events = POLLIN;
-            int pr = poll(pfds, 2, -1);
+            if (g_probe_res_fd >= 0) {
+                pfds[1].fd = g_probe_res_fd;
+                pfds[1].events = POLLIN;
+                nfds = 2;
+            }
+            int pr = poll(pfds, nfds, ES_CONFIG_POLL_MS);
             if (pr < 0) {
                 if (errno == EINTR) continue;
                 disable_raw();
                 return -1;
             }
-            if (pfds[1].revents & (POLLHUP | POLLERR | POLLNVAL)) {
-                es_probe_stop();
-            } else if ((pfds[1].revents & POLLIN) && es_probe_drain()) {
-                refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
+            if (pr == 0) {
+                if (!in_paste && es_maybe_reload_config()) {
+                    es_build_prompt(cur_prompt, sizeof(cur_prompt));
+                    es_build_rprompt(cur_rprompt, sizeof(cur_rprompt));
+                    refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
+                }
+                continue;
+            }
+            if (nfds == 2) {
+                if (pfds[1].revents & (POLLHUP | POLLERR | POLLNVAL)) {
+                    es_probe_stop();
+                } else if ((pfds[1].revents & POLLIN) && es_probe_drain()) {
+                    refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
+                }
             }
             if (!(pfds[0].revents & (POLLIN | POLLHUP | POLLERR))) {
                 continue;
