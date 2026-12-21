@@ -3191,7 +3191,23 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
         }
 
         size_t start = i;
-        while (i < len && buf[i] != ' ' && buf[i] != '\t' && !is_operator_char(buf[i]) && buf[i] != '\'' && buf[i] != '"') {
+        while (i < len && buf[i] != ' ' && buf[i] != '\t' && buf[i] != '\'' && buf[i] != '"') {
+            if (is_operator_char(buf[i])) {
+                if (buf[i] == '&' && (i + 1 >= len || buf[i + 1] != '&')) {
+                    int in_url = 0;
+                    for (size_t u = start; u + 2 < i; u++) {
+                        if (buf[u] == ':' && buf[u + 1] == '/' && buf[u + 2] == '/') {
+                            in_url = 1;
+                            break;
+                        }
+                    }
+                    if (in_url) {
+                        i++;
+                        continue;
+                    }
+                }
+                break;
+            }
             i++;
         }
         size_t wlen = i - start;
@@ -3205,8 +3221,7 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
         const char *col = NULL;
         const char *end_col = ES_COL_RESET;
         if (expect_cmd) {
-            strncpy(cur_cmd, word, sizeof(cur_cmd) - 1);
-            cur_cmd[sizeof(cur_cmd) - 1] = '\0';
+            snprintf(cur_cmd, sizeof(cur_cmd), "%s", word);
             if (es_is_builtin(word) || is_keyword_word(word)) {
                 col = ES_COL_BUILTIN;
             } else if (es_get_alias(word) || es_get_func(word)) {
@@ -3239,6 +3254,8 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
             col = ES_COL_FLAG;
         } else if (is_number_word(word)) {
             col = ES_COL_NUM;
+        } else if (strstr(word, "://") != NULL) {
+            col = NULL;
         } else {
             int dirs_only = (strcmp(cur_cmd, "cd") == 0 || strcmp(cur_cmd, "z") == 0);
             int pcls = classify_path_word(word, dirs_only);
