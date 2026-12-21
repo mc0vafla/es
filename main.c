@@ -6822,9 +6822,156 @@ static int es_try_exec_posix_func(const char *line, int *out_status) {
     return 1;
 }
 
+static int es_bash_is_ident_start(char c) {
+    return isalpha((unsigned char)c) || c == '_';
+}
+
+static int es_bash_is_ident_char(char c) {
+    return isalnum((unsigned char)c) || c == '_';
+}
+
+static int es_bash_word_eq(const char *p, const char *kw) {
+    size_t kl = strlen(kw);
+    if (strncmp(p, kw, kl) != 0) return 0;
+    char nxt = p[kl];
+    return nxt == '\0' || isspace((unsigned char)nxt) || nxt == ';';
+}
+
+static int es_needs_bash_fallback(const char *line) {
+    if (!line || !*line || g_es.tracking_config) {
+        return 0;
+    }
+    const char *s = line;
+    while (*s == ' ' || *s == '\t') s++;
+    if (*s == '\0' || *s == '#') return 0;
+    if (es_bash_word_eq(s, "declare") || es_bash_word_eq(s, "typeset") ||
+        es_bash_word_eq(s, "local") || es_bash_word_eq(s, "readonly") ||
+        es_bash_word_eq(s, "shopt") || es_bash_word_eq(s, "mapfile") ||
+        es_bash_word_eq(s, "readarray") || es_bash_word_eq(s, "coproc") ||
+        es_bash_word_eq(s, "select") || es_bash_word_eq(s, "trap") ||
+        es_bash_word_eq(s, "[[")) {
+        return 1;
+    }
+    int in_sq = 0, in_dq = 0;
+    for (const char *p = s; *p; p++) {
+        char c = *p;
+        if (in_sq) {
+            if (c == '\'') in_sq = 0;
+            continue;
+        }
+        if (c == '\\' && p[1]) {
+            p++;
+            continue;
+        }
+        if (in_dq) {
+            if (c == '"') { in_dq = 0; continue; }
+            if (c == '$' && p[1] == '{') {
+                const char *q = p + 2;
+                if (*q == '!' && es_bash_is_ident_start(q[1])) return 1;
+                while (es_bash_is_ident_char(*q)) q++;
+                if (q > p + 2 && (*q == '[' || *q == '/' || *q == ':' || *q == '^' || *q == ',')) {
+                    if (*q == ':' && (q[1] == '-' || q[1] == '=' || q[1] == '+' || q[1] == '?')) {
+                    } else {
+                        return 1;
+                    }
+                }
+            }
+            continue;
+        }
+        if (c == '\'') { in_sq = 1; continue; }
+        if (c == '"') { in_dq = 1; continue; }
+        if (c == '$' && p[1] == '\'') {
+            p += 2;
+            while (*p && *p != '\'') {
+                if (*p == '\\' && p[1]) p += 2;
+                else p++;
+            }
+            if (!*p) break;
+            continue;
+        }
+        if (c == '$' && p[1] == '{') {
+            const char *q = p + 2;
+            if (*q == '!' && es_bash_is_ident_start(q[1])) return 1;
+            while (es_bash_is_ident_char(*q)) q++;
+            if (q > p + 2 && (*q == '[' || *q == '/' || *q == ':' || *q == '^' || *q == ',')) {
+                if (*q == ':' && (q[1] == '-' || q[1] == '=' || q[1] == '+' || q[1] == '?')) {
+                } else {
+                    return 1;
+                }
+            }
+        }
+        if (c == '<' && p[1] == '<') return 1;
+        if ((c == '<' || c == '>') && p[1] == '(') return 1;
+        if (c == '&' && p[1] == '>') return 1;
+        if (c == '[' && p[1] == '[' && (p == s || isspace((unsigned char)p[-1]) || p[-1] == ';' || p[-1] == '&' || p[-1] == '|')) return 1;
+        if (c == '=' && p[1] == '(' && p > s && es_bash_is_ident_char(p[-1])) return 1;
+        if (c == ';' && p[1] != ';') {
+            const char *n = p + 1;
+            while (*n == ' ' || *n == '\t') n++;
+            if (es_bash_word_eq(n, "[[") || es_bash_word_eq(n, "declare") ||
+                es_bash_word_eq(n, "local") || es_bash_word_eq(n, "shopt") ||
+                es_bash_word_eq(n, "mapfile") || es_bash_word_eq(n, "readarray")) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+static int es_exec_via_bash(const char *cmd, const char *script_path) {
+    pid_t pid = fork();
+    if (pid < 0) {
+        fprintf(stderr, "%s: fork: %s\n", ES_NAME, strerror(errno));
+        g_es.last_status = ES_EXIT_FAIL;
+        return ES_EXIT_FAIL;
+    }
+    if (pid == 0) {
+        signal(SIGINT, SIG_DFL);
+        signal(SIGQUIT, SIG_DFL);
+        signal(SIGTSTP, SIG_DFL);
+        signal(SIGTTIN, SIG_DFL);
+        signal(SIGTTOU, SIG_DFL);
+        for (int i = 0; i < g_es.var_count; i++) {
+            const char *k = g_es.vars[i].name;
+            const char *v = g_es.vars[i].value;
+            if (!k || !v || !es_bash_is_ident_start(k[0])) continue;
+            if (strcmp(k, "PWD") == 0 || strcmp(k, "OLDPWD") == 0) continue;
+            int valid = 1;
+            for (const char *kp = k + 1; *kp; kp++) {
+                if (!es_bash_is_ident_char(*kp)) { valid = 0; break; }
+            }
+            if (valid) setenv(k, v, 1);
+        }
+        if (script_path) {
+            char *argv[] = { "bash", (char *)script_path, NULL };
+            execvp("bash", argv);
+        } else {
+            char *argv[] = { "bash", "-c", (char *)cmd, NULL };
+            execvp("bash", argv);
+        }
+        fprintf(stderr, "%s: bash: %s\n", ES_NAME, strerror(errno));
+        _exit(127);
+    }
+    int st = 0;
+    while (waitpid(pid, &st, 0) < 0) {
+        if (errno != EINTR) {
+            g_es.last_status = ES_EXIT_FAIL;
+            return ES_EXIT_FAIL;
+        }
+    }
+    int rc = ES_EXIT_FAIL;
+    if (WIFEXITED(st)) rc = WEXITSTATUS(st);
+    else if (WIFSIGNALED(st)) rc = 128 + WTERMSIG(st);
+    g_es.last_status = rc;
+    return rc;
+}
+
 static int es_exec_line(const char *line) {
     if (!line || !*line) {
         return g_es.last_status;
+    }
+    if (es_needs_bash_fallback(line)) {
+        return es_exec_via_bash(line, NULL);
     }
     int pfunc_status = 0;
     if (es_try_exec_posix_func(line, &pfunc_status)) {
@@ -6859,6 +7006,15 @@ static int es_exec_script(const char *path) {
         if (fstat(fileno(fp), &wst) == 0) {
             es_watch_file(path, &wst);
         }
+    } else {
+        char first_line[256];
+        if (fgets(first_line, sizeof(first_line), fp)) {
+            if (strncmp(first_line, "#!", 2) == 0 && strstr(first_line, "bash") != NULL) {
+                fclose(fp);
+                return es_exec_via_bash(NULL, path);
+            }
+        }
+        rewind(fp);
     }
     char *saved_dir = g_es.script_dir;
     const char *slash = strrchr(path, '/');
