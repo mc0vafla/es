@@ -2203,7 +2203,7 @@ static int enable_raw(void) {
     }
     struct termios raw = orig_termios;
     raw.c_iflag &= ~(unsigned)(BRKINT | ICRNL | INPCK | ISTRIP | IXON);
-    raw.c_oflag &= ~(unsigned)(OPOST);
+    raw.c_oflag |= (unsigned)(OPOST | ONLCR);
     raw.c_cflag |= (unsigned)(CS8);
     raw.c_lflag &= ~(unsigned)(ECHO | ICANON | IEXTEN | ISIG);
     raw.c_cc[VMIN] = 1;
@@ -4847,8 +4847,23 @@ static int tokenize(const char *line, es_token *toks, int max_toks) {
                     p++;
                     continue;
                 }
-                if (isspace((unsigned char)*p) || *p == '|' || *p == '&' || *p == ';' || *p == '<' || *p == '>') {
+                if (isspace((unsigned char)*p) || *p == '|' || *p == ';' || *p == '<' || *p == '>') {
                     break;
+                }
+                if (*p == '&') {
+                    if (p[1] == '&') {
+                        break;
+                    }
+                    int in_url = 0;
+                    for (const char *u = start; u + 2 < p; u++) {
+                        if (u[0] == ':' && u[1] == '/' && u[2] == '/') {
+                            in_url = 1;
+                            break;
+                        }
+                    }
+                    if (!in_url) {
+                        break;
+                    }
                 }
             }
             p++;
