@@ -2,6 +2,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <fnmatch.h>
 #include <glob.h>
 #include <grp.h>
 #include <limits.h>
@@ -413,6 +414,7 @@ static const es_icon_map k_lsd_exts[] = {
 };
 
 static int es_exec_line(const char *line);
+static long long es_arith_eval(const char *expr);
 static char *join_args(int argc, char **argv, int start);
 static int es_exec_script(const char *path);
 static int es_is_builtin(const char *cmd);
@@ -2976,12 +2978,14 @@ static int is_path_cmd(const char *cmd) {
 }
 
 static int is_keyword_word(const char *word) {
-    return strcmp(word, "if") == 0 || strcmp(word, "else") == 0 ||
+    return strcmp(word, "if") == 0 || strcmp(word, "then") == 0 ||
+           strcmp(word, "elif") == 0 || strcmp(word, "else") == 0 ||
            strcmp(word, "end") == 0 || strcmp(word, "fi") == 0 ||
            strcmp(word, "for") == 0 || strcmp(word, "in") == 0 ||
-           strcmp(word, "while") == 0 || strcmp(word, "do") == 0 ||
-           strcmp(word, "done") == 0 || strcmp(word, "fn") == 0 ||
-           strcmp(word, "function") == 0;
+           strcmp(word, "while") == 0 || strcmp(word, "until") == 0 ||
+           strcmp(word, "do") == 0 || strcmp(word, "done") == 0 ||
+           strcmp(word, "case") == 0 || strcmp(word, "esac") == 0 ||
+           strcmp(word, "fn") == 0 || strcmp(word, "function") == 0;
 }
 
 static int has_cmd_prefix_match(const char *prefix) {
@@ -2990,7 +2994,7 @@ static int has_cmd_prefix_match(const char *prefix) {
     }
     size_t plen = strlen(prefix);
     static const char *const kwords[] = {
-        "if", "else", "end", "fi", "for", "in", "while", "do", "done", "fn", "function",
+        "if", "then", "elif", "else", "end", "fi", "for", "in", "while", "until", "do", "done", "case", "esac", "fn", "function",
         "cd", "z", "ls", "pwd", "exit", "echo", "set", "export", "unset", "env",
         "alias", "unalias", "source", "history", "clear", "type", "which", "read",
         "has", "exists", "is_interactive", "test", "true", "false", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "help",
@@ -4713,7 +4717,58 @@ static char *es_expand_word(const char *word) {
             i = word[j] ? j + 1 : j;
             continue;
         }
+        if (c == '`' && !in_sq) {
+            size_t start = i + 1;
+            size_t j = start;
+            size_t scap = 64, slen = 0;
+            char *sub = malloc(scap);
+            if (sub) {
+                sub[0] = '\0';
+                while (word[j] && word[j] != '`') {
+                    if (word[j] == '\\' && (word[j + 1] == '`' || word[j + 1] == '\\' || word[j + 1] == '$')) {
+                        buf_append_ch(&sub, &scap, &slen, word[j + 1]);
+                        j += 2;
+                        continue;
+                    }
+                    buf_append_ch(&sub, &scap, &slen, word[j++]);
+                }
+                char *res = run_cmd_subst(sub);
+                buf_append_str(&out, &cap, &len, res);
+                free(res);
+                free(sub);
+            } else {
+                while (word[j] && word[j] != '`') j++;
+            }
+            i = word[j] ? j + 1 : j;
+            continue;
+        }
         if (c == '$' && !in_sq) {
+            if (word[i + 1] == '(' && word[i + 2] == '(') {
+                int depth = 2;
+                size_t start = i + 3;
+                size_t j = start;
+                while (word[j] && depth > 0) {
+                    if (word[j] == '(') depth++;
+                    else if (word[j] == ')') depth--;
+                    if (depth > 0) j++;
+                }
+                size_t elen = j - start;
+                if (elen > 0 && word[j] == ')' && j > start && word[j - 1] == ')') {
+                    elen--;
+                }
+                char *expr = strndup(word + start, elen);
+                if (expr) {
+                    char *exp_expr = strchr(expr, '$') ? es_expand_word(expr) : NULL;
+                    long long val = es_arith_eval(exp_expr ? exp_expr : expr);
+                    char num[64];
+                    snprintf(num, sizeof(num), "%lld", val);
+                    buf_append_str(&out, &cap, &len, num);
+                    free(exp_expr);
+                    free(expr);
+                }
+                i = word[j] ? j + 1 : j;
+                continue;
+            }
             if (word[i + 1] == '(') {
                 int depth = 1;
                 size_t start = i + 2;
@@ -4745,29 +4800,123 @@ static char *es_expand_word(const char *word) {
                 i += 2;
                 continue;
             }
+            if (word[i + 1] == '#') {
+                char *val = es_get_var("#");
+                buf_append_str(&out, &cap, &len, val ? val : "0");
+                i += 2;
+                continue;
+            }
+            if (word[i + 1] == '@' || word[i + 1] == '*') {
+                char k[2] = { word[i + 1], '\0' };
+                char *val = es_get_var(k);
+                if (!val) val = es_get_var("argv");
+                if (val) buf_append_str(&out, &cap, &len, val);
+                i += 2;
+                continue;
+            }
             if (word[i + 1] == '{') {
                 size_t start = i + 2;
                 size_t j = start;
-                while (word[j] && word[j] != '}') {
-                    j++;
+                int bdepth = 1;
+                while (word[j] && bdepth > 0) {
+                    if (word[j] == '{') bdepth++;
+                    else if (word[j] == '}') bdepth--;
+                    if (bdepth > 0) j++;
                 }
                 size_t vlen = j - start;
-                char vbuf[ES_MAX_NAME];
-                char *vname = (vlen < sizeof(vbuf)) ? vbuf : malloc(vlen + 1);
-                if (vname) {
-                    memcpy(vname, word + start, vlen);
-                    vname[vlen] = '\0';
-                    if (strcmp(vname, "status") == 0) {
+                char *inner = strndup(word + start, vlen);
+                if (inner) {
+                    if (inner[0] == '#' && inner[1] != '\0') {
+                        char *val = es_get_var(inner + 1);
                         char num[32];
-                        snprintf(num, sizeof(num), "%d", g_es.last_status);
+                        snprintf(num, sizeof(num), "%zu", val ? strlen(val) : 0);
                         buf_append_str(&out, &cap, &len, num);
                     } else {
-                        char *val = es_get_var(vname);
-                        if (val) {
-                            buf_append_str(&out, &cap, &len, val);
+                        char *op_p = inner;
+                        while (*op_p && (isalnum((unsigned char)*op_p) || *op_p == '_')) op_p++;
+                        if (*op_p == '\0') {
+                            if (strcmp(inner, "status") == 0) {
+                                char num[32];
+                                snprintf(num, sizeof(num), "%d", g_es.last_status);
+                                buf_append_str(&out, &cap, &len, num);
+                            } else {
+                                char *val = es_get_var(inner);
+                                if (val) buf_append_str(&out, &cap, &len, val);
+                            }
+                        } else if (op_p > inner) {
+                            char *vname = strndup(inner, (size_t)(op_p - inner));
+                            char *val = es_get_var(vname);
+                            int has_colon = (*op_p == ':');
+                            const char *rest = has_colon ? op_p + 1 : op_p;
+                            char op1 = rest[0];
+                            char op2 = rest[1];
+                            if (op1 == '-' || op1 == '=' || op1 == '+') {
+                                char *arg = es_expand_word(rest + 1);
+                                int is_empty_or_unset = has_colon ? (!val || !val[0]) : (val == NULL);
+                                if (op1 == '-') {
+                                    buf_append_str(&out, &cap, &len, is_empty_or_unset ? arg : val);
+                                } else if (op1 == '=') {
+                                    if (is_empty_or_unset) {
+                                        es_set_var(vname, arg, 0);
+                                        buf_append_str(&out, &cap, &len, arg);
+                                    } else {
+                                        buf_append_str(&out, &cap, &len, val);
+                                    }
+                                } else {
+                                    if (!is_empty_or_unset) {
+                                        buf_append_str(&out, &cap, &len, arg);
+                                    }
+                                }
+                                free(arg);
+                            } else if (!has_colon && (op1 == '#' || op1 == '%')) {
+                                int is_double = (op2 == op1);
+                                char *pat = es_expand_word(rest + (is_double ? 2 : 1));
+                                if (val) {
+                                    size_t vl = strlen(val);
+                                    if (op1 == '#') {
+                                        size_t cut = 0;
+                                        if (is_double) {
+                                            for (size_t k = vl; ; k--) {
+                                                char *pre = strndup(val, k);
+                                                int m = (fnmatch(pat, pre, 0) == 0);
+                                                free(pre);
+                                                if (m) { cut = k; break; }
+                                                if (k == 0) break;
+                                            }
+                                        } else {
+                                            for (size_t k = 0; k <= vl; k++) {
+                                                char *pre = strndup(val, k);
+                                                int m = (fnmatch(pat, pre, 0) == 0);
+                                                free(pre);
+                                                if (m) { cut = k; break; }
+                                            }
+                                        }
+                                        buf_append_str(&out, &cap, &len, val + cut);
+                                    } else {
+                                        size_t keep = vl;
+                                        if (is_double) {
+                                            for (size_t k = 0; k <= vl; k++) {
+                                                if (fnmatch(pat, val + k, 0) == 0) { keep = k; break; }
+                                            }
+                                        } else {
+                                            for (size_t k = vl; ; k--) {
+                                                if (fnmatch(pat, val + k, 0) == 0) { keep = k; break; }
+                                                if (k == 0) break;
+                                            }
+                                        }
+                                        char *res = strndup(val, keep);
+                                        buf_append_str(&out, &cap, &len, res);
+                                        free(res);
+                                    }
+                                }
+                                free(pat);
+                            } else if (val) {
+                                buf_append_str(&out, &cap, &len, val);
+                            }
+                            free(vname);
                         }
                     }
-                    if (vname != vbuf) free(vname);
+                    free(inner);
                 }
                 i = word[j] ? j + 1 : j;
                 continue;
@@ -4842,6 +4991,7 @@ static int tokenize(const char *line, es_token *toks, int max_toks) {
             continue;
         }
         if (*p == '|') { toks[count++] = (es_token){ ES_TOK_PIPE, "|" }; p++; continue; }
+        if (p[0] == ';' && p[1] == ';') { toks[count++] = (es_token){ ES_TOK_WORD, strdup(";;") }; p += 2; continue; }
         if (*p == ';') { toks[count++] = (es_token){ ES_TOK_SEMI, ";" }; p++; continue; }
         if (*p == '&') { toks[count++] = (es_token){ ES_TOK_BG, "&" }; p++; continue; }
         if (strncmp(p, "<=", 2) == 0) { toks[count++] = (es_token){ ES_TOK_WORD, strdup("<=") }; p += 2; continue; }
@@ -4853,6 +5003,15 @@ static int tokenize(const char *line, es_token *toks, int max_toks) {
         int in_sq = 0, in_dq = 0, paren_d = 0;
         while (*p) {
             if (*p == '\\' && !in_sq && *(p + 1)) { p += 2; continue; }
+            if (*p == '`' && !in_sq) {
+                p++;
+                while (*p && *p != '`') {
+                    if (*p == '\\' && *(p + 1)) p += 2;
+                    else p++;
+                }
+                if (*p == '`') p++;
+                continue;
+            }
             if (*p == '\'' && !in_dq) { in_sq = !in_sq; p++; continue; }
             if (*p == '"' && !in_sq) { in_dq = !in_dq; p++; continue; }
             if (!in_sq && !in_dq) {
@@ -4997,12 +5156,25 @@ static int run_function(const char *body, int argc, char **argv) {
     memset(saved_vals, 0, sizeof(saved_vals));
     char *old_argv = es_get_var("argv");
     char *saved_argv = old_argv ? strdup(old_argv) : NULL;
+    char *old_sharp = es_get_var("#");
+    char *saved_sharp = old_sharp ? strdup(old_sharp) : NULL;
+    char *old_at = es_get_var("@");
+    char *saved_at = old_at ? strdup(old_at) : NULL;
+    char *old_star = es_get_var("*");
+    char *saved_star = old_star ? strdup(old_star) : NULL;
+    char sharp_buf[32];
+    snprintf(sharp_buf, sizeof(sharp_buf), "%d", argc > 1 ? argc - 1 : 0);
+    es_set_var("#", sharp_buf, 0);
     if (argc > 1) {
         char *joined = join_args(argc, argv, 1);
         es_set_var("argv", joined, 0);
+        es_set_var("@", joined, 0);
+        es_set_var("*", joined, 0);
         free(joined);
     } else {
         es_unset_var("argv");
+        es_unset_var("@");
+        es_unset_var("*");
     }
     for (int i = 1; i < 10; i++) {
         char k[4];
@@ -5026,12 +5198,10 @@ static int run_function(const char *body, int argc, char **argv) {
     }
     g_es.returning = saved_ret;
     g_es.return_code = saved_rc;
-    if (saved_argv) {
-        es_set_var("argv", saved_argv, 0);
-        free(saved_argv);
-    } else {
-        es_unset_var("argv");
-    }
+    if (saved_argv) { es_set_var("argv", saved_argv, 0); free(saved_argv); } else { es_unset_var("argv"); }
+    if (saved_sharp) { es_set_var("#", saved_sharp, 0); free(saved_sharp); } else { es_unset_var("#"); }
+    if (saved_at) { es_set_var("@", saved_at, 0); free(saved_at); } else { es_unset_var("@"); }
+    if (saved_star) { es_set_var("*", saved_star, 0); free(saved_star); } else { es_unset_var("*"); }
     for (int i = 1; i < 10; i++) {
         char k[4];
         snprintf(k, sizeof(k), "%d", i);
@@ -5487,19 +5657,25 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                 cond_end++;
             }
             int body_start = cond_end;
-            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "then") || es_tok_is_header_dot(&toks[body_start]))) {
+            while (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "then") || es_tok_is_header_dot(&toks[body_start]))) {
                 body_start++;
             }
             int depth = 1, else_pos = -1, end_pos = end;
+            int elif_pos[32];
+            int elif_cnt = 0;
             for (int k = body_start; k < end; k++) {
                 if (toks[k].type == ES_TOK_WORD) {
                     if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "fn") ||
+                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "until") ||
+                        is_kw(toks[k].text, "case") || is_kw(toks[k].text, "fn") ||
                         is_kw(toks[k].text, "function")) {
                         depth++;
+                    } else if (is_kw(toks[k].text, "elif") && depth == 1 && else_pos == -1 && elif_cnt < 32) {
+                        elif_pos[elif_cnt++] = k;
                     } else if ((is_kw(toks[k].text, "else") || is_kw(toks[k].text, "else.")) && depth == 1 && else_pos == -1) {
                         else_pos = k;
-                    } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "fi")) {
+                    } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "fi") ||
+                               is_kw(toks[k].text, "done") || is_kw(toks[k].text, "esac")) {
                         depth--;
                         if (depth == 0) {
                             end_pos = k;
@@ -5508,12 +5684,39 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                     }
                 }
             }
+            int matched_branch = 0;
             char *cond_s = had_dot ? es_join_toks_trim_dot(toks, cond_start, cond_end) : join_toks(toks, cond_start, cond_end);
             int cstat = es_exec_line(cond_s);
             free(cond_s);
             if (cstat == 0) {
-                status = exec_tokens_range(toks, body_start, else_pos != -1 ? else_pos : end_pos, raw_line);
-            } else if (else_pos != -1) {
+                int bend = elif_cnt > 0 ? elif_pos[0] : (else_pos != -1 ? else_pos : end_pos);
+                status = exec_tokens_range(toks, body_start, bend, raw_line);
+                matched_branch = 1;
+            }
+            for (int ei = 0; !matched_branch && ei < elif_cnt; ei++) {
+                int ec_start = elif_pos[ei] + 1;
+                int ec_end = ec_start;
+                int e_dot = 0;
+                int ec_limit = (ei + 1 < elif_cnt) ? elif_pos[ei + 1] : (else_pos != -1 ? else_pos : end_pos);
+                while (ec_end < ec_limit && toks[ec_end].type != ES_TOK_SEMI &&
+                       !(toks[ec_end].type == ES_TOK_WORD && is_kw(toks[ec_end].text, "then"))) {
+                    if (es_tok_is_header_dot(&toks[ec_end])) { e_dot = 1; break; }
+                    if (es_tok_ends_with_dot(&toks[ec_end])) { ec_end++; e_dot = 1; break; }
+                    ec_end++;
+                }
+                int eb_start = ec_end;
+                while (eb_start < ec_limit && (toks[eb_start].type == ES_TOK_SEMI || is_kw(toks[eb_start].text, "then") || es_tok_is_header_dot(&toks[eb_start]))) {
+                    eb_start++;
+                }
+                char *econd = e_dot ? es_join_toks_trim_dot(toks, ec_start, ec_end) : join_toks(toks, ec_start, ec_end);
+                int ecstat = es_exec_line(econd);
+                free(econd);
+                if (ecstat == 0) {
+                    status = exec_tokens_range(toks, eb_start, ec_limit, raw_line);
+                    matched_branch = 1;
+                }
+            }
+            if (!matched_branch && else_pos != -1) {
                 int ebody = else_pos + 1;
                 if (ebody < end_pos && (toks[ebody].type == ES_TOK_SEMI || es_tok_is_header_dot(&toks[ebody]))) {
                     ebody++;
@@ -5543,7 +5746,7 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                 list_end++;
             }
             int body_start = list_end;
-            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
+            while (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
                 body_start++;
             }
             int depth = 1, end_pos = end;
@@ -5595,7 +5798,7 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                 cond_end++;
             }
             int body_start = cond_end;
-            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
+            while (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
                 body_start++;
             }
             int depth = 1, end_pos = end;
@@ -5620,6 +5823,125 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                 g_es.last_status = status;
             }
             free(cond_s);
+            i = end_pos < end ? end_pos + 1 : end;
+            continue;
+        }
+        if (toks[i].type == ES_TOK_WORD && is_kw(toks[i].text, "until")) {
+            int cond_start = i + 1;
+            int cond_end = cond_start;
+            int had_dot = 0;
+            while (cond_end < end && toks[cond_end].type != ES_TOK_SEMI &&
+                   !(toks[cond_end].type == ES_TOK_WORD && is_kw(toks[cond_end].text, "do"))) {
+                if (es_tok_is_header_dot(&toks[cond_end])) { had_dot = 1; break; }
+                if (es_tok_ends_with_dot(&toks[cond_end])) { cond_end++; had_dot = 1; break; }
+                cond_end++;
+            }
+            int body_start = cond_end;
+            while (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
+                body_start++;
+            }
+            int depth = 1, end_pos = end;
+            for (int k = body_start; k < end; k++) {
+                if (toks[k].type == ES_TOK_WORD) {
+                    if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
+                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "until") ||
+                        is_kw(toks[k].text, "case") || is_kw(toks[k].text, "fn") ||
+                        is_kw(toks[k].text, "function")) {
+                        depth++;
+                    } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "done") ||
+                               is_kw(toks[k].text, "fi") || is_kw(toks[k].text, "esac")) {
+                        depth--;
+                        if (depth == 0) {
+                            end_pos = k;
+                            break;
+                        }
+                    }
+                }
+            }
+            char *cond_s = had_dot ? es_join_toks_trim_dot(toks, cond_start, cond_end) : join_toks(toks, cond_start, cond_end);
+            while (!g_es.should_exit && es_exec_line(cond_s) != 0) {
+                status = exec_tokens_range(toks, body_start, end_pos, raw_line);
+                g_es.last_status = status;
+            }
+            free(cond_s);
+            i = end_pos < end ? end_pos + 1 : end;
+            continue;
+        }
+        if (toks[i].type == ES_TOK_WORD && is_kw(toks[i].text, "case") && i + 2 < end) {
+            char *cval = es_expand_word(toks[i + 1].text);
+            int k = i + 2;
+            while (k < end && toks[k].type == ES_TOK_SEMI) k++;
+            if (k < end && toks[k].type == ES_TOK_WORD && is_kw(toks[k].text, "in")) k++;
+            while (k < end && toks[k].type == ES_TOK_SEMI) k++;
+            int depth = 1, end_pos = end;
+            for (int m = k; m < end; m++) {
+                if (toks[m].type == ES_TOK_WORD) {
+                    if (is_kw(toks[m].text, "case")) depth++;
+                    else if (is_kw(toks[m].text, "esac")) {
+                        depth--;
+                        if (depth == 0) { end_pos = m; break; }
+                    }
+                }
+            }
+            int matched = 0;
+            while (k < end_pos) {
+                while (k < end_pos && (toks[k].type == ES_TOK_SEMI || (toks[k].type == ES_TOK_WORD && strcmp(toks[k].text, ";;") == 0))) k++;
+                if (k >= end_pos) break;
+                int pat_start = k;
+                int pat_end = -1;
+                int rparen_inline = 0;
+                while (k < end_pos) {
+                    if (toks[k].type == ES_TOK_WORD && toks[k].text) {
+                        size_t tl = strlen(toks[k].text);
+                        if (strcmp(toks[k].text, ")") == 0) {
+                            pat_end = k;
+                            k++;
+                            break;
+                        }
+                        if (tl > 0 && toks[k].text[tl - 1] == ')') {
+                            pat_end = k + 1;
+                            rparen_inline = 1;
+                            k++;
+                            break;
+                        }
+                    }
+                    k++;
+                }
+                if (pat_end == -1) break;
+                int bstart = k;
+                int cdepth = 0;
+                while (k < end_pos) {
+                    if (toks[k].type == ES_TOK_WORD) {
+                        if (is_kw(toks[k].text, "case")) cdepth++;
+                        else if (is_kw(toks[k].text, "esac") && cdepth > 0) cdepth--;
+                        else if (strcmp(toks[k].text, ";;") == 0 && cdepth == 0) break;
+                    }
+                    k++;
+                }
+                int bend = k;
+                if (k < end_pos && toks[k].type == ES_TOK_WORD && strcmp(toks[k].text, ";;") == 0) k++;
+                if (!matched) {
+                    for (int p = pat_start; p < pat_end; p++) {
+                        if (toks[p].type != ES_TOK_WORD || !toks[p].text) continue;
+                        size_t pl = strlen(toks[p].text);
+                        if (rparen_inline && p == pat_end - 1 && pl > 0 && toks[p].text[pl - 1] == ')') pl--;
+                        if (pl == 0) continue;
+                        char *raw_pat = strndup(toks[p].text, pl);
+                        char *pat = es_expand_word(raw_pat);
+                        free(raw_pat);
+                        if (pat && fnmatch(pat, cval ? cval : "", 0) == 0) {
+                            matched = 1;
+                        }
+                        free(pat);
+                        if (matched) break;
+                    }
+                    if (matched) {
+                        status = exec_tokens_range(toks, bstart, bend, raw_line);
+                        g_es.last_status = status;
+                    }
+                }
+            }
+            free(cval);
             i = end_pos < end ? end_pos + 1 : end;
             continue;
         }
@@ -6396,9 +6718,46 @@ static int es_try_exec_c_for(const char *line, int *out_status) {
     return 1;
 }
 
+static int es_try_exec_posix_func(const char *line, int *out_status) {
+    const char *p = line;
+    while (*p == ' ' || *p == '\t') p++;
+    if (!(isalpha((unsigned char)*p) || *p == '_')) return 0;
+    const char *ns = p;
+    while (isalnum((unsigned char)*p) || *p == '_') p++;
+    size_t nlen = (size_t)(p - ns);
+    if (nlen == 0) return 0;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != '(') return 0;
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != ')') return 0;
+    p++;
+    while (*p == ' ' || *p == '\t') p++;
+    if (*p != '{') return 0;
+    const char *bclose = es_c_for_match_close_block(p + 1);
+    if (!bclose) return 0;
+    const char *tail = bclose + 1;
+    while (*tail == ' ' || *tail == '\t' || *tail == ';') tail++;
+    if (*tail != '\0') return 0;
+    char *fname = strndup(ns, nlen);
+    char *body = strndup(p + 1, (size_t)(bclose - (p + 1)));
+    if (fname && body) {
+        es_set_func(fname, body);
+    }
+    free(fname);
+    free(body);
+    g_es.last_status = ES_EXIT_OK;
+    *out_status = ES_EXIT_OK;
+    return 1;
+}
+
 static int es_exec_line(const char *line) {
     if (!line || !*line) {
         return g_es.last_status;
+    }
+    int pfunc_status = 0;
+    if (es_try_exec_posix_func(line, &pfunc_status)) {
+        return pfunc_status;
     }
     int cfor_status = 0;
     if (es_try_exec_c_for(line, &cfor_status)) {
@@ -6512,12 +6871,35 @@ static int es_exec_script(const char *path) {
                 }
             }
         }
-        if (!is_cfor_brace && (strcmp(first, "if") == 0 || strcmp(first, "for") == 0 ||
-            strcmp(first, "while") == 0 || strcmp(first, "fn") == 0 ||
-            strcmp(first, "function") == 0)) {
-            block_depth++;
+        int is_pfunc_brace = 0;
+        if (brace_depth == 0 && block_depth == 0) {
+            const char *fp2 = p;
+            if (isalpha((unsigned char)*fp2) || *fp2 == '_') {
+                while (isalnum((unsigned char)*fp2) || *fp2 == '_') fp2++;
+                while (*fp2 == ' ' || *fp2 == '\t') fp2++;
+                if (*fp2 == '(') {
+                    fp2++;
+                    while (*fp2 == ' ' || *fp2 == '\t') fp2++;
+                    if (*fp2 == ')') {
+                        fp2++;
+                        while (*fp2 == ' ' || *fp2 == '\t') fp2++;
+                        if (*fp2 == '{') is_pfunc_brace = 1;
+                    }
+                }
+            }
         }
-        if (is_cfor_brace || brace_depth > 0) {
+        int same_line_close = 0;
+        if (!is_cfor_brace && !is_pfunc_brace &&
+            (strcmp(first, "if") == 0 || strcmp(first, "for") == 0 ||
+             strcmp(first, "while") == 0 || strcmp(first, "until") == 0 ||
+             strcmp(first, "case") == 0 || strcmp(first, "fn") == 0 ||
+             strcmp(first, "function") == 0)) {
+            if (strcmp(first, "case") == 0 && strstr(p, "esac") != NULL) same_line_close = 1;
+            else if (strcmp(first, "if") == 0 && strstr(p, "; fi") != NULL) same_line_close = 1;
+            else if ((strcmp(first, "for") == 0 || strcmp(first, "while") == 0 || strcmp(first, "until") == 0) && strstr(p, "done") != NULL) same_line_close = 1;
+            if (!same_line_close) block_depth++;
+        }
+        if (is_cfor_brace || is_pfunc_brace || brace_depth > 0) {
             int in_sq = 0;
             int in_dq = 0;
             for (const char *bp = p; *bp; bp++) {
@@ -6533,7 +6915,7 @@ static int es_exec_script(const char *path) {
             buf_append_str(&accum, &cap, &len, " ; ");
         }
         buf_append_str(&accum, &cap, &len, p);
-        if (block_depth > 0 && (strcmp(first, "end") == 0 || strcmp(first, "fi") == 0 || strcmp(first, "done") == 0)) {
+        if (block_depth > 0 && (strcmp(first, "end") == 0 || strcmp(first, "fi") == 0 || strcmp(first, "done") == 0 || strcmp(first, "esac") == 0)) {
             block_depth--;
         }
         if (block_depth == 0 && brace_depth == 0) {
