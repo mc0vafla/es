@@ -2786,21 +2786,28 @@ static int es_cmd_checks_arg_paths(const char *cmd, int arg_mode) {
     if (arg_mode == ES_ARG_NONE || arg_mode == ES_ARG_SUBCMD) {
         return 0;
     }
-    if (strcasecmp(cmd, "mkdir") == 0 ||
-        strcasecmp(cmd, "grep") == 0 ||
-        strcasecmp(cmd, "egrep") == 0 ||
-        strcasecmp(cmd, "fgrep") == 0 ||
-        strcasecmp(cmd, "rg") == 0 ||
-        strcasecmp(cmd, "fd") == 0 ||
-        strcasecmp(cmd, "find") == 0 ||
-        strcasecmp(cmd, "man") == 0 ||
-        strcasecmp(cmd, "which") == 0 ||
-        strcasecmp(cmd, "whatis") == 0 ||
-        strcasecmp(cmd, "whereis") == 0 ||
-        strcasecmp(cmd, "type") == 0) {
+    if (strcasecmp(cmd, "mkdir") == 0) {
         return 0;
     }
-    return 1;
+    if (arg_mode == ES_ARG_DIRS) {
+        return 1;
+    }
+    static const char *const k_file_cmds[] = {
+        "cat", "bat", "less", "more", "head", "tail", "nl", "tac",
+        "vd", "mpv", "vlc", "ffplay", "mplayer", "feh", "imv", "sxiv",
+        "nsxiv", "zathura", "evince", "okular", "xdg-open", "open",
+        "ls", "stat", "file", "du", "rm", "cp", "mv", "ln", "chmod",
+        "chown", "nvim", "vim", "vi", "nano", "emacs", "code", "hx",
+        "helix", "micro", "subl", "source", ".", "unzip", "unrar", "7z",
+        "tar", "gzip", "gunzip", "xz", "bzip2", "zstd", "md5sum",
+        "sha256sum", "wc", "sort", "uniq", "diff", NULL
+    };
+    for (int i = 0; k_file_cmds[i]; i++) {
+        if (strcasecmp(cmd, k_file_cmds[i]) == 0) {
+            return 1;
+        }
+    }
+    return 0;
 }
 
 static int es_history_entry_valid_here(const char *entry) {
@@ -2830,9 +2837,7 @@ static int es_history_entry_valid_here(const char *entry) {
         return 0;
     }
     int arg_mode = es_cmd_arg_mode(cmd, 1);
-    if (!es_cmd_checks_arg_paths(cmd, arg_mode)) {
-        return 1;
-    }
+    int check_all = es_cmd_checks_arg_paths(cmd, arg_mode);
     while (es_history_token_unescape(p, tok, sizeof(tok), &p, &dyn)) {
         if (!tok[0] || tok[0] == '-' || dyn) {
             continue;
@@ -2843,7 +2848,11 @@ static int es_history_entry_valid_here(const char *entry) {
         if (strstr(tok, "://") != NULL) {
             continue;
         }
-        int look_path = (arg_mode == ES_ARG_DIRS) || (strchr(tok, '/') != NULL) || (strchr(tok, '.') != NULL);
+        int explicit_path = (tok[0] == '/') ||
+                            (tok[0] == '.' && (tok[1] == '/' || (tok[1] == '.' && tok[2] == '/'))) ||
+                            (tok[0] == '~' && tok[1] == '/');
+        int look_path = explicit_path ||
+                        (check_all && ((arg_mode == ES_ARG_DIRS) || (strchr(tok, '/') != NULL) || (strchr(tok, '.') != NULL)));
         if (!look_path) {
             continue;
         }
