@@ -68,7 +68,7 @@
 #define ES_HIST_SAVE_ON_EXIT 1
 #define ES_PROBE_CACHE_SIZE 64
 #define ES_PROBE_WORKERS 2
-#define ES_PROBE_STACK_SIZE (128 * 1024)
+#define ES_PROBE_STACK_SIZE (64 * 1024)
 #define ES_CONFIG_POLL_MS 500
 
 #define ES_COL_RESET "\x1b[0m"
@@ -251,7 +251,6 @@ typedef struct {
     char *cache_path;
     char *history_path;
     char *dirs_path;
-    int is_login;
     char prompt_fmt[ES_MAX_SUGGEST];
     char rprompt_fmt[ES_MAX_SUGGEST];
     int highlight_enabled;
@@ -1081,9 +1080,28 @@ static es_probe_entry *es_probe_slot_locked(char kind, int flag, const char *cwd
     return e;
 }
 
+static void es_write_all(int fd, const char *buf, size_t n) {
+    size_t off = 0;
+    while (off < n) {
+        ssize_t w = write(fd, buf + off, n - off);
+        if (w < 0) {
+            if (errno == EINTR) continue;
+            break;
+        }
+        if (w == 0) break;
+        off += (size_t)w;
+    }
+}
+
 static int es_probe_query(char kind, int flag, const char *word, int *out_val, char *out_sug, size_t sug_sz, char *out_full, size_t full_sz) {
-    if (!g_es.interactive || !g_probe_started || !word || !word[0]) {
+    if (!g_es.interactive || !word || !word[0]) {
         return 0;
+    }
+    if (!g_probe_started) {
+        es_probe_start();
+        if (!g_probe_started) {
+            return 0;
+        }
     }
     char cwd[ES_MAX_PATH];
     if (!getcwd(cwd, sizeof(cwd))) cwd[0] = '\0';
@@ -1168,9 +1186,6 @@ static void es_print_help(void) {
     printf("  %s                    Start interactive shell session\n", ES_NAME);
     printf("  %s -c <command...>    Execute all following words as a command\n", ES_NAME);
     printf("  %s <script> [args]    Execute a script file\n", ES_NAME);
-    printf("  %s -l, --login        Start as a login shell\n", ES_NAME);
-    printf("  %s -i, --interactive  Force interactive mode\n", ES_NAME);
-    printf("  %s -s, --stdin        Read commands from standard input\n", ES_NAME);
     printf("  %s -h, --help         Show this help screen\n\n", ES_NAME);
 
     printf("FILES & CACHE:\n");
@@ -3321,8 +3336,8 @@ static int g_prev_end_row = 0;
 static void refresh_line(const char *prompt, const char *rprompt, const char *buf, size_t len, size_t pos, int show_suggest) {
     size_t hl_need = len * 2 + 256;
     size_t out_need = len * 3 + 1024;
-    if (hl_need < 2048) hl_need = 2048;
-    if (out_need < 4096) out_need = 4096;
+    if (hl_need < 1024) hl_need = 1024;
+    if (out_need < 2048) out_need = 2048;
     char *hl = es_ensure_buf(&g_es.render_hl, &g_es.render_hl_cap, hl_need);
     char *out = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, out_need);
     if (!hl || !out) return;
@@ -3373,6 +3388,7 @@ static void refresh_line(const char *prompt, const char *rprompt, const char *bu
     int cursor_col = (cursor_abs % cols) + 1;
 
     size_t n = 0;
+    n += (size_t)snprintf(out + n, out_cap - n, "\x1b[?2026h");
     if (g_prev_cursor_row > 0) {
         n += (size_t)snprintf(out + n, out_cap - n, "\x1b[%dA", g_prev_cursor_row);
     }
@@ -3391,13 +3407,12 @@ static void refresh_line(const char *prompt, const char *rprompt, const char *bu
             n += (size_t)snprintf(out + n, out_cap - n, "\r\n");
         }
     }
-    n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[%dG", cursor_col);
+    n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[%dG\x1b[?2026l", cursor_col);
 
     g_prev_cursor_row = cursor_row;
     g_prev_end_row = (total_vis > 0 && total_vis % cols == 0) ? (draw_end_row + 1) : draw_end_row;
 
-    ssize_t w = write(STDOUT_FILENO, out, n);
-    (void)w;
+    es_write_all(STDOUT_FILENO, out, n);
 }
 
 static size_t es_utf8_char_len(unsigned char c) {
@@ -4246,7 +4261,6 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
 
     g_prev_cursor_row = 0;
     g_prev_end_row = 0;
-    es_probe_start();
     refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
 
     while (1) {
@@ -8228,10 +8242,7 @@ static void setup_signals(void) {
 int main(int argc, char **argv) {
     es_init_state();
 
-    if (argc > 0 && argv[0] && argv[0][0] == '-') {
-        g_es.is_login = 1;
-    }
-    int opt_cmd = 0, opt_interactive = 0, opt_stdin = 0, arg_idx = 1;
+    int opt_cmd = 0, arg_idx = 1;
     while (arg_idx < argc && argv[arg_idx][0] == '-' && argv[arg_idx][1] != '\0') {
         const char *a = argv[arg_idx];
         if (strcmp(a, "--") == 0) {
@@ -8243,49 +8254,12 @@ int main(int argc, char **argv) {
             es_free_state();
             return ES_EXIT_OK;
         }
-        if (strcmp(a, "--login") == 0) {
-            g_es.is_login = 1;
+        if (strcmp(a, "-c") == 0) {
+            opt_cmd = 1;
             arg_idx++;
-            continue;
-        }
-        if (strcmp(a, "--interactive") == 0) {
-            opt_interactive = 1;
-            arg_idx++;
-            continue;
-        }
-        if (strcmp(a, "--stdin") == 0) {
-            opt_stdin = 1;
-            arg_idx++;
-            continue;
-        }
-        int valid = 1;
-        for (int k = 1; a[k]; k++) {
-            if (a[k] != 'l' && a[k] != 'i' && a[k] != 's' && a[k] != 'c') {
-                valid = 0;
-                break;
-            }
-        }
-        if (!valid) {
             break;
         }
-        for (int k = 1; a[k]; k++) {
-            if (a[k] == 'l') g_es.is_login = 1;
-            else if (a[k] == 'i') opt_interactive = 1;
-            else if (a[k] == 's') opt_stdin = 1;
-            else if (a[k] == 'c') opt_cmd = 1;
-        }
-        arg_idx++;
-        if (opt_cmd) {
-            break;
-        }
-    }
-    if (g_es.is_login) {
-        char exe_buf[ES_MAX_PATH];
-        ssize_t elen = readlink("/proc/self/exe", exe_buf, sizeof(exe_buf) - 1);
-        if (elen > 0) {
-            exe_buf[elen] = '\0';
-            setenv("SHELL", exe_buf, 1);
-        }
+        break;
     }
     if (opt_cmd) {
         if (arg_idx >= argc) {
@@ -8315,7 +8289,7 @@ int main(int argc, char **argv) {
         es_free_state();
         return code;
     }
-    if (!opt_stdin && arg_idx < argc) {
+    if (arg_idx < argc) {
         es_load_dirs();
         es_load_config();
         int status = es_exec_script(argv[arg_idx]);
@@ -8324,7 +8298,7 @@ int main(int argc, char **argv) {
         return code;
     }
 
-    g_es.interactive = opt_interactive ? 1 : (opt_stdin ? 0 : isatty(STDIN_FILENO));
+    g_es.interactive = isatty(STDIN_FILENO);
     if (g_es.interactive) {
         setup_signals();
         struct termios t;
