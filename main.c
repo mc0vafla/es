@@ -3177,6 +3177,29 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
             cur_cmd[0] = '\0';
             continue;
         }
+        if (buf[i] == '$' && i + 1 < len && buf[i + 1] == '\'') {
+            const char *col = ES_COL_STRING;
+            size_t cl = strlen(col);
+            memcpy(out + op, col, cl);
+            op += cl;
+            out[op++] = buf[i++];
+            out[op++] = buf[i++];
+            while (i < len && op + 16 < out_sz) {
+                if (buf[i] == '\\' && i + 1 < len) {
+                    out[op++] = buf[i++];
+                    out[op++] = buf[i++];
+                    continue;
+                }
+                out[op++] = buf[i];
+                if (buf[i++] == '\'') break;
+            }
+            cl = strlen(ES_COL_RESET);
+            memcpy(out + op, ES_COL_RESET, cl);
+            op += cl;
+            out[op] = '\0';
+            expect_cmd = 0;
+            continue;
+        }
         if (buf[i] == '$') {
             const char *col = ES_COL_VAR;
             size_t cl = strlen(col);
@@ -4742,6 +4765,45 @@ static char *es_expand_word(const char *word) {
             i = word[j] ? j + 1 : j;
             continue;
         }
+        if (c == '$' && !in_sq && !in_dq && word[i + 1] == '\'') {
+            i += 2;
+            while (word[i] && word[i] != '\'') {
+                if (word[i] == '\\' && word[i + 1]) {
+                    char e = word[i + 1];
+                    i += 2;
+                    if (e == 'n') buf_append_ch(&out, &cap, &len, '\n');
+                    else if (e == 'r') buf_append_ch(&out, &cap, &len, '\r');
+                    else if (e == 't') buf_append_ch(&out, &cap, &len, '\t');
+                    else if (e == 'a') buf_append_ch(&out, &cap, &len, '\a');
+                    else if (e == 'b') buf_append_ch(&out, &cap, &len, '\b');
+                    else if (e == 'f') buf_append_ch(&out, &cap, &len, '\f');
+                    else if (e == 'v') buf_append_ch(&out, &cap, &len, '\v');
+                    else if (e == 'e' || e == 'E') buf_append_ch(&out, &cap, &len, 0x1b);
+                    else if (e == '\\' || e == '\'' || e == '"' || e == '?') buf_append_ch(&out, &cap, &len, e);
+                    else if (e == 'x' && isxdigit((unsigned char)word[i])) {
+                        int v = 0;
+                        for (int k = 0; k < 2 && isxdigit((unsigned char)word[i]); k++, i++) {
+                            char h = word[i];
+                            v = v * 16 + (isdigit((unsigned char)h) ? h - '0' : (tolower((unsigned char)h) - 'a' + 10));
+                        }
+                        buf_append_ch(&out, &cap, &len, (char)v);
+                    } else if (e >= '0' && e <= '7') {
+                        int v = e - '0';
+                        for (int k = 0; k < 2 && word[i] >= '0' && word[i] <= '7'; k++, i++) {
+                            v = v * 8 + (word[i] - '0');
+                        }
+                        buf_append_ch(&out, &cap, &len, (char)v);
+                    } else {
+                        buf_append_ch(&out, &cap, &len, '\\');
+                        buf_append_ch(&out, &cap, &len, e);
+                    }
+                    continue;
+                }
+                buf_append_ch(&out, &cap, &len, word[i++]);
+            }
+            if (word[i] == '\'') i++;
+            continue;
+        }
         if (c == '$' && !in_sq) {
             if (word[i + 1] == '(' && word[i + 2] == '(') {
                 int depth = 2;
@@ -5015,6 +5077,15 @@ static int tokenize(const char *line, es_token *toks, int max_toks) {
             if (*p == '\'' && !in_dq) { in_sq = !in_sq; p++; continue; }
             if (*p == '"' && !in_sq) { in_dq = !in_dq; p++; continue; }
             if (!in_sq && !in_dq) {
+                if (*p == '$' && *(p + 1) == '\'') {
+                    p += 2;
+                    while (*p && *p != '\'') {
+                        if (*p == '\\' && *(p + 1)) p += 2;
+                        else p++;
+                    }
+                    if (*p == '\'') p++;
+                    continue;
+                }
                 if (*p == '$' && *(p + 1) == '(') { paren_d++; p += 2; continue; }
                 if (*p == '(') { paren_d++; p++; continue; }
                 if (paren_d > 0) {
