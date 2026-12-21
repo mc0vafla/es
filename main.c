@@ -2184,6 +2184,7 @@ static void disable_raw(void) {
             (void)w;
         }
         struct termios cooked = orig_termios;
+        cooked.c_oflag |= (unsigned)(OPOST | ONLCR);
         cooked.c_lflag |= (unsigned)(ECHOE | ECHOK);
 #ifdef IUTF8
         cooked.c_iflag |= (unsigned)IUTF8;
@@ -7685,6 +7686,11 @@ int main(int argc, char **argv) {
     g_es.interactive = opt_interactive ? 1 : (opt_stdin ? 0 : isatty(STDIN_FILENO));
     if (g_es.interactive) {
         setup_signals();
+        struct termios t;
+        if (tcgetattr(STDOUT_FILENO, &t) == 0) {
+            t.c_oflag |= (unsigned)(OPOST | ONLCR);
+            tcsetattr(STDOUT_FILENO, TCSADRAIN, &t);
+        }
     }
     es_load_history();
     es_load_dirs();
