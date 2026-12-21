@@ -2704,6 +2704,13 @@ static int es_cmd_exists(const char *cmd) {
         return 1;
     }
     if (strchr(cmd, '/')) {
+        if (g_es.interactive) {
+            int xok = 0;
+            if (es_probe_query('X', 0, cmd, &xok, NULL, 0, NULL, 0)) {
+                return xok;
+            }
+            return 1;
+        }
         char path[ES_MAX_PATH];
         if (cmd[0] == '~' && (cmd[1] == '\0' || cmd[1] == '/')) {
             const char *home = getenv("HOME");
@@ -2872,6 +2879,16 @@ static int es_history_entry_valid_here(const char *entry) {
         int look_path = explicit_path ||
                         (check_all && ((arg_mode == ES_ARG_DIRS) || (strchr(tok, '/') != NULL) || (strchr(tok, '.') != NULL)));
         if (!look_path) {
+            continue;
+        }
+        if (g_es.interactive) {
+            int pcls = 0;
+            int dirs_only = (arg_mode == ES_ARG_DIRS);
+            if (es_probe_query('C', dirs_only, tok, &pcls, NULL, 0, NULL, 0)) {
+                if (dirs_only ? (pcls != 1) : (pcls != 1 && pcls != 2)) {
+                    return 0;
+                }
+            }
             continue;
         }
         char path[ES_MAX_PATH];
