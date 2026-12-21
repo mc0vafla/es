@@ -1330,14 +1330,22 @@ static void es_load_history(void) {
 
 static void es_save_history(void) {
     ensure_dirs();
-    FILE *fp = fopen(g_es.history_path, "w");
+    char tmp_path[ES_MAX_PATH + 32];
+    snprintf(tmp_path, sizeof(tmp_path), "%s.tmp.%ld", g_es.history_path, (long)getpid());
+    FILE *fp = fopen(tmp_path, "w");
     if (!fp) {
         return;
     }
     for (int i = 0; i < g_es.history_count; i++) {
         fprintf(fp, "%s\n", g_es.history[i]);
     }
-    fclose(fp);
+    if (fflush(fp) != 0 || fclose(fp) != 0) {
+        unlink(tmp_path);
+        return;
+    }
+    if (rename(tmp_path, g_es.history_path) != 0) {
+        unlink(tmp_path);
+    }
 }
 
 static void es_load_dirs(void) {
@@ -7705,6 +7713,7 @@ int main(int argc, char **argv) {
         }
         if (g_es.interactive) {
             es_history_add(line);
+            es_save_history();
         }
         es_exec_line(line);
     }
