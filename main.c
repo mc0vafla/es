@@ -41,7 +41,7 @@
 #define ES_MAX_TOKENS 256
 #define ES_MAX_ARGS 128
 #define ES_MAX_CMDS 32
-#define ES_MAX_HISTORY 512
+#define ES_MAX_HISTORY 1024
 #define ES_MAX_ALIASES 256
 #define ES_MAX_VARS 256
 #define ES_MAX_FUNCS 128
@@ -242,6 +242,10 @@ typedef struct {
     int next_job_id;
     char *history[ES_MAX_HISTORY];
     char *hist_cwd[ES_MAX_HISTORY];
+    long hist_ts[ES_MAX_HISTORY];
+    time_t hist_mtime;
+    long hist_mtime_nsec;
+    off_t hist_size;
     es_pair aliases[ES_MAX_ALIASES];
     es_pair vars[ES_MAX_VARS];
     es_func funcs[ES_MAX_FUNCS];
@@ -1295,27 +1299,53 @@ static void es_create_default_config(void) {
     fclose(fp);
 }
 
-static void es_history_add_cwd(const char *line, const char *cwd) {
+static long es_stat_mtime_nsec(const struct stat *st);
+
+static void es_history_add_ex(const char *line, const char *cwd, long ts) {
     if (!line || !*line) {
         return;
     }
-    if (g_es.history_count > 0 && strcmp(g_es.history[g_es.history_count - 1], line) == 0) {
-        if (cwd && cwd[0]) {
-            free(g_es.hist_cwd[g_es.history_count - 1]);
-            g_es.hist_cwd[g_es.history_count - 1] = strdup(cwd);
+    for (int i = g_es.history_count - 1; i >= 0; i--) {
+        if (strcmp(g_es.history[i], line) == 0) {
+            const char *same_cwd = (cwd && cwd[0]) ? cwd : NULL;
+            if (!same_cwd || (g_es.hist_cwd[i] && strcmp(g_es.hist_cwd[i], same_cwd) == 0)) {
+                char *keep_cmd = g_es.history[i];
+                char *keep_cwd = g_es.hist_cwd[i];
+                long keep_ts = (ts > 0) ? ts : g_es.hist_ts[i];
+                if (same_cwd && (!keep_cwd || strcmp(keep_cwd, same_cwd) != 0)) {
+                    free(keep_cwd);
+                    keep_cwd = strdup(same_cwd);
+                }
+                if (i < g_es.history_count - 1) {
+                    int tail = g_es.history_count - 1 - i;
+                    memmove(&g_es.history[i], &g_es.history[i + 1], sizeof(char *) * (size_t)tail);
+                    memmove(&g_es.hist_cwd[i], &g_es.hist_cwd[i + 1], sizeof(char *) * (size_t)tail);
+                    memmove(&g_es.hist_ts[i], &g_es.hist_ts[i + 1], sizeof(long) * (size_t)tail);
+                }
+                int last = g_es.history_count - 1;
+                g_es.history[last] = keep_cmd;
+                g_es.hist_cwd[last] = keep_cwd;
+                g_es.hist_ts[last] = keep_ts;
+                return;
+            }
         }
-        return;
     }
     if (g_es.history_count >= ES_MAX_HISTORY) {
         free(g_es.history[0]);
         free(g_es.hist_cwd[0]);
         memmove(&g_es.history[0], &g_es.history[1], sizeof(char *) * (ES_MAX_HISTORY - 1));
         memmove(&g_es.hist_cwd[0], &g_es.hist_cwd[1], sizeof(char *) * (ES_MAX_HISTORY - 1));
+        memmove(&g_es.hist_ts[0], &g_es.hist_ts[1], sizeof(long) * (ES_MAX_HISTORY - 1));
         g_es.history_count--;
     }
     int idx = g_es.history_count++;
     g_es.history[idx] = strdup(line);
     g_es.hist_cwd[idx] = (cwd && cwd[0]) ? strdup(cwd) : NULL;
+    g_es.hist_ts[idx] = ts;
+}
+
+static void es_history_add_cwd(const char *line, const char *cwd) {
+    es_history_add_ex(line, cwd, (long)time(NULL));
 }
 
 static void es_history_add(const char *line) {
@@ -1327,22 +1357,77 @@ static void es_history_add(const char *line) {
     }
 }
 
-static void es_load_history(void) {
+static void es_record_history_stat(void) {
+    struct stat st;
+    if (g_es.history_path && stat(g_es.history_path, &st) == 0) {
+        g_es.hist_mtime = st.st_mtime;
+        g_es.hist_mtime_nsec = es_stat_mtime_nsec(&st);
+        g_es.hist_size = st.st_size;
+    }
+}
+
+static void es_load_history_merge(int clear_first) {
+    if (!g_es.history_path || !g_es.history_path[0]) {
+        return;
+    }
     FILE *fp = fopen(g_es.history_path, "r");
     if (!fp) {
         return;
     }
-    char line[ES_MAX_LINE];
+    if (clear_first) {
+        for (int i = 0; i < g_es.history_count; i++) {
+            free(g_es.history[i]);
+            free(g_es.hist_cwd[i]);
+            g_es.history[i] = NULL;
+            g_es.hist_cwd[i] = NULL;
+            g_es.hist_ts[i] = 0;
+        }
+        g_es.history_count = 0;
+    }
+    char line[ES_MAX_LINE + ES_MAX_PATH + 64];
     while (fgets(line, sizeof(line), fp)) {
         size_t len = strlen(line);
         while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
             line[--len] = '\0';
         }
-        if (len > 0) {
-            es_history_add_cwd(line, NULL);
+        if (len == 0) continue;
+        if (line[0] == '\x1f') {
+            char *s1 = line + 1;
+            char *s2 = strchr(s1, '\x1f');
+            if (s2) {
+                *s2 = '\0';
+                char *s3 = strchr(s2 + 1, '\x1f');
+                if (s3) {
+                    *s3 = '\0';
+                    long ts = atol(s1);
+                    const char *cwd = (s2 + 1);
+                    const char *cmd = (s3 + 1);
+                    if (cmd[0]) {
+                        es_history_add_ex(cmd, cwd[0] ? cwd : NULL, ts);
+                    }
+                    continue;
+                }
+            }
         }
+        es_history_add_ex(line, NULL, 0);
     }
     fclose(fp);
+    es_record_history_stat();
+}
+
+static void es_load_history(void) {
+    es_load_history_merge(1);
+}
+
+static void es_maybe_sync_history(void) {
+    struct stat st;
+    if (!g_es.history_path || stat(g_es.history_path, &st) != 0) {
+        return;
+    }
+    long nsec = es_stat_mtime_nsec(&st);
+    if (st.st_mtime != g_es.hist_mtime || nsec != g_es.hist_mtime_nsec || st.st_size != g_es.hist_size) {
+        es_load_history_merge(0);
+    }
 }
 
 static void es_save_history(void) {
@@ -1354,7 +1439,10 @@ static void es_save_history(void) {
         return;
     }
     for (int i = 0; i < g_es.history_count; i++) {
-        fprintf(fp, "%s\n", g_es.history[i]);
+        fprintf(fp, "\x1f%ld\x1f%s\x1f%s\n",
+                g_es.hist_ts[i],
+                g_es.hist_cwd[i] ? g_es.hist_cwd[i] : "",
+                g_es.history[i]);
     }
     if (fflush(fp) != 0 || fclose(fp) != 0) {
         unlink(tmp_path);
@@ -1362,7 +1450,9 @@ static void es_save_history(void) {
     }
     if (rename(tmp_path, g_es.history_path) != 0) {
         unlink(tmp_path);
+        return;
     }
+    es_record_history_stat();
 }
 
 static void es_load_dirs(void) {
@@ -2924,28 +3014,47 @@ static int find_suggestion_ex(const char *buf, size_t len, char *out, size_t out
     if (!getcwd(cwd, sizeof(cwd))) {
         cwd[0] = '\0';
     }
+    es_maybe_sync_history();
     if (cwd[0]) {
+        int best_idx = -1;
+        long best_ts = -1;
         for (int i = g_es.history_count - 1; i >= 0; i--) {
             if (!g_es.hist_cwd[i] || strcmp(g_es.hist_cwd[i], cwd) != 0) {
                 continue;
             }
             if (es_smart_prefix(g_es.history[i], buf, len) && strlen(g_es.history[i]) > len &&
                 es_history_entry_valid_here(g_es.history[i])) {
-                snprintf(out, out_sz, "%s", g_es.history[i] + len);
-                if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.history[i]);
-                if (out_rep_start) *out_rep_start = 0;
-                return 1;
+                if (best_idx < 0 || g_es.hist_ts[i] > best_ts) {
+                    best_idx = i;
+                    best_ts = g_es.hist_ts[i];
+                }
             }
         }
-    }
-    for (int i = g_es.history_count - 1; i >= 0; i--) {
-        if (cwd[0] && g_es.hist_cwd[i] && strcmp(g_es.hist_cwd[i], cwd) == 0) {
-            continue;
+        if (best_idx >= 0) {
+            snprintf(out, out_sz, "%s", g_es.history[best_idx] + len);
+            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.history[best_idx]);
+            if (out_rep_start) *out_rep_start = 0;
+            return 1;
         }
-        if (es_smart_prefix(g_es.history[i], buf, len) && strlen(g_es.history[i]) > len &&
-            es_history_entry_valid_here(g_es.history[i])) {
-            snprintf(out, out_sz, "%s", g_es.history[i] + len);
-            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.history[i]);
+    }
+    {
+        int best_idx = -1;
+        long best_ts = -1;
+        for (int i = g_es.history_count - 1; i >= 0; i--) {
+            if (cwd[0] && g_es.hist_cwd[i] && strcmp(g_es.hist_cwd[i], cwd) == 0) {
+                continue;
+            }
+            if (es_smart_prefix(g_es.history[i], buf, len) && strlen(g_es.history[i]) > len &&
+                es_history_entry_valid_here(g_es.history[i])) {
+                if (best_idx < 0 || g_es.hist_ts[i] > best_ts) {
+                    best_idx = i;
+                    best_ts = g_es.hist_ts[i];
+                }
+            }
+        }
+        if (best_idx >= 0) {
+            snprintf(out, out_sz, "%s", g_es.history[best_idx] + len);
+            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.history[best_idx]);
             if (out_rep_start) *out_rep_start = 0;
             return 1;
         }
@@ -8359,6 +8468,7 @@ int main(int argc, char **argv) {
             continue;
         }
         if (g_es.interactive) {
+            es_maybe_sync_history();
             es_history_add(line);
             es_save_history();
         }
@@ -8366,6 +8476,7 @@ int main(int argc, char **argv) {
     }
 
     if (g_es.interactive && ES_HIST_SAVE_ON_EXIT) {
+        es_maybe_sync_history();
         es_save_history();
         es_save_dirs();
     }
