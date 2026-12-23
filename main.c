@@ -288,7 +288,7 @@ static int raw_active = 0;
 static const char *const k_builtins[] = {
     "cd", "z", "ls", "pwd", "exit", "echo", "set", "export", "unset", "env",
     "alias", "unalias", "source", ".", "include", "history", "clear", "type",
-    "which", "read", "check", "has", "exists", "is_interactive", "test",
+    "which", "read", "check", "has", "exists", "is_interactive", "test", "[", "printf", "command",
     "true", "false", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "zoxide", "__zoxide_z", "fish_git_prompt", "prompt_pwd", "help", NULL
 };
 
@@ -424,6 +424,8 @@ static int es_is_builtin(const char *cmd);
 static int is_keyword_word(const char *word);
 static int is_operator_char(char c);
 static int es_run_builtin(int argc, char **argv);
+static int es_bash_is_ident_start(char c);
+static int es_bash_is_ident_char(char c);
 static int run_function(const char *body, int argc, char **argv);
 static int es_exec_line(const char *line);
 static void es_build_prompt(char *out, size_t out_sz);
@@ -5799,6 +5801,25 @@ static int exec_pipeline(es_token *toks, int start, int end, int bg, const char 
             if (apply_redirs(&cmds[i]) != 0) {
                 _exit(ES_EXIT_FAIL);
             }
+            while (cmds[i].argc > 1) {
+                char *eq = strchr(cmds[i].argv[0], '=');
+                if (!eq || eq == cmds[i].argv[0]) break;
+                int valid_id = es_bash_is_ident_start(cmds[i].argv[0][0]);
+                for (char *q = cmds[i].argv[0] + 1; q < eq && valid_id; q++) {
+                    if (!es_bash_is_ident_char(*q)) valid_id = 0;
+                }
+                if (!valid_id) break;
+                *eq = '\0';
+                setenv(cmds[i].argv[0], eq + 1, 1);
+                es_set_var(cmds[i].argv[0], eq + 1, 1);
+                *eq = '=';
+                free(cmds[i].argv[0]);
+                for (int k = 1; k < cmds[i].argc; k++) {
+                    cmds[i].argv[k - 1] = cmds[i].argv[k];
+                }
+                cmds[i].argc--;
+                cmds[i].argv[cmds[i].argc] = NULL;
+            }
             if (cmds[i].argc > 0 && g_es.depth < ES_MAX_DEPTH) {
                 char *al = es_get_alias(cmds[i].argv[0]);
                 if (al) {
@@ -7130,6 +7151,7 @@ static int es_needs_bash_fallback(const char *line) {
         if (c == '&' && p[1] == '>') return 1;
         if (c == '[' && p[1] == '[' && (p == s || isspace((unsigned char)p[-1]) || p[-1] == ';' || p[-1] == '&' || p[-1] == '|')) return 1;
         if (c == '=' && p[1] == '(' && p > s && es_bash_is_ident_char(p[-1])) return 1;
+        if (c == '+' && p[1] == '=' && p[2] == '(' && p > s && es_bash_is_ident_char(p[-1])) return 1;
         if (c == ';' && p[1] != ';') {
             const char *n = p + 1;
             while (*n == ' ' || *n == '\t') n++;
@@ -7870,8 +7892,71 @@ static int bi_exit(int argc, char **argv) {
     return g_es.exit_code;
 }
 
+static int es_hex_val(char c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    return -1;
+}
+
+static int es_emit_escaped(const char *s, int *stop, int (*emit)(char, void *), void *ctx) {
+    for (const char *p = s; *p; p++) {
+        if (*p == '\\' && p[1]) {
+            p++;
+            char c = *p;
+            if (c == 'n') emit('\n', ctx);
+            else if (c == 'r') emit('\r', ctx);
+            else if (c == 't') emit('\t', ctx);
+            else if (c == 'a') emit('\a', ctx);
+            else if (c == 'b') emit('\b', ctx);
+            else if (c == 'f') emit('\f', ctx);
+            else if (c == 'v') emit('\v', ctx);
+            else if (c == 'e' || c == 'E') emit('\x1b', ctx);
+            else if (c == '\\') emit('\\', ctx);
+            else if (c == 'c') {
+                if (stop) *stop = 1;
+                return 0;
+            } else if (c == 'x') {
+                int h1 = es_hex_val(p[1]);
+                if (h1 >= 0) {
+                    p++;
+                    int h2 = es_hex_val(p[1]);
+                    if (h2 >= 0) {
+                        p++;
+                        emit((char)((h1 << 4) | h2), ctx);
+                    } else {
+                        emit((char)h1, ctx);
+                    }
+                } else {
+                    emit('\\', ctx);
+                    emit('x', ctx);
+                }
+            } else if (c == '0') {
+                int val = 0, digits = 0;
+                while (digits < 3 && p[1] >= '0' && p[1] <= '7') {
+                    val = val * 8 + (p[1] - '0');
+                    p++;
+                    digits++;
+                }
+                emit((char)val, ctx);
+            } else {
+                emit('\\', ctx);
+                emit(c, ctx);
+            }
+        } else {
+            emit(*p, ctx);
+        }
+    }
+    return 0;
+}
+
+static int es_emit_stdout(char c, void *ctx) {
+    (void)ctx;
+    return fputc((unsigned char)c, stdout);
+}
+
 static int bi_echo(int argc, char **argv) {
-    int newline = 1, sep = 1, i = 1;
+    int newline = 1, sep = 1, interp = 0, i = 1;
     while (i < argc && argv[i][0] == '-' && argv[i][1] != '\0') {
         if (strcmp(argv[i], "--") == 0) {
             i++;
@@ -7879,7 +7964,7 @@ static int bi_echo(int argc, char **argv) {
         }
         int valid = 1;
         for (int k = 1; argv[i][k]; k++) {
-            if (argv[i][k] != 'n' && argv[i][k] != 's') {
+            if (argv[i][k] != 'n' && argv[i][k] != 's' && argv[i][k] != 'e' && argv[i][k] != 'E') {
                 valid = 0;
                 break;
             }
@@ -7889,18 +7974,24 @@ static int bi_echo(int argc, char **argv) {
         }
         for (int k = 1; argv[i][k]; k++) {
             if (argv[i][k] == 'n') newline = 0;
-            if (argv[i][k] == 's') sep = 0;
+            else if (argv[i][k] == 's') sep = 0;
+            else if (argv[i][k] == 'e') interp = 1;
+            else if (argv[i][k] == 'E') interp = 0;
         }
         i++;
     }
-    int first = i;
-    for (; i < argc; i++) {
+    int first = i, stop = 0;
+    for (; i < argc && !stop; i++) {
         if (sep && i > first) {
             putchar(' ');
         }
-        fputs(argv[i], stdout);
+        if (interp) {
+            es_emit_escaped(argv[i], &stop, es_emit_stdout, NULL);
+        } else {
+            fputs(argv[i], stdout);
+        }
     }
-    if (newline) {
+    if (newline && !stop) {
         putchar('\n');
     }
     fflush(stdout);
@@ -8072,38 +8163,275 @@ static int bi_alias(int argc, char **argv) {
 }
 
 static int bi_test(int argc, char **argv) {
-    if (argc < 2) {
+    int end = argc;
+    if (argc > 0 && strcmp(argv[0], "[") == 0) {
+        if (argc < 2 || strcmp(argv[argc - 1], "]") != 0) {
+            fprintf(stderr, "[: missing ]\n");
+            return 2;
+        }
+        end = argc - 1;
+    }
+    if (end < 2) {
         return ES_EXIT_FAIL;
     }
     int neg = 0, idx = 1;
-    if (strcmp(argv[idx], "!") == 0) {
-        neg = 1;
+    while (idx < end && strcmp(argv[idx], "!") == 0) {
+        neg = !neg;
         idx++;
     }
-    int rem = argc - idx, res = 0;
+    int rem = end - idx, res = 0;
     if (rem == 1) {
         res = (argv[idx][0] != '\0');
     } else if (rem == 2) {
         const char *op = argv[idx], *arg = argv[idx + 1];
-        struct stat st;
+        struct stat st, lst;
         if (strcmp(op, "-n") == 0) res = (arg[0] != '\0');
         else if (strcmp(op, "-z") == 0) res = (arg[0] == '\0');
         else if (strcmp(op, "-e") == 0) res = (stat(arg, &st) == 0);
         else if (strcmp(op, "-f") == 0) res = (stat(arg, &st) == 0 && S_ISREG(st.st_mode));
         else if (strcmp(op, "-d") == 0) res = (stat(arg, &st) == 0 && S_ISDIR(st.st_mode));
+        else if (strcmp(op, "-L") == 0 || strcmp(op, "-h") == 0) res = (lstat(arg, &lst) == 0 && S_ISLNK(lst.st_mode));
+        else if (strcmp(op, "-r") == 0) res = (access(arg, R_OK) == 0);
+        else if (strcmp(op, "-w") == 0) res = (access(arg, W_OK) == 0);
+        else if (strcmp(op, "-x") == 0) res = (access(arg, X_OK) == 0);
+        else if (strcmp(op, "-s") == 0) res = (stat(arg, &st) == 0 && st.st_size > 0);
+        else if (strcmp(op, "-p") == 0) res = (stat(arg, &st) == 0 && S_ISFIFO(st.st_mode));
+        else if (strcmp(op, "-S") == 0) res = (stat(arg, &st) == 0 && S_ISSOCK(st.st_mode));
+        else if (strcmp(op, "-b") == 0) res = (stat(arg, &st) == 0 && S_ISBLK(st.st_mode));
+        else if (strcmp(op, "-c") == 0) res = (stat(arg, &st) == 0 && S_ISCHR(st.st_mode));
+        else if (strcmp(op, "-O") == 0) res = (stat(arg, &st) == 0 && st.st_uid == geteuid());
+        else if (strcmp(op, "-G") == 0) res = (stat(arg, &st) == 0 && st.st_gid == getegid());
     } else if (rem == 3) {
         const char *a = argv[idx], *op = argv[idx + 1], *b = argv[idx + 2];
+        struct stat sa, sb;
         if (strcmp(op, "=") == 0 || strcmp(op, "==") == 0) res = (strcmp(a, b) == 0);
         else if (strcmp(op, "!=") == 0) res = (strcmp(a, b) != 0);
-        else if (strcmp(op, "-eq") == 0) res = (atoi(a) == atoi(b));
-        else if (strcmp(op, "-ne") == 0) res = (atoi(a) != atoi(b));
-        else if (strcmp(op, "-lt") == 0) res = (atoi(a) < atoi(b));
-        else if (strcmp(op, "-gt") == 0) res = (atoi(a) > atoi(b));
+        else if (strcmp(op, "<") == 0) res = (strcmp(a, b) < 0);
+        else if (strcmp(op, ">") == 0) res = (strcmp(a, b) > 0);
+        else if (strcmp(op, "-eq") == 0) res = (strtoll(a, NULL, 0) == strtoll(b, NULL, 0));
+        else if (strcmp(op, "-ne") == 0) res = (strtoll(a, NULL, 0) != strtoll(b, NULL, 0));
+        else if (strcmp(op, "-lt") == 0) res = (strtoll(a, NULL, 0) < strtoll(b, NULL, 0));
+        else if (strcmp(op, "-gt") == 0) res = (strtoll(a, NULL, 0) > strtoll(b, NULL, 0));
         else if (strcmp(op, "-le") == 0 || strcmp(op, "<=") == 0) res = (strtoll(a, NULL, 0) <= strtoll(b, NULL, 0));
         else if (strcmp(op, "-ge") == 0 || strcmp(op, ">=") == 0) res = (strtoll(a, NULL, 0) >= strtoll(b, NULL, 0));
+        else if (strcmp(op, "-nt") == 0) res = (stat(a, &sa) == 0 && stat(b, &sb) == 0 && sa.st_mtime > sb.st_mtime);
+        else if (strcmp(op, "-ot") == 0) res = (stat(a, &sa) == 0 && stat(b, &sb) == 0 && sa.st_mtime < sb.st_mtime);
+        else if (strcmp(op, "-ef") == 0) res = (stat(a, &sa) == 0 && stat(b, &sb) == 0 && sa.st_dev == sb.st_dev && sa.st_ino == sb.st_ino);
     }
     if (neg) res = !res;
     return res ? ES_EXIT_OK : ES_EXIT_FAIL;
+}
+
+typedef struct {
+    char *buf;
+    size_t len;
+    size_t cap;
+} es_pbuf;
+
+static void es_pbuf_push(es_pbuf *b, const char *s, size_t n) {
+    if (b->len + n + 1 > b->cap) {
+        size_t nc = b->cap ? b->cap * 2 : 128;
+        while (nc < b->len + n + 1) nc *= 2;
+        char *nb = realloc(b->buf, nc);
+        if (!nb) return;
+        b->buf = nb;
+        b->cap = nc;
+    }
+    memcpy(b->buf + b->len, s, n);
+    b->len += n;
+    b->buf[b->len] = '\0';
+}
+
+static int es_pbuf_emit(char c, void *ctx) {
+    es_pbuf_push((es_pbuf *)ctx, &c, 1);
+    return (unsigned char)c;
+}
+
+static int bi_printf(int argc, char **argv) {
+    const char *dest_var = NULL;
+    int i = 1;
+    if (i + 1 < argc && strcmp(argv[i], "-v") == 0) {
+        dest_var = argv[i + 1];
+        i += 2;
+    }
+    if (i < argc && strcmp(argv[i], "--") == 0) {
+        i++;
+    }
+    if (i >= argc) {
+        fprintf(stderr, "printf: usage: printf [-v var] format [arguments]\n");
+        return ES_EXIT_SYNTAX;
+    }
+    const char *fmt = argv[i++];
+    int argi = i;
+    int rc = ES_EXIT_OK;
+    int stop = 0;
+    es_pbuf out = { NULL, 0, 0 };
+    do {
+        int start_argi = argi;
+        for (const char *p = fmt; *p && !stop; p++) {
+            if (*p == '\\' && p[1]) {
+                char tmp[8];
+                size_t tl = 0;
+                if (p[1] == '0') {
+                    p++;
+                    int val = 0, digits = 0;
+                    while (digits < 3 && p[1] >= '0' && p[1] <= '7') {
+                        val = val * 8 + (p[1] - '0');
+                        p++;
+                        digits++;
+                    }
+                    char ch = (char)val;
+                    es_pbuf_push(&out, &ch, 1);
+                } else if (p[1] == 'x') {
+                    p++;
+                    int h1 = es_hex_val(p[1]);
+                    if (h1 >= 0) {
+                        p++;
+                        int h2 = es_hex_val(p[1]);
+                        if (h2 >= 0) {
+                            p++;
+                            char ch = (char)((h1 << 4) | h2);
+                            es_pbuf_push(&out, &ch, 1);
+                        } else {
+                            char ch = (char)h1;
+                            es_pbuf_push(&out, &ch, 1);
+                        }
+                    } else {
+                        es_pbuf_push(&out, "\\x", 2);
+                    }
+                } else {
+                    tmp[tl++] = *p++;
+                    tmp[tl++] = *p;
+                    tmp[tl] = '\0';
+                    es_emit_escaped(tmp, &stop, es_pbuf_emit, &out);
+                }
+                continue;
+            }
+            if (*p != '%') {
+                es_pbuf_push(&out, p, 1);
+                continue;
+            }
+            p++;
+            if (*p == '%') {
+                es_pbuf_push(&out, "%", 1);
+                continue;
+            }
+            char spec[64];
+            size_t sl = 0;
+            spec[sl++] = '%';
+            while (*p && strchr("-+ #0", *p) && sl < sizeof(spec) - 4) spec[sl++] = *p++;
+            while (*p && isdigit((unsigned char)*p) && sl < sizeof(spec) - 4) spec[sl++] = *p++;
+            if (*p == '.' && sl < sizeof(spec) - 4) {
+                spec[sl++] = *p++;
+                while (*p && isdigit((unsigned char)*p) && sl < sizeof(spec) - 4) spec[sl++] = *p++;
+            }
+            char conv = *p;
+            if (!conv) break;
+            const char *arg = (argi < argc) ? argv[argi++] : "";
+            char chunk[1024];
+            if (conv == 's') {
+                spec[sl++] = 's';
+                spec[sl] = '\0';
+                int n = snprintf(chunk, sizeof(chunk), spec, arg);
+                if (n > 0) es_pbuf_push(&out, chunk, (size_t)(n < (int)sizeof(chunk) ? n : (int)sizeof(chunk) - 1));
+            } else if (conv == 'c') {
+                char ch = arg[0];
+                es_pbuf_push(&out, &ch, 1);
+            } else if (conv == 'd' || conv == 'i') {
+                spec[sl++] = 'l'; spec[sl++] = 'l'; spec[sl++] = conv; spec[sl] = '\0';
+                char *ep = NULL;
+                long long v = arg[0] ? strtoll(arg, &ep, 0) : 0;
+                if (arg[0] && ep && *ep != '\0') rc = ES_EXIT_FAIL;
+                int n = snprintf(chunk, sizeof(chunk), spec, v);
+                if (n > 0) es_pbuf_push(&out, chunk, (size_t)(n < (int)sizeof(chunk) ? n : (int)sizeof(chunk) - 1));
+            } else if (conv == 'u' || conv == 'x' || conv == 'X' || conv == 'o') {
+                spec[sl++] = 'l'; spec[sl++] = 'l'; spec[sl++] = conv; spec[sl] = '\0';
+                char *ep = NULL;
+                unsigned long long v = arg[0] ? strtoull(arg, &ep, 0) : 0;
+                if (arg[0] && ep && *ep != '\0') rc = ES_EXIT_FAIL;
+                int n = snprintf(chunk, sizeof(chunk), spec, v);
+                if (n > 0) es_pbuf_push(&out, chunk, (size_t)(n < (int)sizeof(chunk) ? n : (int)sizeof(chunk) - 1));
+            } else if (conv == 'f' || conv == 'F' || conv == 'e' || conv == 'E' || conv == 'g' || conv == 'G') {
+                spec[sl++] = conv; spec[sl] = '\0';
+                char *ep = NULL;
+                double v = arg[0] ? strtod(arg, &ep) : 0.0;
+                if (arg[0] && ep && *ep != '\0') rc = ES_EXIT_FAIL;
+                int n = snprintf(chunk, sizeof(chunk), spec, v);
+                if (n > 0) es_pbuf_push(&out, chunk, (size_t)(n < (int)sizeof(chunk) ? n : (int)sizeof(chunk) - 1));
+            } else {
+                es_pbuf_push(&out, "%", 1);
+                es_pbuf_push(&out, &conv, 1);
+            }
+        }
+        if (argi == start_argi) break;
+    } while (argi < argc && !stop);
+    if (dest_var && dest_var[0]) {
+        es_set_var(dest_var, out.buf ? out.buf : "", 0);
+    } else if (out.buf && out.len > 0) {
+        fwrite(out.buf, 1, out.len, stdout);
+        fflush(stdout);
+    }
+    free(out.buf);
+    return rc;
+}
+
+static int bi_command(int argc, char **argv) {
+    int mode_v = 0, mode_V = 0, i = 1;
+    while (i < argc && argv[i][0] == '-' && argv[i][1] != '\0') {
+        if (strcmp(argv[i], "--") == 0) { i++; break; }
+        int valid = 1;
+        for (int k = 1; argv[i][k]; k++) {
+            if (argv[i][k] == 'v') mode_v = 1;
+            else if (argv[i][k] == 'V') mode_V = 1;
+            else if (argv[i][k] == 'p') {}
+            else { valid = 0; break; }
+        }
+        if (!valid) break;
+        i++;
+    }
+    if (i >= argc) return ES_EXIT_OK;
+    if (mode_v || mode_V) {
+        int rc = ES_EXIT_OK;
+        for (; i < argc; i++) {
+            const char *name = argv[i];
+            if (es_is_builtin(name)) {
+                if (mode_V) printf("%s is a shell builtin\n", name);
+                else printf("%s\n", name);
+            } else if (es_get_func(name)) {
+                if (mode_V) printf("%s is a shell function\n", name);
+                else printf("%s\n", name);
+            } else {
+                char *p = es_find_in_path(name);
+                if (p) {
+                    if (mode_V) printf("%s is %s\n", name, p);
+                    else printf("%s\n", p);
+                    free(p);
+                } else {
+                    if (mode_V) fprintf(stderr, "command: %s: not found\n", name);
+                    rc = ES_EXIT_FAIL;
+                }
+            }
+        }
+        fflush(stdout);
+        return rc;
+    }
+    char *path = es_find_in_path(argv[i]);
+    if (!path) {
+        fprintf(stderr, "command: %s: not found\n", argv[i]);
+        return 127;
+    }
+    pid_t pid = fork();
+    if (pid == 0) {
+        execv(path, &argv[i]);
+        _exit(126);
+    }
+    free(path);
+    if (pid < 0) return ES_EXIT_FAIL;
+    int st = 0;
+    waitpid(pid, &st, 0);
+    if (WIFEXITED(st)) return WEXITSTATUS(st);
+    if (WIFSIGNALED(st)) return 128 + WTERMSIG(st);
+    return ES_EXIT_FAIL;
 }
 
 static int es_run_builtin(int argc, char **argv) {
@@ -8215,13 +8543,35 @@ static int es_run_builtin(int argc, char **argv) {
         return ES_EXIT_OK;
     }
     if (strcmp(cmd, "is_interactive") == 0) return g_es.interactive ? ES_EXIT_OK : ES_EXIT_FAIL;
-    if (strcmp(cmd, "test") == 0) return bi_test(argc, argv);
+    if (strcmp(cmd, "test") == 0 || strcmp(cmd, "[") == 0) return bi_test(argc, argv);
+    if (strcmp(cmd, "printf") == 0) return g_es.reloading_config ? ES_EXIT_OK : bi_printf(argc, argv);
+    if (strcmp(cmd, "command") == 0) return bi_command(argc, argv);
     if (strcmp(cmd, "read") == 0) {
-        const char *var = argc >= 2 ? argv[1] : "REPLY";
+        int raw = 0, i = 1;
+        const char *prompt = NULL;
+        while (i < argc && argv[i][0] == '-' && argv[i][1] != '\0') {
+            if (strcmp(argv[i], "--") == 0) { i++; break; }
+            if (strcmp(argv[i], "-r") == 0) { raw = 1; i++; }
+            else if (strcmp(argv[i], "-p") == 0 && i + 1 < argc) { prompt = argv[i + 1]; i += 2; }
+            else break;
+        }
+        if (prompt && isatty(STDIN_FILENO)) {
+            fputs(prompt, stderr);
+            fflush(stderr);
+        }
+        const char *var = (i < argc) ? argv[i] : "REPLY";
         char buf[ES_MAX_LINE];
         if (!fgets(buf, sizeof(buf), stdin)) return ES_EXIT_FAIL;
         size_t l = strlen(buf);
         while (l > 0 && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) buf[--l] = '\0';
+        if (!raw) {
+            size_t r = 0, w = 0;
+            while (r < l) {
+                if (buf[r] == '\\' && r + 1 < l) r++;
+                buf[w++] = buf[r++];
+            }
+            buf[w] = '\0';
+        }
         es_set_var(var, buf, 0);
         return ES_EXIT_OK;
     }
