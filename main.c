@@ -1238,7 +1238,7 @@ static void es_print_help(void) {
     printf("  include <file...>           Include file relative to current script dir\n");
     printf("  alias name = \"cmd\"          Create alias (unalias name to remove)\n");
     printf("  abbr [name value]           Manage command abbreviations\n");
-    printf("  bind <key> \"cmd\"           Bind key sequence (e.g. bind alt-e \"nvim\")\n");
+    printf("  bind <key> \"cmd\"            Bind key sequence (e.g. bind alt-e \"nvim\")\n");
     printf("  has <cmd...>                Exit 0 if cmd/builtin/alias/function exists\n");
     printf("                              Example: has git && git status\n");
     printf("  exists <var...>             Exit 0 if variable is set and non-empty\n");
@@ -8917,3 +8917,4 @@ int main(int argc, char **argv) {
     es_free_state();
     return code;
 }
+
