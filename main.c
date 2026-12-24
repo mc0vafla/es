@@ -3566,6 +3566,14 @@ static void handle_sigwinch(int sig) {
     g_winch = 1;
 }
 
+static pid_t es_waitpid_retry(pid_t pid, int *status, int options) {
+    pid_t r;
+    do {
+        r = waitpid(pid, status, options);
+    } while (r < 0 && errno == EINTR);
+    return r;
+}
+
 static void refresh_line(const char *prompt, const char *rprompt, const char *buf, size_t len, size_t pos, int show_suggest) {
     size_t hl_need = len * 2 + 256;
     size_t out_need = len * 3 + 1024;
@@ -4936,7 +4944,7 @@ static char *run_cmd_subst(const char *cmd) {
     }
     close(pfd[0]);
     int status = 0;
-    waitpid(pid, &status, 0);
+    es_waitpid_retry(pid, &status, 0);
     while (len > 0 && (out[len - 1] == '\n' || out[len - 1] == '\r')) {
         out[--len] = '\0';
     }
@@ -5907,7 +5915,7 @@ static int exec_pipeline(es_token *toks, int start, int end, int bg, const char 
     } else {
         for (int i = 0; i < ncmds; i++) {
             int st = 0;
-            waitpid(pids[i], &st, 0);
+            if (es_waitpid_retry(pids[i], &st, 0) < 0) continue;
             if (i == ncmds - 1) {
                 if (WIFEXITED(st)) {
                     status = WEXITSTATUS(st);
@@ -8464,7 +8472,7 @@ static int bi_command(int argc, char **argv) {
     free(path);
     if (pid < 0) return ES_EXIT_FAIL;
     int st = 0;
-    waitpid(pid, &st, 0);
+    if (es_waitpid_retry(pid, &st, 0) < 0) return ES_EXIT_FAIL;
     if (WIFEXITED(st)) return WEXITSTATUS(st);
     if (WIFSIGNALED(st)) return 128 + WTERMSIG(st);
     return ES_EXIT_FAIL;
@@ -8693,7 +8701,7 @@ static int bi_wait(int argc, char **argv) {
         for (int j = 0; j < ES_MAX_JOBS; j++) {
             if (g_es.jobs[j].active) {
                 int st = 0;
-                waitpid(g_es.jobs[j].pid, &st, 0);
+                es_waitpid_retry(g_es.jobs[j].pid, &st, 0);
                 g_es.jobs[j].active = 0;
                 free(g_es.jobs[j].cmd);
                 g_es.jobs[j].cmd = NULL;
@@ -8719,7 +8727,7 @@ static int bi_wait(int argc, char **argv) {
         }
         if (pid > 0) {
             int st = 0;
-            if (waitpid(pid, &st, 0) >= 0) {
+            if (es_waitpid_retry(pid, &st, 0) >= 0) {
                 rc = WIFEXITED(st) ? WEXITSTATUS(st) : (WIFSIGNALED(st) ? 128 + WTERMSIG(st) : ES_EXIT_FAIL);
             }
             if (jidx >= 0) {
@@ -9024,7 +9032,7 @@ static int es_run_builtin(int argc, char **argv) {
         kill(g_es.jobs[target].pid, SIGCONT);
         if (is_fg) {
             int st = 0;
-            waitpid(g_es.jobs[target].pid, &st, 0);
+            es_waitpid_retry(g_es.jobs[target].pid, &st, 0);
             g_es.jobs[target].active = 0;
             free(g_es.jobs[target].cmd);
             g_es.jobs[target].cmd = NULL;
