@@ -18,6 +18,7 @@
 #include <string.h>
 #include <strings.h>
 #include <sys/ioctl.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
@@ -289,7 +290,7 @@ static const char *const k_builtins[] = {
     "cd", "z", "ls", "pwd", "exit", "echo", "set", "export", "unset", "env",
     "alias", "unalias", "source", ".", "include", "history", "clear", "type",
     "which", "read", "check", "has", "exists", "is_interactive", "test", "[", "printf", "command",
-    "true", "false", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "zoxide", "__zoxide_z", "fish_git_prompt", "prompt_pwd", "help", NULL
+    "true", "false", ":", "ulimit", "umask", "eval", "exec", "wait", "kill", "builtin", "hash", "pushd", "popd", "dirs", "shift", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "zoxide", "__zoxide_z", "fish_git_prompt", "prompt_pwd", "help", NULL
 };
 
 static const es_icon_map k_lsd_names[] = {
@@ -1186,6 +1187,9 @@ static void es_free_state(void) {
     es_probe_stop();
 }
 
+static char *g_dir_stack[64];
+static int g_dir_stack_count = 0;
+
 static void es_print_help(void) {
     printf("%s (%s) - interactive shell\n\n", ES_NAME, ES_FULL_NAME);
 
@@ -1250,6 +1254,14 @@ static void es_print_help(void) {
     printf("  jobs / fg / bg / disown         Manage background jobs\n");
     printf("  set_color <color>               Set terminal output color\n");
     printf("  functions, count, return        Inspect functions, count args, return status\n");
+    printf("  ulimit [-H|-S] [-a|-c|-d|-e|-f|-l|-m|-n|-p|-q|-r|-s|-t|-u|-v|-x] [val]\n");
+    printf("                                  Display or modify resource limits\n");
+    printf("                                  Example: ulimit -e; ulimit -n 4096\n");
+    printf("  umask [-S] [mode]               Display or set file creation mask\n");
+    printf("  eval / exec / builtin / wait    Evaluate, replace, run builtin, wait PID/job\n");
+    printf("  kill [-l|-SIG] pid|%%job         Send signal to process or job\n");
+    printf("  pushd / popd / dirs             Manage directory stack\n");
+    printf("  shift [n], hash [-r], :         Shift args, cache stub, no-op true\n");
     printf("  env, history, clear, pwd, true, false, exit, help\n\n");
 
     printf("PROMPT TOKENS:\n");
@@ -3546,6 +3558,13 @@ static void render_highlighted(const char *buf, size_t len, char *out, size_t ou
 
 static int g_prev_cursor_row = 0;
 static int g_prev_end_row = 0;
+static int g_prev_cols = 0;
+static volatile sig_atomic_t g_winch = 0;
+
+static void handle_sigwinch(int sig) {
+    (void)sig;
+    g_winch = 1;
+}
 
 static void refresh_line(const char *prompt, const char *rprompt, const char *buf, size_t len, size_t pos, int show_suggest) {
     size_t hl_need = len * 2 + 256;
@@ -3625,6 +3644,7 @@ static void refresh_line(const char *prompt, const char *rprompt, const char *bu
 
     g_prev_cursor_row = cursor_row;
     g_prev_end_row = (total_vis > 0 && total_vis % cols == 0) ? (draw_end_row + 1) : draw_end_row;
+    g_prev_cols = cols;
 
     es_write_all(STDOUT_FILENO, out, n);
 }
@@ -4475,9 +4495,15 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
 
     g_prev_cursor_row = 0;
     g_prev_end_row = 0;
+    g_prev_cols = term_cols();
+    g_winch = 0;
     refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
 
     while (1) {
+        if (g_winch || term_cols() != g_prev_cols) {
+            g_winch = 0;
+            refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
+        }
         {
             struct pollfd pfds[2];
             nfds_t nfds = 1;
@@ -4490,12 +4516,21 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
             }
             int pr = poll(pfds, nfds, ES_CONFIG_POLL_MS);
             if (pr < 0) {
-                if (errno == EINTR) continue;
+                if (errno == EINTR) {
+                    if (g_winch || term_cols() != g_prev_cols) {
+                        g_winch = 0;
+                        refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
+                    }
+                    continue;
+                }
                 disable_raw();
                 return -1;
             }
             if (pr == 0) {
-                if (!in_paste && es_maybe_reload_config()) {
+                if (g_winch || term_cols() != g_prev_cols) {
+                    g_winch = 0;
+                    refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
+                } else if (!in_paste && es_maybe_reload_config()) {
                     es_build_prompt(cur_prompt, sizeof(cur_prompt));
                     es_build_rprompt(cur_rprompt, sizeof(cur_rprompt));
                     refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
@@ -8435,6 +8470,350 @@ static int bi_command(int argc, char **argv) {
     return ES_EXIT_FAIL;
 }
 
+static int es_ulimit_print_one(int res, unsigned long long div, int hard) {
+    struct rlimit rl;
+    if (getrlimit(res, &rl) != 0) {
+        fprintf(stderr, "ulimit: %s\n", strerror(errno));
+        return ES_EXIT_FAIL;
+    }
+    rlim_t val = hard ? rl.rlim_max : rl.rlim_cur;
+    if (val == RLIM_INFINITY) {
+        printf("unlimited\n");
+    } else {
+        printf("%llu\n", (unsigned long long)(val / (div > 0 ? div : 1)));
+    }
+    return ES_EXIT_OK;
+}
+
+static int es_ulimit_set_one(int res, unsigned long long mult, int set_hard, int set_soft, const char *arg) {
+    struct rlimit rl;
+    if (getrlimit(res, &rl) != 0) {
+        fprintf(stderr, "ulimit: %s\n", strerror(errno));
+        return ES_EXIT_FAIL;
+    }
+    rlim_t nv;
+    if (strcmp(arg, "unlimited") == 0) {
+        nv = RLIM_INFINITY;
+    } else {
+        char *ep = NULL;
+        unsigned long long raw = strtoull(arg, &ep, 10);
+        if (!arg[0] || !ep || *ep != '\0') {
+            fprintf(stderr, "ulimit: %s: invalid number\n", arg);
+            return ES_EXIT_FAIL;
+        }
+        nv = (rlim_t)(raw * (mult > 0 ? mult : 1));
+    }
+    if (set_soft) rl.rlim_cur = nv;
+    if (set_hard) rl.rlim_max = nv;
+    if (setrlimit(res, &rl) != 0) {
+        fprintf(stderr, "ulimit: cannot modify limit: %s\n", strerror(errno));
+        return ES_EXIT_FAIL;
+    }
+    return ES_EXIT_OK;
+}
+
+static int bi_ulimit(int argc, char **argv) {
+    static const struct {
+        char flag;
+        int res;
+        unsigned long long scale;
+        const char *label;
+    } opts[] = {
+        { 'c', RLIMIT_CORE, 512, "core file size              (blocks, -c) " },
+        { 'd', RLIMIT_DATA, 1024, "data seg size               (kbytes, -d) " },
+#ifdef RLIMIT_NICE
+        { 'e', RLIMIT_NICE, 1, "scheduling priority                 (-e) " },
+#endif
+        { 'f', RLIMIT_FSIZE, 512, "file size                   (blocks, -f) " },
+#ifdef RLIMIT_SIGPENDING
+        { 'i', RLIMIT_SIGPENDING, 1, "pending signals                     (-i) " },
+#endif
+#ifdef RLIMIT_MEMLOCK
+        { 'l', RLIMIT_MEMLOCK, 1024, "max locked memory           (kbytes, -l) " },
+#endif
+#ifdef RLIMIT_RSS
+        { 'm', RLIMIT_RSS, 1024, "max memory size             (kbytes, -m) " },
+#endif
+        { 'n', RLIMIT_NOFILE, 1, "open files                          (-n) " },
+#ifdef RLIMIT_MSGQUEUE
+        { 'q', RLIMIT_MSGQUEUE, 1, "POSIX message queues         (bytes, -q) " },
+#endif
+#ifdef RLIMIT_RTPRIO
+        { 'r', RLIMIT_RTPRIO, 1, "real-time priority                  (-r) " },
+#endif
+        { 's', RLIMIT_STACK, 1024, "stack size                  (kbytes, -s) " },
+        { 't', RLIMIT_CPU, 1, "cpu time                   (seconds, -t) " },
+#ifdef RLIMIT_NPROC
+        { 'u', RLIMIT_NPROC, 1, "max user processes                  (-u) " },
+#endif
+        { 'v', RLIMIT_AS, 1024, "virtual memory              (kbytes, -v) " },
+#ifdef RLIMIT_LOCKS
+        { 'x', RLIMIT_LOCKS, 1, "file locks                          (-x) " },
+#endif
+        { 0, 0, 0, NULL }
+    };
+    int hard = 0, soft = 0, all = 0;
+    char req = 'f';
+    int i = 1;
+    while (i < argc && argv[i][0] == '-' && argv[i][1] != '\0') {
+        if (strcmp(argv[i], "--") == 0) { i++; break; }
+        for (int k = 1; argv[i][k]; k++) {
+            char c = argv[i][k];
+            if (c == 'H') hard = 1;
+            else if (c == 'S') soft = 1;
+            else if (c == 'a') all = 1;
+            else if (c == 'p') req = 'p';
+            else req = c;
+        }
+        i++;
+    }
+    if (all) {
+        for (int j = 0; opts[j].flag; j++) {
+            struct rlimit rl;
+            if (getrlimit(opts[j].res, &rl) == 0) {
+                rlim_t val = hard ? rl.rlim_max : rl.rlim_cur;
+                printf("%s", opts[j].label);
+                if (val == RLIM_INFINITY) printf("unlimited\n");
+                else printf("%llu\n", (unsigned long long)(val / opts[j].scale));
+            }
+        }
+        printf("pipe size                (512 bytes, -p) 8\n");
+        return ES_EXIT_OK;
+    }
+    if (req == 'p') {
+        if (i < argc) return ES_EXIT_FAIL;
+        printf("8\n");
+        return ES_EXIT_OK;
+    }
+    for (int j = 0; opts[j].flag; j++) {
+        if (opts[j].flag == req) {
+            if (i < argc) {
+                int sh = hard, ss = soft;
+                if (!sh && !ss) { sh = 1; ss = 1; }
+                return es_ulimit_set_one(opts[j].res, opts[j].scale, sh, ss, argv[i]);
+            }
+            return es_ulimit_print_one(opts[j].res, opts[j].scale, hard);
+        }
+    }
+    fprintf(stderr, "ulimit: -%c: invalid option\n", req);
+    return ES_EXIT_FAIL;
+}
+
+static int bi_umask(int argc, char **argv) {
+    int sym = 0, i = 1;
+    if (i < argc && strcmp(argv[i], "-S") == 0) { sym = 1; i++; }
+    if (i >= argc) {
+        mode_t cur = umask(0);
+        umask(cur);
+        if (sym) {
+            printf("u=%s%s%s,g=%s%s%s,o=%s%s%s\n",
+                !(cur & 0400) ? "r" : "", !(cur & 0200) ? "w" : "", !(cur & 0100) ? "x" : "",
+                !(cur & 0040) ? "r" : "", !(cur & 0020) ? "w" : "", !(cur & 0010) ? "x" : "",
+                !(cur & 0004) ? "r" : "", !(cur & 0002) ? "w" : "", !(cur & 0001) ? "x" : "");
+        } else {
+            printf("%04o\n", (unsigned)(cur & 0777));
+        }
+        return ES_EXIT_OK;
+    }
+    char *ep = NULL;
+    unsigned long m = strtoul(argv[i], &ep, 8);
+    if (!argv[i][0] || !ep || *ep != '\0' || m > 0777) {
+        fprintf(stderr, "umask: %s: invalid octal mode\n", argv[i]);
+        return ES_EXIT_FAIL;
+    }
+    umask((mode_t)m);
+    return ES_EXIT_OK;
+}
+
+static int bi_kill(int argc, char **argv) {
+    if (argc < 2) {
+        fprintf(stderr, "kill: usage: kill [-s sig | -SIG | -l] pid|%%job...\n");
+        return ES_EXIT_FAIL;
+    }
+    int sig = SIGTERM;
+    int i = 1;
+    if (strcmp(argv[i], "-l") == 0) {
+        printf("1) SIGHUP 2) SIGINT 3) SIGQUIT 6) SIGABRT 9) SIGKILL 14) SIGALRM 15) SIGTERM 18) SIGCONT 19) SIGSTOP\n");
+        return ES_EXIT_OK;
+    }
+    if (strcmp(argv[i], "-s") == 0 && i + 1 < argc) {
+        const char *sn = argv[i + 1];
+        if (strcasecmp(sn, "KILL") == 0 || strcasecmp(sn, "SIGKILL") == 0) sig = SIGKILL;
+        else if (strcasecmp(sn, "TERM") == 0 || strcasecmp(sn, "SIGTERM") == 0) sig = SIGTERM;
+        else if (strcasecmp(sn, "INT") == 0 || strcasecmp(sn, "SIGINT") == 0) sig = SIGINT;
+        else if (strcasecmp(sn, "HUP") == 0 || strcasecmp(sn, "SIGHUP") == 0) sig = SIGHUP;
+        else if (strcasecmp(sn, "STOP") == 0 || strcasecmp(sn, "SIGSTOP") == 0) sig = SIGSTOP;
+        else if (strcasecmp(sn, "CONT") == 0 || strcasecmp(sn, "SIGCONT") == 0) sig = SIGCONT;
+        else if (strcasecmp(sn, "USR1") == 0 || strcasecmp(sn, "SIGUSR1") == 0) sig = SIGUSR1;
+        else if (strcasecmp(sn, "USR2") == 0 || strcasecmp(sn, "SIGUSR2") == 0) sig = SIGUSR2;
+        else sig = atoi(sn);
+        i += 2;
+    } else if (argv[i][0] == '-' && argv[i][1] != '\0' && strcmp(argv[i], "--") != 0) {
+        const char *sn = argv[i] + 1;
+        if (isdigit((unsigned char)sn[0])) sig = atoi(sn);
+        else if (strcasecmp(sn, "KILL") == 0 || strcasecmp(sn, "SIGKILL") == 0) sig = SIGKILL;
+        else if (strcasecmp(sn, "TERM") == 0 || strcasecmp(sn, "SIGTERM") == 0) sig = SIGTERM;
+        else if (strcasecmp(sn, "INT") == 0 || strcasecmp(sn, "SIGINT") == 0) sig = SIGINT;
+        else if (strcasecmp(sn, "HUP") == 0 || strcasecmp(sn, "SIGHUP") == 0) sig = SIGHUP;
+        else if (strcasecmp(sn, "STOP") == 0 || strcasecmp(sn, "SIGSTOP") == 0) sig = SIGSTOP;
+        else if (strcasecmp(sn, "CONT") == 0 || strcasecmp(sn, "SIGCONT") == 0) sig = SIGCONT;
+        else if (strcasecmp(sn, "USR1") == 0 || strcasecmp(sn, "SIGUSR1") == 0) sig = SIGUSR1;
+        else if (strcasecmp(sn, "USR2") == 0 || strcasecmp(sn, "SIGUSR2") == 0) sig = SIGUSR2;
+        i++;
+    } else if (strcmp(argv[i], "--") == 0) {
+        i++;
+    }
+    int rc = ES_EXIT_OK;
+    for (; i < argc; i++) {
+        pid_t pid = 0;
+        if (argv[i][0] == '%') {
+            int jid = atoi(argv[i] + 1);
+            for (int j = 0; j < ES_MAX_JOBS; j++) {
+                if (g_es.jobs[j].active && g_es.jobs[j].id == jid) { pid = g_es.jobs[j].pid; break; }
+            }
+            if (pid <= 0) {
+                fprintf(stderr, "kill: %s: no such job\n", argv[i]);
+                rc = ES_EXIT_FAIL;
+                continue;
+            }
+        } else {
+            pid = (pid_t)atol(argv[i]);
+        }
+        if (kill(pid, sig) != 0) {
+            fprintf(stderr, "kill: (%ld): %s\n", (long)pid, strerror(errno));
+            rc = ES_EXIT_FAIL;
+        }
+    }
+    return rc;
+}
+
+static int bi_wait(int argc, char **argv) {
+    if (argc < 2) {
+        int rc = ES_EXIT_OK;
+        for (int j = 0; j < ES_MAX_JOBS; j++) {
+            if (g_es.jobs[j].active) {
+                int st = 0;
+                waitpid(g_es.jobs[j].pid, &st, 0);
+                g_es.jobs[j].active = 0;
+                free(g_es.jobs[j].cmd);
+                g_es.jobs[j].cmd = NULL;
+                rc = WIFEXITED(st) ? WEXITSTATUS(st) : ES_EXIT_FAIL;
+            }
+        }
+        return rc;
+    }
+    int rc = ES_EXIT_OK;
+    for (int i = 1; i < argc; i++) {
+        pid_t pid = 0;
+        int jidx = -1;
+        if (argv[i][0] == '%') {
+            int jid = atoi(argv[i] + 1);
+            for (int j = 0; j < ES_MAX_JOBS; j++) {
+                if (g_es.jobs[j].active && g_es.jobs[j].id == jid) { pid = g_es.jobs[j].pid; jidx = j; break; }
+            }
+        } else {
+            pid = (pid_t)atol(argv[i]);
+            for (int j = 0; j < ES_MAX_JOBS; j++) {
+                if (g_es.jobs[j].active && g_es.jobs[j].pid == pid) { jidx = j; break; }
+            }
+        }
+        if (pid > 0) {
+            int st = 0;
+            if (waitpid(pid, &st, 0) >= 0) {
+                rc = WIFEXITED(st) ? WEXITSTATUS(st) : (WIFSIGNALED(st) ? 128 + WTERMSIG(st) : ES_EXIT_FAIL);
+            }
+            if (jidx >= 0) {
+                g_es.jobs[jidx].active = 0;
+                free(g_es.jobs[jidx].cmd);
+                g_es.jobs[jidx].cmd = NULL;
+            }
+        }
+    }
+    return rc;
+}
+
+static int bi_pushd(int argc, char **argv) {
+    char oldpwd[ES_MAX_PATH];
+    if (!getcwd(oldpwd, sizeof(oldpwd))) return ES_EXIT_FAIL;
+    if (argc < 2) {
+        if (g_dir_stack_count <= 0) {
+            fprintf(stderr, "pushd: no other directory\n");
+            return ES_EXIT_FAIL;
+        }
+        char *top = g_dir_stack[g_dir_stack_count - 1];
+        if (cd_to(top) != 0) {
+            fprintf(stderr, "pushd: %s: %s\n", top, strerror(errno));
+            return ES_EXIT_FAIL;
+        }
+        g_dir_stack[g_dir_stack_count - 1] = strdup(oldpwd);
+        free(top);
+    } else {
+        if (cd_to(argv[1]) != 0) {
+            fprintf(stderr, "pushd: %s: %s\n", argv[1], strerror(errno));
+            return ES_EXIT_FAIL;
+        }
+        if (g_dir_stack_count < 64) {
+            g_dir_stack[g_dir_stack_count++] = strdup(oldpwd);
+        }
+    }
+    char cur[ES_MAX_PATH];
+    if (getcwd(cur, sizeof(cur))) printf("%s", cur);
+    for (int i = g_dir_stack_count - 1; i >= 0; i--) printf(" %s", g_dir_stack[i]);
+    putchar('\n');
+    return ES_EXIT_OK;
+}
+
+static int bi_popd(void) {
+    if (g_dir_stack_count <= 0) {
+        fprintf(stderr, "popd: directory stack empty\n");
+        return ES_EXIT_FAIL;
+    }
+    char *top = g_dir_stack[--g_dir_stack_count];
+    int rc = cd_to(top);
+    if (rc != 0) fprintf(stderr, "popd: %s: %s\n", top, strerror(errno));
+    free(top);
+    if (rc == 0) {
+        char cur[ES_MAX_PATH];
+        if (getcwd(cur, sizeof(cur))) printf("%s", cur);
+        for (int i = g_dir_stack_count - 1; i >= 0; i--) printf(" %s", g_dir_stack[i]);
+        putchar('\n');
+    }
+    return rc == 0 ? ES_EXIT_OK : ES_EXIT_FAIL;
+}
+
+static int bi_dirs(void) {
+    char cur[ES_MAX_PATH];
+    if (getcwd(cur, sizeof(cur))) printf("%s", cur);
+    for (int i = g_dir_stack_count - 1; i >= 0; i--) printf(" %s", g_dir_stack[i]);
+    putchar('\n');
+    return ES_EXIT_OK;
+}
+
+static int bi_shift(int argc, char **argv) {
+    int n = (argc >= 2) ? atoi(argv[1]) : 1;
+    if (n < 0) return ES_EXIT_FAIL;
+    char *cnt_s = es_get_var("#");
+    int cnt = cnt_s ? atoi(cnt_s) : 0;
+    if (n > cnt) return ES_EXIT_FAIL;
+    for (int i = 1; i <= cnt - n; i++) {
+        char src_k[16], dst_k[16];
+        snprintf(src_k, sizeof(src_k), "%d", i + n);
+        snprintf(dst_k, sizeof(dst_k), "%d", i);
+        char *v = es_get_var(src_k);
+        if (v) es_set_var(dst_k, v, 0);
+        else es_unset_var(dst_k);
+    }
+    for (int i = cnt - n + 1; i <= cnt; i++) {
+        char k[16];
+        snprintf(k, sizeof(k), "%d", i);
+        es_unset_var(k);
+    }
+    char ncnt[16];
+    snprintf(ncnt, sizeof(ncnt), "%d", cnt - n);
+    es_set_var("#", ncnt, 0);
+    return ES_EXIT_OK;
+}
+
 static int es_run_builtin(int argc, char **argv) {
     const char *cmd = argv[0];
     if (strcmp(cmd, "cd") == 0) return bi_cd(argc, argv);
@@ -8579,8 +8958,43 @@ static int es_run_builtin(int argc, char **argv) {
     if (strcmp(cmd, "check") == 0) {
         return bi_check(argc, argv);
     }
-    if (strcmp(cmd, "true") == 0) return ES_EXIT_OK;
+    if (strcmp(cmd, "true") == 0 || strcmp(cmd, ":") == 0 || strcmp(cmd, "hash") == 0) return ES_EXIT_OK;
     if (strcmp(cmd, "false") == 0) return ES_EXIT_FAIL;
+    if (strcmp(cmd, "ulimit") == 0) return bi_ulimit(argc, argv);
+    if (strcmp(cmd, "umask") == 0) return bi_umask(argc, argv);
+    if (strcmp(cmd, "kill") == 0) return bi_kill(argc, argv);
+    if (strcmp(cmd, "wait") == 0) return bi_wait(argc, argv);
+    if (strcmp(cmd, "pushd") == 0) return bi_pushd(argc, argv);
+    if (strcmp(cmd, "popd") == 0) return bi_popd();
+    if (strcmp(cmd, "dirs") == 0) return bi_dirs();
+    if (strcmp(cmd, "shift") == 0) return bi_shift(argc, argv);
+    if (strcmp(cmd, "eval") == 0) {
+        if (argc < 2) return ES_EXIT_OK;
+        char *joined = join_args(argc, argv, 1);
+        int rc = es_exec_line(joined);
+        free(joined);
+        return rc;
+    }
+    if (strcmp(cmd, "exec") == 0) {
+        if (argc < 2) return ES_EXIT_OK;
+        char *p = es_find_in_path(argv[1]);
+        if (!p) {
+            fprintf(stderr, "exec: %s: not found\n", argv[1]);
+            return ES_EXIT_NOT_FOUND;
+        }
+        execv(p, &argv[1]);
+        fprintf(stderr, "exec: %s: %s\n", argv[1], strerror(errno));
+        free(p);
+        return ES_EXIT_NOT_EXEC;
+    }
+    if (strcmp(cmd, "builtin") == 0) {
+        if (argc < 2) return ES_EXIT_OK;
+        if (!es_is_builtin(argv[1])) {
+            fprintf(stderr, "builtin: %s: not a shell builtin\n", argv[1]);
+            return ES_EXIT_FAIL;
+        }
+        return es_run_builtin(argc - 1, argv + 1);
+    }
     if (strcmp(cmd, "jobs") == 0) {
         es_reap_jobs(0);
         for (int i = 0; i < ES_MAX_JOBS; i++) {
@@ -8799,6 +9213,12 @@ static void setup_signals(void) {
     signal(SIGTTOU, SIG_IGN);
     signal(SIGTTIN, SIG_IGN);
     signal(SIGPIPE, SIG_IGN);
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = handle_sigwinch;
+    sigemptyset(&sa.sa_mask);
+    sa.sa_flags = 0;
+    sigaction(SIGWINCH, &sa, NULL);
 }
 
 int main(int argc, char **argv) {
