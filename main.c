@@ -3594,29 +3594,20 @@ static void refresh_line(const char *prompt, const char *rprompt, const char *bu
     if (cols < 1) cols = 1;
     int has_sug = (show_suggest && pos == len) ? find_suggestion(buf, len, suggest, sizeof(suggest)) : 0;
     int suglen = 0;
+    size_t sug_bytes = 0;
     if (has_sug) {
-        int used_on_row = (plen + vis_len) % cols;
-        int avail = cols - used_on_row - 1;
-        if (avail <= 0) {
+        sug_bytes = strlen(suggest);
+        suglen = es_utf8_vis_prefix(suggest, sug_bytes);
+        if (suglen == 0) {
             has_sug = 0;
+            sug_bytes = 0;
             suggest[0] = '\0';
         } else {
-            size_t si = 0;
-            int sv = 0;
-            size_t sbytes = strlen(suggest);
-            while (si < sbytes && sv < avail) {
-                size_t step = 0;
-                unsigned int cp = es_utf8_cp_at(suggest + si, sbytes - si, &step);
-                if (step == 0) break;
-                int cw = es_cp_width(cp);
-                if (sv + cw > avail) break;
-                si += step;
-                sv += cw;
-            }
-            suggest[si] = '\0';
-            suglen = sv;
-            if (suglen == 0) {
-                has_sug = 0;
+            size_t need_more = strlen(prompt) + strlen(hl) + sug_bytes + (rprompt ? strlen(rprompt) : 0) + 512;
+            if (need_more > out_cap) {
+                out = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, need_more);
+                if (!out) return;
+                out_cap = g_es.render_out_cap;
             }
         }
     }
@@ -4585,12 +4576,28 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
             const char *bound = es_find_bind(key);
             if (bound) {
                 if (bound[0] != '\0') {
+                    char *bound_cmd = strdup(bound);
+                    if (g_prev_cursor_row > 0) {
+                        char mv[32];
+                        int mn = snprintf(mv, sizeof(mv), "\x1b[%dA", g_prev_cursor_row);
+                        if (mn > 0) {
+                            ssize_t mw = write(STDOUT_FILENO, mv, (size_t)mn);
+                            (void)mw;
+                        }
+                    }
                     ssize_t w = write(STDOUT_FILENO, "\r", 1);
                     (void)w;
                     disable_raw();
                     int saved_status = g_es.last_status;
-                    es_exec_line(bound);
+                    if (bound_cmd) {
+                        es_exec_line(bound_cmd);
+                        free(bound_cmd);
+                    } else {
+                        es_exec_line(bound);
+                    }
                     g_es.last_status = saved_status;
+                    g_prev_cursor_row = 0;
+                    g_prev_end_row = 0;
                     enable_raw();
                     es_build_prompt(cur_prompt, sizeof(cur_prompt));
                     es_build_rprompt(cur_rprompt, sizeof(cur_rprompt));
