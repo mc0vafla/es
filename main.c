@@ -2512,7 +2512,14 @@ static int visible_len(const char *s) {
     return len;
 }
 
+static int g_unget_byte = -1;
+
 static int read_byte_raw(unsigned char *c) {
+    if (g_unget_byte >= 0) {
+        *c = (unsigned char)g_unget_byte;
+        g_unget_byte = -1;
+        return 1;
+    }
     while (1) {
         ssize_t n = read(STDIN_FILENO, c, 1);
         if (n == 1) {
@@ -2525,6 +2532,33 @@ static int read_byte_raw(unsigned char *c) {
             continue;
         }
         return -1;
+    }
+}
+
+static int read_byte_timeout(unsigned char *c, int timeout_ms) {
+    if (g_unget_byte >= 0) {
+        *c = (unsigned char)g_unget_byte;
+        g_unget_byte = -1;
+        return 1;
+    }
+    struct pollfd pfd;
+    pfd.fd = STDIN_FILENO;
+    pfd.events = POLLIN;
+    while (1) {
+        int pr = poll(&pfd, 1, timeout_ms);
+        if (pr == 0) {
+            return 0;
+        }
+        if (pr < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            return -1;
+        }
+        if (pfd.revents & (POLLIN | POLLHUP | POLLERR)) {
+            return read_byte_raw(c);
+        }
+        return 0;
     }
 }
 
@@ -2541,14 +2575,18 @@ static int read_key(void) {
         return c;
     }
     unsigned char seq[32];
-    if (read_byte_raw(&seq[0]) <= 0) {
+    if (read_byte_timeout(&seq[0], 50) <= 0) {
+        return ES_KEY_ESC;
+    }
+    if (seq[0] == ES_KEY_ESC) {
+        g_unget_byte = seq[0];
         return ES_KEY_ESC;
     }
     if (seq[0] == '[') {
         size_t n = 0;
         while (n + 1 < sizeof(seq)) {
             unsigned char ch = 0;
-            if (read_byte_raw(&ch) <= 0) {
+            if (read_byte_timeout(&ch, 50) <= 0) {
                 return ES_KEY_ESC;
             }
             seq[n++] = ch;
@@ -2589,7 +2627,7 @@ static int read_key(void) {
             return ES_KEY_SHIFT_TAB;
         }
     } else if (seq[0] == 'O') {
-        if (read_byte_raw(&seq[1]) <= 0) {
+        if (read_byte_timeout(&seq[1], 50) <= 0) {
             return ES_KEY_ESC;
         }
         switch (seq[1]) {
@@ -2598,6 +2636,9 @@ static int read_key(void) {
         }
     } else if (seq[0] == ES_KEY_BACKSPACE || seq[0] == ES_KEY_CTRL_H) {
         return ES_KEY_CTRL_BACKSPACE;
+    } else if (seq[0] < 32) {
+        g_unget_byte = seq[0];
+        return ES_KEY_ESC;
     } else if (seq[0] >= 32 && seq[0] < 127) {
         return ES_KEY_ALT_BASE + seq[0];
     }
@@ -4503,7 +4544,7 @@ static int es_read_line(const char *prompt, const char *rprompt, char *buf, size
             g_winch = 0;
             refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
         }
-        {
+        if (g_unget_byte < 0) {
             struct pollfd pfds[2];
             nfds_t nfds = 1;
             pfds[0].fd = STDIN_FILENO;
