@@ -440,6 +440,7 @@ static int es_smart_prefix(const char *str, const char *prefix, size_t plen);
 static int ci_contains(const char *hay, const char *needle);
 static int es_match_rank(const char *hay, const char *needle, size_t nlen);
 static size_t es_utf8_fit_cols(const char *s, size_t slen, int max_cols, int *out_cols);
+static int term_cols(void);
 
 static void ensure_dir(const char *path) {
     mkdir(path, 0755);
@@ -2032,6 +2033,125 @@ static void append_str(char *out, size_t out_sz, size_t *pos, const char *s) {
     out[*pos] = '\0';
 }
 
+static void es_shorten_path(const char *path, char *out, size_t out_sz, int max_cols) {
+    if (!path || !out || out_sz == 0) {
+        return;
+    }
+    if (max_cols < 8) {
+        max_cols = 8;
+    }
+    size_t plen = strlen(path);
+    if (es_utf8_vis_prefix(path, plen) <= max_cols) {
+        snprintf(out, out_sz, "%s", path);
+        return;
+    }
+    int is_home = (path[0] == '~' && (path[1] == '/' || path[1] == '\0'));
+    int is_abs = (path[0] == '/');
+    const char *p = path;
+    if (is_home) {
+        p = (path[1] == '/') ? path + 2 : path + 1;
+    } else if (is_abs) {
+        p = path + 1;
+    }
+    const char *segs[128];
+    size_t seglens[128];
+    int nsegs = 0;
+    while (*p && nsegs < 128) {
+        while (*p == '/') p++;
+        if (!*p) break;
+        const char *start = p;
+        while (*p && *p != '/') p++;
+        segs[nsegs] = start;
+        seglens[nsegs] = (size_t)(p - start);
+        nsegs++;
+    }
+    if (nsegs == 0) {
+        snprintf(out, out_sz, "%s", path);
+        return;
+    }
+    size_t pos = 0;
+    out[0] = '\0';
+    if (is_home) {
+        append_str(out, out_sz, &pos, "~");
+    }
+    for (int i = 0; i < nsegs - 1; i++) {
+        append_str(out, out_sz, &pos, "/");
+        size_t take = 0;
+        if (segs[i][0] == '.' && seglens[i] > 1) {
+            size_t step = 0;
+            es_utf8_cp_at(segs[i] + 1, seglens[i] - 1, &step);
+            take = 1 + (step > 0 ? step : 1);
+        } else {
+            size_t step = 0;
+            es_utf8_cp_at(segs[i], seglens[i], &step);
+            take = step > 0 ? step : 1;
+        }
+        if (take > seglens[i]) {
+            take = seglens[i];
+        }
+        if (pos + take + 1 < out_sz) {
+            memcpy(out + pos, segs[i], take);
+            pos += take;
+            out[pos] = '\0';
+        }
+    }
+    append_str(out, out_sz, &pos, "/");
+    size_t last_len = seglens[nsegs - 1];
+    if (pos + last_len + 1 < out_sz) {
+        memcpy(out + pos, segs[nsegs - 1], last_len);
+        pos += last_len;
+        out[pos] = '\0';
+    } else {
+        size_t avail = out_sz - pos - 1;
+        memcpy(out + pos, segs[nsegs - 1], avail);
+        pos += avail;
+        out[pos] = '\0';
+    }
+    if (es_utf8_vis_prefix(out, pos) <= max_cols) {
+        return;
+    }
+    const char *prefix = is_home ? "~/…/" : (is_abs ? "/…/" : "…/");
+    int pref_vis = es_utf8_vis_prefix(prefix, strlen(prefix));
+    pos = 0;
+    out[0] = '\0';
+    append_str(out, out_sz, &pos, prefix);
+    const char *last = segs[nsegs - 1];
+    if (pref_vis + es_utf8_vis_prefix(last, last_len) <= max_cols) {
+        if (pos + last_len + 1 < out_sz) {
+            memcpy(out + pos, last, last_len);
+            pos += last_len;
+            out[pos] = '\0';
+        }
+        return;
+    }
+    int budget = max_cols - 1;
+    if (budget < 1) {
+        budget = 1;
+    }
+    size_t start_idx = last_len;
+    int used = 0;
+    while (start_idx > 0) {
+        size_t prev = es_utf8_prev(last, start_idx);
+        size_t step = 0;
+        unsigned int cp = es_utf8_cp_at(last + prev, last_len - prev, &step);
+        int w = es_cp_width(cp);
+        if (used + w > budget) {
+            break;
+        }
+        used += w;
+        start_idx = prev;
+    }
+    pos = 0;
+    out[0] = '\0';
+    append_str(out, out_sz, &pos, "…");
+    size_t tail_len = last_len - start_idx;
+    if (pos + tail_len + 1 < out_sz) {
+        memcpy(out + pos, last + start_idx, tail_len);
+        pos += tail_len;
+        out[pos] = '\0';
+    }
+}
+
 static void format_prompt_str(const char *fmt, char *out, size_t out_sz) {
     char user[ES_MAX_NAME] = "user";
     char host[ES_MAX_NAME] = "host";
@@ -2071,6 +2191,18 @@ static void format_prompt_str(const char *fmt, char *out, size_t out_sz) {
         }
     } else {
         snprintf(dir, sizeof(dir), "%s", cwd);
+    }
+
+    {
+        char short_dir[ES_MAX_PATH];
+        int max_dir_cols = term_cols() / 2;
+        if (max_dir_cols < 20) {
+            max_dir_cols = 20;
+        } else if (max_dir_cols > 45) {
+            max_dir_cols = 45;
+        }
+        es_shorten_path(dir, short_dir, sizeof(short_dir), max_dir_cols);
+        snprintf(dir, sizeof(dir), "%s", short_dir);
     }
 
     if (strstr(fmt, "{git")) {
