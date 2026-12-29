@@ -296,7 +296,7 @@ static const char *const k_builtins[] = {
     "cd", "z", "ls", "pwd", "exit", "echo", "set", "export", "unset", "env",
     "alias", "unalias", "source", ".", "include", "history", "clear", "type",
     "which", "read", "check", "has", "exists", "is_interactive", "test", "[", "printf", "command",
-    "true", "false", ":", "ulimit", "umask", "eval", "exec", "wait", "kill", "builtin", "hash", "pushd", "popd", "dirs", "shift", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "zoxide", "__zoxide_z", "fish_git_prompt", "prompt_pwd", "open", "get", "rg", "fd", "help", NULL
+    "true", "false", ":", "ulimit", "umask", "eval", "exec", "wait", "kill", "builtin", "hash", "pushd", "popd", "dirs", "shift", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "zoxide", "__zoxide_z", "fish_git_prompt", "prompt_pwd", "open", "get", "rg", "fd", "tre", "help", NULL
 };
 
 static const es_icon_map k_lsd_names[] = {
@@ -3548,7 +3548,7 @@ static int has_cmd_prefix_match(const char *prefix) {
         "if", "then", "elif", "else", "end", "fi", "for", "in", "while", "until", "loop", "do", "done", "case", "esac", "fn", "function",
         "cd", "z", "ls", "pwd", "exit", "echo", "set", "export", "unset", "env",
         "alias", "unalias", "source", "history", "clear", "type", "which", "read",
-        "has", "exists", "is_interactive", "test", "true", "false", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "open", "get", "rg", "fd", "help",
+        "has", "exists", "is_interactive", "test", "true", "false", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "open", "get", "rg", "fd", "tre", "help",
         NULL
     };
     for (int i = 0; kwords[i]; i++) {
@@ -11470,6 +11470,301 @@ static int bi_fd(int argc, char **argv) {
     return opt.total_found > 0 ? ES_EXIT_OK : ES_EXIT_FAIL;
 }
 
+typedef struct {
+    int show_all;
+    int dirs_only;
+    int max_depth;
+    int show_numbers;
+    int simple;
+    int use_color;
+    int use_icons;
+    const char *excludes[16];
+    int exclude_count;
+    size_t index;
+    size_t dir_count;
+    size_t file_count;
+} es_tre_opts;
+
+typedef struct {
+    char *name;
+    char *full;
+    struct stat lst;
+    int type_rank;
+} es_tre_entry;
+
+static int es_tre_cmp_entry(const void *a, const void *b) {
+    const es_tre_entry *ea = (const es_tre_entry *)a;
+    const es_tre_entry *eb = (const es_tre_entry *)b;
+    if (ea->type_rank != eb->type_rank) {
+        return ea->type_rank - eb->type_rank;
+    }
+    int c = strcasecmp(ea->name, eb->name);
+    if (c != 0) return c;
+    return strcmp(ea->name, eb->name);
+}
+
+static int es_tre_should_skip(const es_tre_opts *opt, const char *name) {
+    if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0 || strcmp(name, ".git") == 0) {
+        return 1;
+    }
+    if (!opt->show_all && name[0] == '.') {
+        return 1;
+    }
+    if (!opt->simple && (strcmp(name, "node_modules") == 0 || strcmp(name, "target") == 0 ||
+                         strcmp(name, "__pycache__") == 0)) {
+        return 1;
+    }
+    for (int i = 0; i < opt->exclude_count; i++) {
+        if (fnmatch(opt->excludes[i], name, 0) == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static void es_tre_print_node(es_tre_opts *opt, const char *prefix, int has_branch, int is_last,
+                              const char *display_name, const char *full_path, const struct stat *lst) {
+    es_ls_item it;
+    memset(&it, 0, sizeof(it));
+    it.name = (char *)es_path_basename(display_name);
+    it.lst = *lst;
+    it.is_dir = S_ISDIR(lst->st_mode);
+    it.is_link = S_ISLNK(lst->st_mode);
+    it.is_exec = !it.is_dir && !it.is_link && (lst->st_mode & 0111);
+
+    if (has_branch) {
+        if (opt->use_color) {
+            printf("\x1b[38;5;240m%s%s\x1b[0m", prefix, is_last ? "└── " : "├── ");
+        } else {
+            printf("%s%s", prefix, is_last ? "└── " : "├── ");
+        }
+    }
+    if (opt->show_numbers) {
+        if (opt->use_color) {
+            printf("\x1b[38;5;244m[%zu]\x1b[0m ", opt->index++);
+        } else {
+            printf("[%zu] ", opt->index++);
+        }
+    }
+    if (opt->use_color) {
+        const char *col = ls_color(&it);
+        if (opt->use_icons) {
+            printf("%s%s\x1b[0m ", col, lsd_icon(&it));
+        }
+        printf("%s%s%s\x1b[0m", col, display_name, it.is_dir ? "/" : "");
+    } else {
+        printf("%s%s", display_name, it.is_dir ? "/" : "");
+    }
+    if (it.is_link && full_path) {
+        char target[ES_MAX_PATH];
+        ssize_t n = readlink(full_path, target, sizeof(target) - 1);
+        if (n > 0) {
+            target[n] = '\0';
+            if (opt->use_color) {
+                printf(" \x1b[38;5;244m-> %s\x1b[0m", target);
+            } else {
+                printf(" -> %s", target);
+            }
+        }
+    }
+    putchar('\n');
+}
+
+static void es_tre_walk(es_tre_opts *opt, const char *path, const char *prefix, int depth) {
+    if (opt->max_depth >= 0 && depth >= opt->max_depth) {
+        return;
+    }
+    if (strcmp(es_path_basename(path), ".git") == 0) {
+        return;
+    }
+    DIR *d = opendir(path);
+    if (!d) return;
+
+    es_tre_entry *items = NULL;
+    size_t count = 0;
+    size_t cap = 0;
+    struct dirent *de;
+    while ((de = readdir(d)) != NULL) {
+        if (es_tre_should_skip(opt, de->d_name)) {
+            continue;
+        }
+        char child[ES_MAX_PATH];
+        if (strcmp(path, ".") == 0) {
+            snprintf(child, sizeof(child), "%s", de->d_name);
+        } else if (strcmp(path, "/") == 0) {
+            snprintf(child, sizeof(child), "/%s", de->d_name);
+        } else {
+            size_t pl = strlen(path);
+            size_t nl = strlen(de->d_name);
+            if (pl + nl + 2 >= sizeof(child)) continue;
+            memcpy(child, path, pl);
+            if (path[pl - 1] != '/') child[pl++] = '/';
+            memcpy(child + pl, de->d_name, nl + 1);
+        }
+        struct stat lst;
+        if (lstat(child, &lst) != 0) {
+            continue;
+        }
+        if (opt->dirs_only && !S_ISDIR(lst.st_mode)) {
+            continue;
+        }
+        if (count >= cap) {
+            size_t ncap = cap ? cap * 2 : 64;
+            es_tre_entry *ni = realloc(items, ncap * sizeof(es_tre_entry));
+            if (!ni) continue;
+            items = ni;
+            cap = ncap;
+        }
+        items[count].name = strdup(de->d_name);
+        items[count].full = strdup(child);
+        if (!items[count].name || !items[count].full) {
+            free(items[count].name);
+            free(items[count].full);
+            continue;
+        }
+        items[count].lst = lst;
+        items[count].type_rank = es_fd_type_rank(&lst);
+        count++;
+    }
+    closedir(d);
+
+    if (count > 1) {
+        qsort(items, count, sizeof(es_tre_entry), es_tre_cmp_entry);
+    }
+    for (size_t k = 0; k < count; k++) {
+        int is_last = (k + 1 == count);
+        es_tre_print_node(opt, prefix, 1, is_last, items[k].name, items[k].full, &items[k].lst);
+        int is_dir = S_ISDIR(items[k].lst.st_mode);
+        int is_lnk = S_ISLNK(items[k].lst.st_mode);
+        if (is_dir) opt->dir_count++;
+        else opt->file_count++;
+        if (is_dir && !is_lnk && (opt->max_depth < 0 || depth + 1 < opt->max_depth)) {
+            size_t plen = strlen(prefix);
+            const char *seg = is_last ? "    " : "│   ";
+            size_t slen = strlen(seg);
+            char *next_prefix = malloc(plen + slen + 1);
+            if (next_prefix) {
+                memcpy(next_prefix, prefix, plen);
+                memcpy(next_prefix + plen, seg, slen + 1);
+                es_tre_walk(opt, items[k].full, next_prefix, depth + 1);
+                free(next_prefix);
+            }
+        }
+        free(items[k].name);
+        free(items[k].full);
+    }
+    free(items);
+}
+
+static int bi_tre(int argc, char **argv) {
+    es_tre_opts opt;
+    memset(&opt, 0, sizeof(opt));
+    opt.max_depth = -1;
+    opt.use_color = isatty(STDOUT_FILENO);
+    opt.use_icons = g_es.ls_icons_enabled;
+    const char *targets[ES_MAX_ARGS];
+    int tcount = 0;
+    int i = 1;
+    while (i < argc) {
+        const char *a = argv[i];
+        if (strcmp(a, "--") == 0) {
+            i++;
+            break;
+        }
+        if (strcmp(a, "-h") == 0 || strcmp(a, "--help") == 0) {
+            printf("usage: tre [options] [path...]\n\n");
+            printf("  -a, --all                 Show hidden files and directories (.git is always ignored)\n");
+            printf("  -d, --directories         Only list directories\n");
+            printf("  -l, --limit <N>           Limit display depth of the directory tree\n");
+            printf("  -L <N>                    Alias for --limit\n");
+            printf("  -e, --editor              Number entries like tre-command ([0], [1], ...)\n");
+            printf("  -E, --exclude <glob>      Exclude entries matching glob (repeatable)\n");
+            printf("  -s, --simple              Do not skip node_modules, target, or __pycache__\n");
+            printf("  --icons / --no-icons      Enable or disable icons\n");
+            printf("  --color / --no-color      Force or disable colors\n");
+            printf("  -h, --help                Show this help\n");
+            return ES_EXIT_OK;
+        }
+        if (strcmp(a, "--all") == 0) { opt.show_all = 1; i++; continue; }
+        if (strcmp(a, "--directories") == 0) { opt.dirs_only = 1; i++; continue; }
+        if (strcmp(a, "--editor") == 0 || strcmp(a, "--number") == 0) { opt.show_numbers = 1; i++; continue; }
+        if (strcmp(a, "--simple") == 0) { opt.simple = 1; i++; continue; }
+        if (strcmp(a, "--icons") == 0) { opt.use_icons = 1; i++; continue; }
+        if (strcmp(a, "--no-icons") == 0) { opt.use_icons = 0; i++; continue; }
+        if (strcmp(a, "--color") == 0) { opt.use_color = 1; i++; continue; }
+        if (strcmp(a, "--no-color") == 0) { opt.use_color = 0; i++; continue; }
+        if (strncmp(a, "--limit=", 8) == 0) {
+            opt.max_depth = atoi(a + 8);
+            if (opt.max_depth < 0) opt.max_depth = 0;
+            i++;
+            continue;
+        }
+        if ((strcmp(a, "-l") == 0 || strcmp(a, "-L") == 0 || strcmp(a, "--limit") == 0) && i + 1 < argc) {
+            char *ep = NULL;
+            long v = strtol(argv[++i], &ep, 10);
+            if (!ep || *ep != '\0' || v < 0) {
+                fprintf(stderr, "tre: invalid depth '%s'\n", argv[i]);
+                return ES_EXIT_SYNTAX;
+            }
+            opt.max_depth = (int)v;
+            i++;
+            continue;
+        }
+        if ((strcmp(a, "-E") == 0 || strcmp(a, "--exclude") == 0) && i + 1 < argc) {
+            if (opt.exclude_count < 16) {
+                opt.excludes[opt.exclude_count++] = argv[++i];
+            } else {
+                i++;
+            }
+            i++;
+            continue;
+        }
+        if (a[0] == '-' && a[1] != '\0') {
+            int unknown = 0;
+            for (const char *f = a + 1; *f; f++) {
+                if (*f == 'a') opt.show_all = 1;
+                else if (*f == 'd') opt.dirs_only = 1;
+                else if (*f == 'e' || *f == 'n') opt.show_numbers = 1;
+                else if (*f == 's') opt.simple = 1;
+                else if (*f == 'c') opt.use_color = 1;
+                else { unknown = 1; break; }
+            }
+            if (!unknown) {
+                i++;
+                continue;
+            }
+            fprintf(stderr, "tre: unknown option '%s'\n", a);
+            return ES_EXIT_SYNTAX;
+        }
+        break;
+    }
+    while (i < argc && tcount < ES_MAX_ARGS) {
+        targets[tcount++] = argv[i++];
+    }
+    if (tcount == 0) {
+        targets[tcount++] = ".";
+    }
+    int rc = ES_EXIT_OK;
+    for (int t = 0; t < tcount; t++) {
+        struct stat st;
+        if (lstat(targets[t], &st) != 0) {
+            fprintf(stderr, "tre: %s: %s\n", targets[t], strerror(errno));
+            rc = ES_EXIT_FAIL;
+            continue;
+        }
+        if (strcmp(es_path_basename(targets[t]), ".git") == 0) {
+            continue;
+        }
+        if (t > 0) putchar('\n');
+        es_tre_print_node(&opt, "", 0, 0, targets[t], targets[t], &st);
+        if (S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode)) {
+            es_tre_walk(&opt, targets[t], "", 0);
+        }
+    }
+    fflush(stdout);
+    return rc;
+}
+
 static int es_run_builtin(int argc, char **argv) {
     const char *cmd = argv[0];
     if (strcmp(cmd, "cd") == 0) return bi_cd(argc, argv);
@@ -11866,6 +12161,9 @@ static int es_run_builtin(int argc, char **argv) {
     }
     if (strcmp(cmd, "fd") == 0) {
         return bi_fd(argc, argv);
+    }
+    if (strcmp(cmd, "tre") == 0) {
+        return bi_tre(argc, argv);
     }
     if (strcmp(cmd, "help") == 0) {
         es_print_help();
