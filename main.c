@@ -1,9662 +1,12685 @@
+#define BIND_PASTE_CLIPBOARD     24
+#define BIND_COPY_FILE           3
+#define BIND_FORCE_QUIT          17
+#define BIND_MARKS_MENU          21
+#define BIND_TERM_TOGGLE         4
+#define BIND_TREE_TOGGLE         14
+#define BIND_PANEL_SHRINK        1008
+#define BIND_PANEL_GROW          1009
+#define BIND_FILE_MANAGER        'm'
+#define BIND_MAN_WORD            'K'
+#define BIND_MARK_ADD            '.'
+#define BIND_MOVE_LEFT           'h'
+#define BIND_MOVE_DOWN           'j'
+#define BIND_MOVE_UP             'k'
+#define BIND_MOVE_RIGHT          'l'
+#define BIND_WORD_BACK_ARROW     1004
+#define BIND_WORD_FWD_ARROW      1005
+#define BIND_WORD_FWD            'w'
+#define BIND_BIGWORD_FWD         'W'
+#define BIND_WORD_END            'e'
+#define BIND_BIGWORD_END         'E'
+#define BIND_BIGWORD_END_ALT     12
+#define BIND_WORD_BACK           'b'
+#define BIND_BIGWORD_BACK        'B'
+#define BIND_BIGWORD_BACK_ALT    8
+#define BIND_LINE_START          '0'
+#define BIND_LINE_START_TAB      9
+#define BIND_FIRST_NONBLANK      '^'
+#define BIND_FIRST_NONBLANK_ALT  'q'
+#define BIND_LINE_END            '$'
+#define BIND_LINE_END_ALT        1
+#define BIND_GOTO_EOF            'G'
+#define BIND_PREFIX_G            'g'
+#define BIND_SCREEN_TOP          'H'
+#define BIND_SCREEN_MID          'M'
+#define BIND_SCREEN_BOT          'L'
+#define BIND_PAGE_UP             2
+#define BIND_PAGE_DOWN           6
+#define BIND_SCROLL_DOWN         10
+#define BIND_SCROLL_UP           11
+#define BIND_PARA_NEXT           '}'
+#define BIND_PARA_PREV           '{'
+#define BIND_FIND_CHAR_FWD       'f'
+#define BIND_FIND_CHAR_BWD       'F'
+#define BIND_SECTION_PREV        '['
+#define BIND_SECTION_NEXT        ']'
+#define BIND_MODE_NORMAL         27
+#define BIND_MODE_INSERT         'i'
+#define BIND_MODE_INSERT_BOL     'I'
+#define BIND_MODE_APPEND         'a'
+#define BIND_MODE_APPEND_EOL     'A'
+#define BIND_OPEN_BELOW          'o'
+#define BIND_OPEN_ABOVE          'O'
+#define BIND_OPEN_BELOW_NORMAL   15
+#define BIND_OPEN_ABOVE_NORMAL   1007
+#define BIND_MODE_VISUAL         'v'
+#define BIND_MODE_VISUAL_LINE    'V'
+#define BIND_MODE_VISUAL_BLOCK   22
+#define BIND_SUB_CHAR            's'
+#define BIND_SUB_LINE            'S'
+#define BIND_TOGGLE_CASE         'z'
+#define BIND_DEL_CHAR            'x'
+#define BIND_DEL_LINE_CONTENT    'D'
+#define BIND_OP_DELETE           'd'
+#define BIND_OP_YANK             'y'
+#define BIND_OP_CHANGE           'c'
+#define BIND_YANK_LINE           'Y'
+#define BIND_PASTE_AFTER         'p'
+#define BIND_PASTE_BEFORE        'P'
+#define BIND_DEL_WORD_BACK       23
+#define BIND_DEL_WORD_FWD        5
+#define BIND_INDENT              '>'
+#define BIND_UNINDENT            '<'
+#define BIND_UNDO                'u'
+#define BIND_UNDO_ALT            26
+#define BIND_REDO                18
+#define BIND_CMD_MODE            ':'
+#define BIND_CMD_MODE_ALT        ';'
+#define BIND_SEARCH_MODE         '/'
+#define BIND_SEARCH_NEXT         'n'
+#define BIND_SEARCH_PREV         'N'
+#define BIND_LEADER              ' '
+#define BIND_SPC_TAB_OR_HELP     'c'
+#define BIND_SPC_HELP_SECOND     'h'
+#define BIND_SPC_TAB_NEXT        'n'
+#define BIND_SPC_TAB_PREV        'p'
+#define BIND_SPC_WIN_CLOSE       'x'
+#define BIND_SPC_SPLIT_V         'i'
+#define BIND_SPC_SPLIT_H         'u'
+#define BIND_SPC_WIN_LEFT        'h'
+#define BIND_SPC_WIN_DOWN        'j'
+#define BIND_SPC_WIN_UP          'k'
+#define BIND_SPC_WIN_RIGHT       'l'
+#define BIND_SPC_MARK_ADD        'a'
+#define BIND_SPC_MULTICURSOR     's'
+#define BIND_SPC_MARKS_CLEAR     'd'
+#define BIND_G_TOP               'g'
+#define BIND_G_RESELECT_VIS      'v'
+#define BIND_G_COMMENT           'c'
+#define BIND_VIS_MOVE_LINES_DOWN 10
+#define BIND_VIS_MOVE_LINES_UP   11
+#define BIND_VIS_DEL             'd'
+#define BIND_VIS_DEL_ALT         'x'
+#define BIND_VIS_CHANGE          'c'
+#define BIND_VIS_SUB             's'
+#define BIND_VIS_YANK            'y'
+#define BIND_VIS_CASE            'z'
+#define BIND_VIS_PASTE           'p'
+#define BIND_VIS_PASTE_ALT       'P'
+#define BIND_INS_COMP_NEXT       14
+#define BIND_INS_COMP_PREV       16
+#define BIND_INS_LEFT            8
+#define BIND_INS_DOWN            10
+#define BIND_INS_UP              11
+#define BIND_INS_RIGHT_OR_ACCEPT 12
+#define BIND_INS_DEL_WORD_BACK   23
+#define BIND_INS_DEL_WORD_FWD    5
+#define BIND_INS_UNDO            26
+#define BIND_INS_REDO            18
+#define BIND_CMD_CANCEL          27
+#define BIND_CMD_CANCEL_ALT      3
+#define BIND_CMD_COMPLETE        9
+#define BIND_CMD_COMP_NEXT       10
+#define BIND_CMD_COMP_PREV       11
+#define BIND_CMD_COMP_ACCEPT     12
+#define BIND_CMD_BS_ALT          8
+#define BIND_CMD_DEL_WORD_BACK   23
+#define BIND_TREE_CLOSE          'q'
+#define BIND_TREE_SEARCH         '/'
+#define BIND_TREE_SEARCH_NEXT    'n'
+#define BIND_TREE_SEARCH_PREV    'N'
+#define BIND_TREE_REFRESH        'r'
+#define BIND_TREE_UP_DIR         '-'
+#define BIND_TREE_UP_DIR_ALT     'u'
+#define BIND_TREE_DOWN           'j'
+#define BIND_TREE_UP             'k'
+#define BIND_TREE_TOP            'g'
+#define BIND_TREE_BOT            'G'
+#define BIND_TREE_OPEN           'l'
+#define BIND_TREE_OPEN_ALT       'o'
+#define BIND_TREE_COLLAPSE       'h'
+#define BIND_FM_CLOSE            'q'
+#define BIND_FM_DOWN             'j'
+#define BIND_FM_UP               'k'
+#define BIND_FM_TOP              'g'
+#define BIND_FM_BOT              'G'
+#define BIND_FM_PARENT           'h'
+#define BIND_FM_OPEN             'l'
+#define BIND_FM_SEARCH           '/'
+#define BIND_FM_SEARCH_NEXT      'n'
+#define BIND_FM_SEARCH_PREV      'N'
+#define BIND_FM_CMD              ':'
+#define BIND_FM_CMD_ALT          ';'
+#define BIND_FM_RM               'd'
+#define BIND_FM_MV               'r'
+#define BIND_FM_CP               'c'
+#define BIND_FM_TOUCH            'a'
+#define BIND_FM_MKDIR            '+'
+#define BIND_FM_MKDIR_ALT        'M'
+#define BIND_FM_CHMOD            'x'
+#define BIND_FM_SYMLINK          'L'
+#define BIND_FM_REFRESH          'R'
+#define BIND_FM_HIDDEN           '.'
+#define BIND_MODAL_CLOSE         'q'
+#define BIND_MODAL_DOWN          'j'
+#define BIND_MODAL_UP            'k'
+#define BIND_MODAL_TOP           'g'
+#define BIND_MODAL_BOT           'G'
+#define BIND_HELP_SEARCH         '/'
+#define BIND_HELP_SEARCH_NEXT    'n'
+#define BIND_HELP_SEARCH_PREV    'N'
+#define BIND_HELP_HALF_DOWN      4
+#define BIND_HELP_HALF_UP        21
+#define BIND_MARKS_CLEAR         24
+#define BIND_MARKS_JUMP          'l'
+#define BIND_MARKS_DEL           'h'
+
+#define _DEFAULT_SOURCE
+#define _XOPEN_SOURCE 600
+#define _POSIX_C_SOURCE 200809L
+
 #include <ctype.h>
-#include <dirent.h>
 #include <errno.h>
-#include <fcntl.h>
-#include <fnmatch.h>
-#include <glob.h>
-#include <grp.h>
-#include <limits.h>
-#ifdef __GLIBC__
-#include <malloc.h>
-#endif
-#include <poll.h>
-#include <pthread.h>
-#include <pwd.h>
+#include <regex.h>
 #include <signal.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include <time.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <strings.h>
 #include <sys/ioctl.h>
-#include <sys/resource.h>
-#include <sys/stat.h>
-#include <sys/types.h>
-#include <sys/wait.h>
+#include <sys/select.h>
 #include <termios.h>
-#include <time.h>
+#include <fcntl.h>
+#include <limits.h>
+#include <sys/wait.h>
+#include <dirent.h>
+#include <strings.h>
+#include <sys/stat.h>
 #include <unistd.h>
+#ifdef HAVE_TREESITTER
+#include <tree_sitter/api.h>
+#endif
 
-#define ES_NAME "es"
-#define ES_FULL_NAME "easy shell"
+#define CTRL_KEY(k) ((k) & 0x1f)
+#define TAB_WIDTH 4
 
-#define ES_CONFIG_SUBDIR "/.config/es"
-#define ES_CONFIG_FILE "/.config/es/config.es"
-#define ES_CACHE_SUBDIR "/.cache/es"
-#define ES_HISTORY_FILE "/.cache/es/history"
-#define ES_DIRS_FILE "/.cache/es/dirs"
-#define ES_LOCALE_FILE "/etc/locale.conf"
-#define ES_FALLBACK_LOCALE "C.UTF-8"
+enum {
+    KEY_NULL = 0,
+    KEY_CTRL_A = 1,
+    KEY_CTRL_B = 2,
+    KEY_CTRL_C = 3,
+    KEY_CTRL_F = 6,
+    KEY_CTRL_D = 4,
+    KEY_CTRL_E = 5,
+    KEY_CTRL_H = 8,
+    KEY_TAB = 9,
+    KEY_CTRL_J = 10,
+    KEY_CTRL_K = 11,
+    KEY_CTRL_L = 12,
+    KEY_ENTER = 13,
+    KEY_CTRL_N = 14,
+    KEY_CTRL_O = 15,
+    KEY_CTRL_P = 16,
+    KEY_CTRL_Q = 17,
+    KEY_CTRL_R = 18,
+    KEY_CTRL_T = 20,
+    KEY_CTRL_U = 21,
+    KEY_CTRL_V = 22,
+    KEY_CTRL_W = 23,
+    KEY_CTRL_X = 24,
+    KEY_CTRL_Z = 26,
+    KEY_ESC = 27,
+    KEY_BACKSPACE = 127,
+    KEY_ARROW_LEFT = 1000,
+    KEY_ARROW_RIGHT,
+    KEY_ARROW_UP,
+    KEY_ARROW_DOWN,
+    KEY_CTRL_ARROW_LEFT,
+    KEY_CTRL_ARROW_RIGHT,
+    KEY_DEL,
+    KEY_CTRL_SHIFT_O,
+    KEY_ALT_H,
+    KEY_ALT_L,
+    KEY_HOME,
+    KEY_END,
+    KEY_PAGE_UP,
+    KEY_PAGE_DOWN,
+    KEY_MOUSE,
+    KEY_UNICODE_BASE = 0x100000
+};
 
-#define ES_MAX_LINE 4096
-#define ES_MAX_CMD 8192
-#define ES_MAX_TOKENS 256
-#define ES_MAX_ARGS 128
-#define ES_MAX_CMDS 32
-#define ES_MAX_HISTORY 1024
-#define ES_MAX_ALIASES 256
-#define ES_MAX_VARS 256
-#define ES_MAX_FUNCS 128
-#define ES_MAX_JOBS 64
-#define ES_MAX_DIRS 512
-#define ES_MAX_PATH 4096
-#define ES_MAX_NAME 128
-#define ES_MAX_DEPTH 32
-#define ES_MAX_SUGGEST 256
-#define ES_MAX_MATCHES 128
-#define ES_MAX_MENU_ROWS 8
-#define ES_READ_BUF 4096
-
-#define ES_DEFAULT_PROMPT "{user:red} {dir:blue} {sym} "
-#define ES_DEFAULT_RPROMPT "{git:yellow}"
-#define ES_PROMPT_SYM "❯"
-#define ES_PROMPT_SYM_ERR "❯"
-#define ES_DEFAULT_TERM_COLS 80
-#define ES_ENABLE_HIGHLIGHT 1
-#define ES_ENABLE_AUTOSUGGEST 1
-#define ES_ENABLE_LS_ICONS 1
-#define ES_ENABLE_AUTO_LS 0
-#define ES_ENABLE_BRACKETED_PASTE 1
-#define ES_HIST_SAVE_ON_EXIT 1
-#define ES_PROBE_CACHE_SIZE 64
-#define ES_PROBE_WORKERS 2
-#define ES_PROBE_STACK_SIZE (64 * 1024)
-#define ES_CONFIG_POLL_MS 500
-
-#define ES_COL_RESET "\x1b[0m"
-#define ES_COL_BOLD "\x1b[1m"
-#define ES_COL_UNDERLINE "\x1b[4m"
-#define ES_COL_NO_UNDERLINE "\x1b[24m"
-#define ES_COL_REVERSE "\x1b[7m"
-#define ES_COL_RED "\x1b[31m"
-#define ES_COL_GREEN "\x1b[32m"
-#define ES_COL_YELLOW "\x1b[33m"
-#define ES_COL_BLUE "\x1b[34m"
-#define ES_COL_MAGENTA "\x1b[35m"
-#define ES_COL_CYAN "\x1b[36m"
-#define ES_COL_CMD_OK "\x1b[97m"
-#define ES_COL_CMD_BAD "\x1b[91m"
-#define ES_COL_CMD_PARTIAL "\x1b[93m"
-#define ES_COL_BUILTIN "\x1b[97m"
-#define ES_COL_ALIAS "\x1b[97m"
-#define ES_COL_STRING "\x1b[93m"
-#define ES_COL_VAR "\x1b[95m"
-#define ES_COL_OP "\x1b[94m"
-#define ES_COL_FLAG "\x1b[96m"
-#define ES_COL_NUM "\x1b[95m"
-#define ES_COL_PATH_DIR "\x1b[91;4m"
-#define ES_COL_PATH_FILE "\x1b[92;4m"
-#define ES_COL_PATH_PARTIAL "\x1b[93m"
-#define ES_COL_PATH_BAD "\x1b[91m"
-#define ES_COL_COMMENT "\x1b[90m"
-#define ES_COL_SUGGEST "\x1b[90m"
-#define ES_COL_PROMPT_USER "\x1b[91m"
-#define ES_COL_PROMPT_DIR "\x1b[94m"
-#define ES_COL_PROMPT_OK "\x1b[93m"
-#define ES_COL_PROMPT_ERR "\x1b[91m"
-#define ES_COL_RPROMPT "\x1b[93m"
-#define ES_COL_TAB_ITEM "\x1b[38;5;246m"
-#define ES_COL_TAB_DIR "\x1b[38;5;110m"
-#define ES_COL_TAB_SEL "\x1b[48;5;238;97;1m"
-
-#define ES_ICO_DIR ""
-#define ES_ICO_FILE ""
-#define ES_ICO_PIPE "󰈲"
-#define ES_ICO_SOCK "󰆨"
-#define ES_ICO_EXEC ""
-#define ES_ICO_LINK_DIR ""
-#define ES_ICO_LINK_FILE ""
-#define ES_ICO_DEV_CHAR ""
-#define ES_ICO_DEV_BLOCK "󰜫"
-
-#define ES_KEY_CTRL_A 1
-#define ES_KEY_CTRL_B 2
-#define ES_KEY_CTRL_C 3
-#define ES_KEY_CTRL_D 4
-#define ES_KEY_CTRL_E 5
-#define ES_KEY_CTRL_F 6
-#define ES_KEY_CTRL_H 8
-#define ES_KEY_TAB 9
-#define ES_KEY_ENTER_LF 10
-#define ES_KEY_CTRL_K 11
-#define ES_KEY_CTRL_L 12
-#define ES_KEY_ENTER_CR 13
-#define ES_KEY_CTRL_N 14
-#define ES_KEY_CTRL_P 16
-#define ES_KEY_CTRL_R 18
-#define ES_KEY_CTRL_U 21
-#define ES_KEY_CTRL_V 22
-#define ES_KEY_CTRL_W 23
-#define ES_KEY_ESC 27
-#define ES_KEY_BACKSPACE 127
-
-#define ES_KEY_ARROW_UP 1001
-#define ES_KEY_ARROW_DOWN 1002
-#define ES_KEY_ARROW_RIGHT 1003
-#define ES_KEY_ARROW_LEFT 1004
-#define ES_KEY_HOME 1005
-#define ES_KEY_END 1006
-#define ES_KEY_DELETE 1007
-#define ES_KEY_PASTE_START 1008
-#define ES_KEY_PASTE_END 1009
-#define ES_KEY_SHIFT_TAB 1010
-#define ES_MAX_TAB_ROWS 6
-#define ES_MAX_BINDS 32
-#define ES_MAX_WATCHED 32
-#define ES_KEY_ALT_BASE 2000
-#define ES_KEY_CTRL_LEFT 1011
-#define ES_KEY_CTRL_RIGHT 1012
-#define ES_KEY_CTRL_BACKSPACE 1013
-#define ES_MOD_SHIFT 1
-#define ES_MOD_ALT 2
-#define ES_MOD_CTRL 4
-#define ES_KEY_COMBO_BASE 0x10000
-#define ES_KEY_COMBO(m, b) (ES_KEY_COMBO_BASE | (((m) & 7) << 12) | ((b) & 0xFFF))
-
-#define ES_TOK_WORD 0
-#define ES_TOK_PIPE 1
-#define ES_TOK_AND 2
-#define ES_TOK_OR 3
-#define ES_TOK_SEMI 4
-#define ES_TOK_BG 5
-#define ES_TOK_REDIR_IN 6
-#define ES_TOK_REDIR_OUT 7
-#define ES_TOK_REDIR_APP 8
-#define ES_TOK_REDIR_ERR 9
-#define ES_TOK_REDIR_ERR2OUT 10
-
-#define ES_EXIT_OK 0
-#define ES_EXIT_FAIL 1
-#define ES_EXIT_SYNTAX 2
-#define ES_EXIT_NOT_EXEC 126
-#define ES_EXIT_NOT_FOUND 127
-
-#define ES_CLIP_WL "wl-paste -n 2>/dev/null"
-#define ES_CLIP_XCLIP "xclip -o -selection clipboard 2>/dev/null"
-#define ES_CLIP_XSEL "xsel -ob 2>/dev/null"
-#define ES_CLIP_PB "pbpaste 2>/dev/null"
+typedef enum {
+    MODE_NORMAL = 0,
+    MODE_INSERT,
+    MODE_VISUAL,
+    MODE_VISUAL_LINE,
+    MODE_VISUAL_BLOCK,
+    MODE_COMMAND,
+    MODE_SEARCH
+} EditorMode;
 
 typedef struct {
+    char *data;
+    size_t len;
+    size_t cap;
+} Line;
+
+#define MAX_UNDO 256
+#define MAX_UNDO_BYTES (32ULL * 1024ULL * 1024ULL)
+
+typedef struct {
+    size_t off;
+    size_t len;
+} UndoLine;
+
+typedef struct {
+    size_t row;
+    size_t col;
+    int64_t created_at;
+    size_t vis_row;
+    size_t vis_col;
+} Mark;
+
+typedef struct {
+    char *blob;
+    size_t blob_len;
+    UndoLine *lines;
+    size_t num_lines;
+    size_t row;
+    size_t col;
+    bool dirty;
+    Mark *mc_marks;
+    size_t num_mc_marks;
+} UndoState;
+
+typedef struct {
+    Line *lines;
+    size_t num_lines;
+    size_t cap_lines;
+    char *filename;
+    bool dirty;
+    bool read_only;
+    int lsp_version;
+    UndoState undo_stack[MAX_UNDO];
+    size_t undo_top;
+    UndoState redo_stack[MAX_UNDO];
+    size_t redo_top;
+    char *git_marks;
+    size_t git_marks_cap;
+    char git_branch[64];
+    bool git_in_repo;
+    char git_head_tmp[128];
+    unsigned long edit_seq;
+    unsigned long git_seq;
+    Mark *marks;
+    size_t num_marks;
+    size_t cap_marks;
+    Mark *mc_marks;
+    size_t num_mc_marks;
+    size_t cap_mc_marks;
+    bool has_last_vis;
+    EditorMode last_vis_mode;
+    size_t last_vis_anchor_row;
+    size_t last_vis_anchor_col;
+    size_t last_vis_cur_row;
+    size_t last_vis_cur_col;
+} Buffer;
+
+typedef enum {
+    SPLIT_LEAF = 0,
+    SPLIT_H,
+    SPLIT_V
+} SplitType;
+
+typedef struct WinNode {
+    SplitType type;
+    struct WinNode *parent;
+    struct WinNode *first;
+    struct WinNode *second;
+
+    Buffer *buf;
+    size_t row;
+    size_t col;
+    size_t pref_col;
+    size_t row_off;
+    size_t col_off;
+    size_t sub_row_off;
+
+    int top;
+    int left;
+    int height;
+    int width;
+} WinNode;
+
+typedef struct {
+    char *buf;
+    size_t len;
+    size_t cap;
+} ABuf;
+
+#define MAX_TABS 32
+
+typedef struct TabPage {
+    WinNode *root;
+    WinNode *cur_win;
+} TabPage;
+
+typedef struct {
+    struct termios orig_termios;
+    bool raw_enabled;
+    int screen_rows;
+    int screen_cols;
+    EditorMode mode;
+    EditorMode prev_mode;
+    int op_char;
+    int motion_prefix;
+    int count1;
+    bool has_count1;
+    int count2;
+    bool has_count2;
+    size_t vis_row;
+    size_t vis_col;
+    bool vblock_insert_active;
+    size_t vblock_ins_sr;
+    size_t vblock_ins_er;
+    size_t vblock_ins_vcol;
+    size_t vblock_ins_byte;
+    WinNode *root;
+    WinNode *cur_win;
+    TabPage tabs[MAX_TABS];
+    int num_tabs;
+    int cur_tab;
+    Buffer **buffers;
+    size_t num_buffers;
+    char cmd_buf[512];
+    size_t cmd_len;
+    char search_query[512];
+    bool search_hl_active;
+    bool search_in_vis;
+    EditorMode search_vis_mode;
+    size_t search_vis_rs;
+    size_t search_vis_re;
+    size_t search_vis_sc;
+    size_t search_vis_ec;
+    size_t search_vis_svc;
+    size_t search_vis_evc;
+    size_t search_orig_row;
+    size_t search_orig_col;
+    size_t search_orig_row_off;
+    size_t search_orig_col_off;
+    size_t search_orig_tree_sel;
+    size_t search_orig_tree_off;
+    char status_msg[256];
+    bool status_is_err;
+    bool should_quit;
+    char *yank_buf;
+    bool yank_is_line;
+    int mouse_btn;
+    int mouse_x;
+    int mouse_y;
+    bool mouse_press;
+    bool mouse_dragging;
+    size_t mouse_drag_row;
+    size_t mouse_drag_col;
+
+    int lsp_to_fd;
+    int lsp_from_fd;
+    pid_t lsp_pid;
+    bool lsp_active;
+    char lsp_cmd[256];
+    int lsp_next_id;
+    int lsp_def_id;
+    int lsp_hover_id;
+    int lsp_comp_id;
+    char *lsp_rx;
+    size_t lsp_rx_len;
+    size_t lsp_rx_cap;
+    struct {
+        size_t line;
+        size_t col;
+        int severity;
+        char msg[128];
+    } lsp_diags[128];
+    size_t lsp_num_diags;
+#ifdef HAVE_TREESITTER
+    TSParser *ts_parser;
+#endif
+    bool term_open;
+    bool term_focused;
+    int term_fd;
+    pid_t term_pid;
+    int term_rows;
+    int term_cols;
+    int term_top;
+    int term_left;
+    int term_cx;
+    int term_cy;
+    int term_saved_cx;
+    int term_saved_cy;
+    int term_fg;
+    int term_bg;
+    bool term_bold;
+    int term_esc_state;
+    char term_esc_buf[256];
+    size_t term_esc_len;
+    unsigned char term_utf8_buf[4];
+    int term_utf8_len;
+    int term_utf8_need;
+    struct {
+        char ch[5];
+        int fg;
+        int bg;
+        bool bold;
+    } *term_cells;
+    bool cmd_out_open;
+    char cmd_out_title[256];
+    char **cmd_out_lines;
+    size_t cmd_out_count;
+    size_t cmd_out_off;
+    bool comp_open;
+    char comp_items[16][64];
+    char comp_kinds[16][8];
+    int comp_count;
+    int comp_sel;
+    bool tree_open;
+    bool tree_focused;
+    int tree_width;
+    int side_width;
+    int tree_ratio;
+    int term_ratio;
+    char tree_root[PATH_MAX];
+    struct TreeEntry *tree_items;
+    size_t tree_count;
+    size_t tree_cap;
+    size_t tree_sel;
+    size_t tree_off;
+    char **tree_expanded;
+    size_t tree_exp_count;
+    size_t tree_exp_cap;
+    bool marks_open;
+    size_t marks_sel;
+    size_t marks_off;
+    bool mc_active;
+    bool help_open;
+    size_t help_off;
+    bool help_search_active;
+    char help_query[128];
+    size_t help_qlen;
+    size_t help_match_line;
+    bool help_has_match;
+    int space_seq;
+    bool fm_open;
+    char fm_dir[PATH_MAX];
+    struct FMEntry *fm_items;
+    size_t fm_count;
+    size_t fm_sel;
+    size_t fm_off;
+    bool fm_cmd_active;
+    char fm_cmd[512];
+    size_t fm_cmd_len;
+    char fm_msg[256];
+    bool fm_msg_err;
+    bool fm_search_active;
+    char fm_query[128];
+    size_t fm_qlen;
+    bool fm_show_hidden;
+} Editor;
+
+typedef struct FMEntry {
+    char name[256];
+    bool is_dir;
+    off_t size;
+} FMEntry;
+
+typedef struct TreeEntry {
     char *name;
-    char *value;
-} es_pair;
-
-typedef struct {
-    int key;
-    char *spec;
-    char *cmd;
-} es_bind;
-
-typedef struct {
-    char *name;
-    char *body;
-} es_func;
-
-typedef struct {
-    pid_t pid;
-    int id;
-    int active;
-    char *cmd;
-} es_job;
-
-typedef struct {
     char *path;
-    int score;
-    long last_ts;
-} es_dir_entry;
-
-typedef struct {
-    int type;
-    char *text;
-} es_token;
-
-typedef struct {
-    char *argv[ES_MAX_ARGS];
-    int argc;
-    char *in_file;
-    char *out_file;
-    int out_append;
-    char *err_file;
-    int err_to_out;
-} es_cmd;
-
-typedef struct {
-    const char *key;
-    const char *icon;
-} es_icon_map;
-
-typedef struct {
-    int last_status;
-    int should_exit;
-    int exit_code;
-    int interactive;
+    char *link_target;
     int depth;
-    int history_count;
-    int alias_count;
-    int var_count;
-    int func_count;
-    int dir_count;
-    int next_job_id;
-    char *history[ES_MAX_HISTORY];
-    char *hist_cwd[ES_MAX_HISTORY];
-    long hist_ts[ES_MAX_HISTORY];
-    time_t hist_mtime;
-    long hist_mtime_nsec;
-    off_t hist_size;
-    es_pair aliases[ES_MAX_ALIASES];
-    es_pair vars[ES_MAX_VARS];
-    es_func funcs[ES_MAX_FUNCS];
-    es_job jobs[ES_MAX_JOBS];
-    es_dir_entry dirs[ES_MAX_DIRS];
-    char *config_path;
-    char *cache_path;
-    char *history_path;
-    char *dirs_path;
-    char prompt_fmt[ES_MAX_SUGGEST];
-    char rprompt_fmt[ES_MAX_SUGGEST];
-    int highlight_enabled;
-    int autosuggest_enabled;
-    int ls_icons_enabled;
-    int auto_ls_enabled;
-    time_t config_mtime;
-    long config_mtime_nsec;
-    off_t config_size;
-    int reloading_config;
-    int bind_count;
-    es_bind binds[ES_MAX_BINDS];
-    int returning;
-    int return_code;
-    char *script_dir;
-    char *render_out;
-    size_t render_out_cap;
-    char *render_hl;
-    size_t render_hl_cap;
-    int tracking_config;
-    int watched_count;
-    struct { char *path; time_t mtime; long mtime_nsec; off_t size; } watched[ES_MAX_WATCHED];
-} es_state;
-
-extern char **environ;
-
-static es_state g_es;
-static struct termios orig_termios;
-static int raw_active = 0;
-
-static const char *const k_builtins[] = {
-    "cd", "z", "ls", "pwd", "exit", "echo", "set", "export", "unset", "env",
-    "alias", "unalias", "source", ".", "include", "history", "clear", "type",
-    "which", "read", "check", "has", "exists", "is_interactive", "test", "[", "printf", "command",
-    "true", "false", ":", "ulimit", "umask", "eval", "exec", "wait", "kill", "builtin", "hash", "pushd", "popd", "dirs", "shift", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "zoxide", "__zoxide_z", "fish_git_prompt", "prompt_pwd", "help", NULL
-};
-
-static const es_icon_map k_lsd_names[] = {
-    { "a.out", "" }, { ".asoundrc", "" }, { ".atom", "" }, { ".ash", "" },
-    { ".ash_history", "" }, { "authorized_keys", "" }, { "assets", "" },
-    { ".android", "" }, { ".audacity", "" }, { "backups", "󰁯" },
-    { ".bash_history", "󱆃" }, { ".bash_logout", "󱆃" }, { ".bash_profile", "󱆃" },
-    { ".bashrc", "󱆃" }, { "bin", "" }, { ".bpython_history", "" },
-    { "build", "" }, { "bspwmrc", "" }, { ".cache", "󰃨" }, { "cache", "󰃨" },
-    { "cargo", "" }, { ".cargo", "" }, { "changelog", "" },
-    { ".clang-format", "" }, { "cmakelists.txt", "" }, { "config", "" },
-    { ".config", "" }, { "configure", "" }, { "containerfile", "" },
-    { "contributing", "" }, { "copyright", "" }, { "crontab", "" },
-    { "crypttab", "" }, { ".cshrc", "󱆃" }, { ".dbus", "" }, { "desktop", "" },
-    { "docker", "" }, { "dockerfile", "" }, { "doc", "" }, { "dist", "" },
-    { "documents", "" }, { ".doom", "" }, { "downloads", "󰉍" },
-    { ".ds_store", "" }, { ".editorconfig", "" }, { ".electron", "" },
-    { ".emacs", "" }, { ".env", "" }, { "environment", "" }, { "etc", "" },
-    { "favicon", "" }, { "fstab", "" }, { ".gitattributes", "" },
-    { ".gitconfig", "" }, { ".gitcredentials", "" }, { ".github", "" },
-    { ".gitignore", "" }, { ".gitlab", "" }, { ".gitmodules", "" },
-    { ".git", "" }, { ".gnupg", "󰢬" }, { "gradle", "" }, { "gradlew", "" },
-    { "group", "" }, { "gruntfile", "" }, { "gshadow", "" },
-    { "gulpfile", "" }, { "home", "" }, { "hostname", "" }, { "hosts", "󰀂" },
-    { ".htaccess", "" }, { "htoprc", "" }, { ".htpasswd", "" },
-    { ".icons", "" }, { "icons", "" }, { "id_dsa", "󰷖" }, { "id_ecdsa", "󰷖" },
-    { "id_rsa", "󰷖" }, { "img", "" }, { "include", "" }, { ".inputrc", "" },
-    { "inputrc", "" }, { "jenkinsfile", "" }, { ".jupyter", "" },
-    { "kbuild", "" }, { "kconfig", "" }, { "known_hosts", "" },
-    { ".kshrc", "" }, { "libexec", "" }, { "lib32", "" }, { "lib64", "" },
-    { "lib", "" }, { "license", "" }, { "licenses", "" }, { "mail", "󰇰" },
-    { "maintainers", "" }, { "makefile", "" }, { "gnumakefile", "" },
-    { "manifest", "" }, { "md5sum", "󰕥" }, { "meson", "" },
-    { "meson.build", "" }, { "media", "" }, { "music", "󱍙" },
-    { "muttrc", "" }, { ".muttrc", "" }, { ".mypy_cache", "󰃨" },
-    { "neomuttrc", "" }, { "node_modules", "" }, { ".node_repl_history", "" },
-    { "npmignore", "" }, { ".npm", "" }, { "nvim", "" }, { "obj", "" },
-    { "package.json", "" }, { "package-lock.json", "" }, { "passwd", "" },
-    { "pictures", "󰉏" }, { "pkgbuild", "" }, { ".pki", "" },
-    { "profile", "" }, { ".profile", "" }, { "public", "" },
-    { "__pycache__", "" }, { "pyproject.toml", "" }, { ".python_history", "" },
-    { ".pypirc", "" }, { "readme", "" }, { "readme.md", "" },
-    { "requirements.txt", "󰌠" }, { "robots.txt", "󰚩" }, { "root", "󰉐" },
-    { ".rustup", "" }, { "rustfmt.toml", "" }, { "sbin", "" },
-    { "scripts", "" }, { "sha256sum", "󰕥" }, { "shadow", "" },
-    { "share", "" }, { ".shellcheckrc", "" }, { "shells", "" },
-    { ".sqlite_history", "" }, { "src", "󱧼" }, { "source", "󱧼" },
-    { ".ssh", "󰢬" }, { "static", "" }, { "sudoers", "" }, { "sxhkdrc", "" },
-    { "tests", "󰙨" }, { "test", "󰙨" }, { "tigrc", "" }, { "timezone", "" },
-    { ".trash", "" }, { "unlicense", "" }, { "vagrantfile", "" },
-    { "vendor", "󰫦" }, { "venv", "󰌠" }, { "videos", "" },
-    { ".viminfo", "" }, { ".vimrc", "" }, { "vimrc", "" }, { ".vim", "" },
-    { "vim", "" }, { ".vscode", "" }, { "webpack", "󰜫" }, { ".wgetrc", "" },
-    { "wgetrc", "" }, { ".xauthority", "" }, { ".xinitrc", "" },
-    { ".xmodmap", "" }, { ".xprofile", "" }, { ".xresources", "" },
-    { ".yarnrc", "" }, { "yarn.lock", "" }, { "zathurarc", "" },
-    { ".zlogin", "󱆃" }, { ".zlogout", "󱆃" }, { ".zprofile", "󱆃" },
-    { ".zsh_history", "󱆃" }, { ".zshrc", "󱆃" }, { NULL, NULL }
-};
-
-static const es_icon_map k_lsd_exts[] = {
-    { "1", "" }, { "2", "" }, { "3", "" }, { "4", "" }, { "5", "" },
-    { "6", "" }, { "7", "" }, { "8", "" }, { "7z", "" }, { "a", "" },
-    { "ai", "" }, { "ape", "" }, { "apk", "" }, { "apng", "" },
-    { "ar", "" }, { "asc", "󰦝" }, { "asm", "" }, { "asp", "" },
-    { "avi", "" }, { "avif", "" }, { "avro", "" }, { "awk", "" },
-    { "bak", "󰁯" }, { "bash", "" }, { "bat", "" }, { "bin", "" },
-    { "bmp", "" }, { "bz2", "" }, { "c", "" }, { "cc", "" },
-    { "cfg", "" }, { "cjs", "" }, { "class", "" }, { "clj", "" },
-    { "cljs", "" }, { "cls", "" }, { "cmd", "" }, { "coffee", "" },
-    { "conf", "" }, { "cp", "" }, { "cpp", "" }, { "cs", "󰌛" },
-    { "csh", "" }, { "cshtml", "" }, { "csproj", "󰌛" }, { "css", "" },
-    { "csv", "" }, { "csx", "󰌛" }, { "cts", "" }, { "cue", "" },
-    { "cxx", "" }, { "cypher", "" }, { "dart", "" }, { "dat", "" },
-    { "db", "" }, { "deb", "" }, { "desktop", "" }, { "diff", "" },
-    { "dll", "" }, { "doc", "" }, { "docx", "" }, { "dump", "" },
-    { "ebook", "" }, { "ebuild", "" }, { "eclass", "" }, { "egg", "" },
-    { "ejs", "" }, { "el", "󰅲" }, { "elf", "" }, { "elm", "" },
-    { "env", "" }, { "eot", "" }, { "epub", "" }, { "erb", "" },
-    { "erl", "" }, { "es", "" }, { "ex", "" }, { "exe", "" },
-    { "exs", "" }, { "fish", "" }, { "flac", "" }, { "flv", "" },
-    { "fnl", "" }, { "font", "" }, { "fs", "" }, { "fsi", "" },
-    { "fsx", "" }, { "gif", "" }, { "git", "" }, { "go", "" },
-    { "gpg", "󰦝" }, { "gradle", "" }, { "gz", "" }, { "h", "" },
-    { "hbs", "" }, { "heic", "" }, { "heif", "" }, { "hh", "" },
-    { "hpp", "" }, { "hs", "" }, { "htm", "" }, { "html", "" },
-    { "hxx", "" }, { "ico", "" }, { "img", "" }, { "in", "" },
-    { "ini", "" }, { "ipynb", "" }, { "iso", "" }, { "jar", "" },
-    { "java", "" }, { "jl", "" }, { "jpeg", "" }, { "jpg", "" },
-    { "js", "" }, { "json", "" }, { "jsonc", "" }, { "jsx", "" },
-    { "key", "󰌆" }, { "ksh", "" }, { "kt", "" }, { "kts", "" },
-    { "ld", "" }, { "less", "" }, { "lhs", "" }, { "lisp", "󰅲" },
-    { "lock", "" }, { "log", "" }, { "lss", "" }, { "lua", "" },
-    { "lz", "" }, { "m4", "" }, { "m4a", "" }, { "m4v", "" },
-    { "make", "" }, { "makefile", "" }, { "man", "" }, { "markdown", "" },
-    { "md", "" }, { "mjs", "" }, { "mk", "" }, { "mkd", "" },
-    { "mkv", "" }, { "ml", "" }, { "mli", "" }, { "mobi", "" },
-    { "mov", "" }, { "mp3", "" }, { "mp4", "" }, { "msi", "" },
-    { "mts", "" }, { "nim", "" }, { "nix", "" }, { "o", "" },
-    { "odp", "" }, { "ods", "" }, { "odt", "" }, { "ogg", "" },
-    { "ogv", "" }, { "old", "󰁯" }, { "opus", "" }, { "org", "" },
-    { "orig", "󰁯" }, { "otf", "" }, { "patch", "" }, { "pdf", "" },
-    { "pem", "󰌆" }, { "phar", "" }, { "php", "" }, { "pkg", "" },
-    { "pl", "" }, { "plist", "" }, { "pm", "" }, { "png", "" },
-    { "pp", "" }, { "ppt", "" }, { "pptx", "" }, { "properties", "" },
-    { "ps1", "" }, { "psd", "" }, { "pub", "󰌆" }, { "pug", "" },
-    { "py", "" }, { "pyc", "" }, { "r", "󰟔" }, { "rar", "" },
-    { "rb", "" }, { "rdoc", "" }, { "rlib", "" }, { "rmd", "" },
-    { "rmeta", "" }, { "rpm", "" }, { "rs", "" }, { "rtf", "" },
-    { "ru", "" }, { "s", "" }, { "sass", "" }, { "scala", "" },
-    { "scss", "" }, { "sh", "" }, { "shell", "" }, { "sig", "" },
-    { "so", "" }, { "sql", "" }, { "sqlite3", "" }, { "srt", "󰨖" },
-    { "styl", "" }, { "sub", "󰨖" }, { "svelte", "" }, { "svg", "" },
-    { "swift", "" }, { "swp", "" }, { "sym", "" }, { "tar", "" },
-    { "taz", "" }, { "tbz", "" }, { "tbz2", "" }, { "tex", "" },
-    { "tgz", "" }, { "tiff", "" }, { "toml", "" }, { "ts", "" },
-    { "tsx", "" }, { "ttc", "" }, { "ttf", "" }, { "twig", "" },
-    { "txt", "" }, { "vim", "" }, { "vtt", "󰅞" }, { "vue", "󰡄" },
-    { "wav", "" }, { "webm", "" }, { "webp", "" }, { "whl", "" },
-    { "wma", "" }, { "wmv", "" }, { "woff", "" }, { "woff2", "" },
-    { "xbps", "" }, { "xcf", "" }, { "xls", "" }, { "xlsx", "" },
-    { "xml", "" }, { "xz", "" }, { "yaml", "" }, { "yml", "" },
-    { "zig", "" }, { "zip", "" }, { "zon", "" }, { "zsh", "" },
-    { "zst", "" }, { NULL, NULL }
-};
-
-static int es_exec_line(const char *line);
-static long long es_arith_eval(const char *expr);
-static char *join_args(int argc, char **argv, int start);
-static int es_exec_script(const char *path);
-static int es_is_builtin(const char *cmd);
-static int is_keyword_word(const char *word);
-static int is_operator_char(char c);
-static int es_run_builtin(int argc, char **argv);
-static int es_bash_is_ident_start(char c);
-static int es_bash_is_ident_char(char c);
-static int run_function(const char *body, int argc, char **argv);
-static int es_exec_line(const char *line);
-static void es_build_prompt(char *out, size_t out_sz);
-static void es_build_rprompt(char *out, size_t out_sz);
-static int es_run_ls(int argc, char **argv);
-static int cd_to(const char *target);
-static void es_maybe_auto_ls(void);
-static int es_cp_width(unsigned int cp);
-static unsigned int es_utf8_cp_at(const char *s, size_t max_len, size_t *step);
-static int es_smart_prefix(const char *str, const char *prefix, size_t plen);
-static int ci_contains(const char *hay, const char *needle);
-static int es_match_rank(const char *hay, const char *needle, size_t nlen);
-static size_t es_utf8_fit_cols(const char *s, size_t slen, int max_cols, int *out_cols);
-static int term_cols(void);
-
-static void ensure_dir(const char *path) {
-    mkdir(path, 0755);
-}
-
-static void ensure_dirs(void) {
-    const char *home = getenv("HOME");
-    if (!home || !*home) {
-        return;
-    }
-    char dir[ES_MAX_PATH];
-    snprintf(dir, sizeof(dir), "%s/.config", home);
-    ensure_dir(dir);
-    snprintf(dir, sizeof(dir), "%s%s", home, ES_CONFIG_SUBDIR);
-    ensure_dir(dir);
-    snprintf(dir, sizeof(dir), "%s/.cache", home);
-    ensure_dir(dir);
-    snprintf(dir, sizeof(dir), "%s%s", home, ES_CACHE_SUBDIR);
-    ensure_dir(dir);
-}
-
-static void es_load_locale_file(const char *path) {
-    FILE *fp = fopen(path, "r");
-    if (!fp) {
-        return;
-    }
-    char line[256];
-    while (fgets(line, sizeof(line), fp)) {
-        char *s = line;
-        while (*s == ' ' || *s == '\t') s++;
-        if (*s == '#' || *s == '\n' || *s == '\r' || *s == '\0') continue;
-        char *eq = strchr(s, '=');
-        if (!eq) continue;
-        *eq = '\0';
-        char *key = s;
-        char *kend = eq;
-        while (kend > key && (kend[-1] == ' ' || kend[-1] == '\t')) kend--;
-        *kend = '\0';
-        if (strcmp(key, "LANG") != 0 && strncmp(key, "LC_", 3) != 0) continue;
-        char *val = eq + 1;
-        while (*val == ' ' || *val == '\t') val++;
-        size_t vlen = strlen(val);
-        while (vlen > 0 && (val[vlen - 1] == '\n' || val[vlen - 1] == '\r' || val[vlen - 1] == ' ' || val[vlen - 1] == '\t')) {
-            val[--vlen] = '\0';
-        }
-        if (vlen >= 2 && ((val[0] == '"' && val[vlen - 1] == '"') || (val[0] == '\'' && val[vlen - 1] == '\''))) {
-            val[vlen - 1] = '\0';
-            val++;
-        }
-        if (*val) {
-            const char *cur = getenv(key);
-            if (!cur || !*cur) {
-                setenv(key, val, 1);
-            }
-        }
-    }
-    fclose(fp);
-}
-
-static void es_init_locale(void) {
-    const char *lang = getenv("LANG");
-    const char *lc_all = getenv("LC_ALL");
-    const char *lc_ctype = getenv("LC_CTYPE");
-    if ((!lang || !*lang) && (!lc_all || !*lc_all)) {
-        es_load_locale_file(ES_LOCALE_FILE);
-        lang = getenv("LANG");
-        lc_all = getenv("LC_ALL");
-        lc_ctype = getenv("LC_CTYPE");
-    }
-    if ((!lc_all || !*lc_all) && (!lc_ctype || !*lc_ctype) &&
-        (!lang || !*lang || strcmp(lang, "C") == 0 || strcmp(lang, "POSIX") == 0)) {
-        setenv("LANG", ES_FALLBACK_LOCALE, 1);
-    }
-}
-
-static void es_trim_heap(void) {
-#ifdef __GLIBC__
-    malloc_trim(0);
-#endif
-}
-
-static char *es_ensure_buf(char **buf, size_t *cap, size_t need) {
-    if (*cap >= need && *buf) {
-        return *buf;
-    }
-    size_t ncap = *cap ? *cap : 4096;
-    while (ncap < need) {
-        ncap *= 2;
-    }
-    char *p = realloc(*buf, ncap);
-    if (!p) {
-        return *buf;
-    }
-    *buf = p;
-    *cap = ncap;
-    return p;
-}
-
-static void es_init_state(void) {
-    memset(&g_es, 0, sizeof(g_es));
-    es_init_locale();
-    g_es.last_status = ES_EXIT_OK;
-    g_es.next_job_id = 1;
-    g_es.highlight_enabled = ES_ENABLE_HIGHLIGHT;
-    g_es.autosuggest_enabled = ES_ENABLE_AUTOSUGGEST;
-    g_es.ls_icons_enabled = ES_ENABLE_LS_ICONS;
-    g_es.auto_ls_enabled = ES_ENABLE_AUTO_LS;
-    strncpy(g_es.prompt_fmt, ES_DEFAULT_PROMPT, sizeof(g_es.prompt_fmt) - 1);
-    strncpy(g_es.rprompt_fmt, ES_DEFAULT_RPROMPT, sizeof(g_es.rprompt_fmt) - 1);
-
-    const char *home = getenv("HOME");
-    if (!home || !*home) {
-        struct passwd *pw = getpwuid(getuid());
-        if (pw && pw->pw_dir) {
-            home = pw->pw_dir;
-            setenv("HOME", home, 1);
-        } else {
-            home = ".";
-        }
-    }
-
-    char tmp[ES_MAX_PATH];
-    snprintf(tmp, sizeof(tmp), "%s%s", home, ES_CONFIG_FILE);
-    g_es.config_path = strdup(tmp);
-    snprintf(tmp, sizeof(tmp), "%s%s", home, ES_CACHE_SUBDIR);
-    g_es.cache_path = strdup(tmp);
-    snprintf(tmp, sizeof(tmp), "%s%s", home, ES_HISTORY_FILE);
-    g_es.history_path = strdup(tmp);
-    snprintf(tmp, sizeof(tmp), "%s%s", home, ES_DIRS_FILE);
-    g_es.dirs_path = strdup(tmp);
-    g_es.script_dir = NULL;
-    char exe_buf[ES_MAX_PATH];
-    ssize_t elen = readlink("/proc/self/exe", exe_buf, sizeof(exe_buf) - 1);
-    if (elen > 0) {
-        exe_buf[elen] = '\0';
-        const char *cur_sh = getenv("SHELL");
-        if (!cur_sh || !*cur_sh) {
-            setenv("SHELL", exe_buf, 1);
-        }
-    }
-    const char *shlvl_s = getenv("SHLVL");
-    int shlvl = (shlvl_s && *shlvl_s) ? atoi(shlvl_s) : 0;
-    if (shlvl < 0) shlvl = 0;
-    char shlvl_buf[16];
-    snprintf(shlvl_buf, sizeof(shlvl_buf), "%d", shlvl + 1);
-    setenv("SHLVL", shlvl_buf, 1);
-}
-
-typedef struct {
-    char kind;
-    int flag;
-    int ready;
-    int pending;
-    int val;
-    unsigned int seq;
-    char *cwd;
-    char *key;
-    char *sug;
-    char *full;
-} es_probe_entry;
-
-static pthread_t g_probe_threads[ES_PROBE_WORKERS];
-static int g_probe_started = 0;
-static int g_probe_stop_flag = 0;
-static int g_probe_dirty = 0;
-static int g_probe_wake_wfd = -1;
-static int g_probe_req_fd = -1;
-static int g_probe_res_fd = -1;
-static pthread_mutex_t g_probe_mu = PTHREAD_MUTEX_INITIALIZER;
-static pthread_cond_t g_probe_cv = PTHREAD_COND_INITIALIZER;
-static es_probe_entry g_probe_cache[ES_PROBE_CACHE_SIZE];
-static unsigned int g_probe_seq = 0;
-
-static void es_probe_entry_free(es_probe_entry *e) {
-    free(e->cwd);
-    free(e->key);
-    free(e->sug);
-    free(e->full);
-    memset(e, 0, sizeof(*e));
-}
-
-static void es_probe_stop(void) {
-    if (g_probe_started) {
-        pthread_mutex_lock(&g_probe_mu);
-        g_probe_stop_flag = 1;
-        pthread_cond_broadcast(&g_probe_cv);
-        pthread_mutex_unlock(&g_probe_mu);
-        for (int i = 0; i < ES_PROBE_WORKERS; i++) {
-            pthread_join(g_probe_threads[i], NULL);
-        }
-        g_probe_started = 0;
-    }
-    pthread_mutex_lock(&g_probe_mu);
-    for (int i = 0; i < ES_PROBE_CACHE_SIZE; i++) {
-        es_probe_entry_free(&g_probe_cache[i]);
-    }
-    g_probe_dirty = 0;
-    g_probe_stop_flag = 0;
-    pthread_mutex_unlock(&g_probe_mu);
-    if (g_probe_wake_wfd >= 0) {
-        close(g_probe_wake_wfd);
-        g_probe_wake_wfd = -1;
-    }
-    g_probe_req_fd = -1;
-    if (g_probe_res_fd >= 0) {
-        close(g_probe_res_fd);
-        g_probe_res_fd = -1;
-    }
-    es_trim_heap();
-}
-
-static size_t es_utf8_prev(const char *buf, size_t pos) {
-    if (pos == 0) return 0;
-    size_t p = pos - 1;
-    while (p > 0 && ((unsigned char)buf[p] & 0xC0) == 0x80) p--;
-    return p;
-}
-
-static size_t es_utf8_next(const char *buf, size_t len, size_t pos) {
-    if (pos >= len) return len;
-    unsigned char c = (unsigned char)buf[pos];
-    size_t cl = 1;
-    if ((c & 0x80) == 0) cl = 1;
-    else if ((c & 0xE0) == 0xC0) cl = 2;
-    else if ((c & 0xF0) == 0xE0) cl = 3;
-    else if ((c & 0xF8) == 0xF0) cl = 4;
-    return (pos + cl <= len) ? pos + cl : len;
-}
-
-static int es_utf8_vis_prefix(const char *buf, size_t pos) {
-    int vis = 0;
-    for (size_t i = 0; i < pos && buf[i]; ) {
-        size_t step = 0;
-        unsigned int cp = es_utf8_cp_at(buf + i, pos - i, &step);
-        if (step == 0) break;
-        vis += es_cp_width(cp);
-        i += step;
-    }
-    return vis;
-}
-
-static int es_utf8_ci_prefix(const char *str, const char *prefix, size_t plen) {
-    return es_smart_prefix(str, prefix, plen);
-}
-
-static int es_needs_path_escape(unsigned char c) {
-    return c == ' ' || c == '\t' || c == '\'' || c == '"' || c == '\\' ||
-           c == '(' || c == ')' || c == '$' || c == '&' || c == ';' ||
-           c == '|' || c == '<' || c == '>' || c == '*' || c == '?' ||
-           c == '[' || c == ']';
-}
-
-static void es_escape_path_word(const char *src, char *dst, size_t dst_sz) {
-    size_t j = 0;
-    for (size_t i = 0; src[i] && j + 2 < dst_sz; i++) {
-        unsigned char c = (unsigned char)src[i];
-        if (es_needs_path_escape(c)) {
-            if (j + 3 >= dst_sz) break;
-            dst[j++] = '\\';
-        }
-        dst[j++] = (char)c;
-    }
-    dst[j] = '\0';
-}
-
-static int es_probe_classify_sync(const char *cwd, const char *word, int dirs_only) {
-    if (!word || !*word || word[0] == '-') {
-        return 0;
-    }
-    char expanded[ES_MAX_PATH];
-    const char *path = word;
-    if (word[0] == '~' && (word[1] == '\0' || word[1] == '/')) {
-        const char *home = getenv("HOME");
-        if (home) {
-            snprintf(expanded, sizeof(expanded), "%s%s", home, word + 1);
-            path = expanded;
-        }
-    } else if (word[0] != '/' && cwd && cwd[0]) {
-        snprintf(expanded, sizeof(expanded), "%s/%s", cwd, word);
-        path = expanded;
-    }
-    struct stat st;
-    if (stat(path, &st) == 0) {
-        if (S_ISDIR(st.st_mode)) return 1;
-        return dirs_only ? 0 : 2;
-    }
-    char dir[ES_MAX_PATH];
-    const char *slash = strrchr(path, '/');
-    const char *base = path;
-    if (slash) {
-        size_t dlen = (size_t)(slash - path);
-        if (dlen == 0) strcpy(dir, "/");
-        else if (dlen < sizeof(dir)) {
-            memcpy(dir, path, dlen);
-            dir[dlen] = '\0';
-        } else return 0;
-        base = slash + 1;
-    } else {
-        strcpy(dir, cwd && cwd[0] ? cwd : ".");
-    }
-    size_t blen = strlen(base);
-    if (blen == 0) return 0;
-    DIR *dp = opendir(dir);
-    if (!dp) return 0;
-    struct dirent *de;
-    int found = 0;
-    while ((de = readdir(dp)) != NULL) {
-        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
-        if (base[0] != '.' && de->d_name[0] == '.') continue;
-        if (es_utf8_ci_prefix(de->d_name, base, blen)) {
-            if (dirs_only) {
-                char full[ES_MAX_PATH];
-                if (strcmp(dir, "/") == 0) snprintf(full, sizeof(full), "/%s", de->d_name);
-                else snprintf(full, sizeof(full), "%s/%s", dir, de->d_name);
-                if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) {
-                    found = 1;
-                    break;
-                }
-            } else {
-                found = 1;
-                break;
-            }
-        }
-    }
-    closedir(dp);
-    return found ? 3 : 0;
-}
-
-static int es_cp_is_word(unsigned int cp) {
-    if ((cp >= 'a' && cp <= 'z') || (cp >= 'A' && cp <= 'Z') || (cp >= '0' && cp <= '9') || cp == '_') return 1;
-    if (cp >= 0x0400 && cp <= 0x04FF) return 1;
-    return 0;
-}
-
-static int es_match_rank(const char *hay, const char *needle, size_t nlen) {
-    if (!hay || !needle || nlen == 0) return 0;
-    size_t hlen = strlen(hay);
-    if (nlen > hlen) return 0;
-    int best = 0;
-    int prev_word = 0;
-    for (size_t i = 0; i + nlen <= hlen; ) {
-        if (es_smart_prefix(hay + i, needle, nlen)) {
-            int at_start = (i == 0);
-            int wb_before = (i == 0 || !prev_word);
-            int wb_after = 1;
-            if (i + nlen < hlen) {
-                size_t ns = 0;
-                unsigned int ncp = es_utf8_cp_at(hay + i + nlen, hlen - (i + nlen), &ns);
-                wb_after = !es_cp_is_word(ncp);
-            }
-            int tier = 5;
-            if (at_start && wb_after) tier = 1;
-            else if (at_start) tier = 2;
-            else if (wb_before && wb_after) tier = 3;
-            else if (wb_before) tier = 4;
-            int score = tier * 10000 + (int)(i < 9999 ? i : 9999);
-            if (best == 0 || score < best) best = score;
-        }
-        size_t step = 0;
-        unsigned int cp = es_utf8_cp_at(hay + i, hlen - i, &step);
-        if (step == 0) break;
-        prev_word = es_cp_is_word(cp);
-        i += step;
-    }
-    if (best > 0) return best;
-    char chay[ES_MAX_PATH];
-    char cneedle[ES_MAX_PATH];
-    size_t ch = 0, cn = 0;
-    for (size_t i = 0; i < hlen && ch + 5 < sizeof(chay); ) {
-        size_t step = 0;
-        unsigned int cp = es_utf8_cp_at(hay + i, hlen - i, &step);
-        if (step == 0) break;
-        if (es_cp_is_word(cp)) {
-            memcpy(chay + ch, hay + i, step);
-            ch += step;
-        }
-        i += step;
-    }
-    chay[ch] = '\0';
-    for (size_t i = 0; i < nlen && cn + 5 < sizeof(cneedle); ) {
-        size_t step = 0;
-        unsigned int cp = es_utf8_cp_at(needle + i, nlen - i, &step);
-        if (step == 0) break;
-        if (es_cp_is_word(cp)) {
-            memcpy(cneedle + cn, needle + i, step);
-            cn += step;
-        }
-        i += step;
-    }
-    cneedle[cn] = '\0';
-    if (cn > 0 && ch >= cn) {
-        for (size_t i = 0; i + cn <= ch; ) {
-            if (es_smart_prefix(chay + i, cneedle, cn)) {
-                return 60000 + (int)(i < 9999 ? i : 9999);
-            }
-            size_t step = 0;
-            es_utf8_cp_at(chay + i, ch - i, &step);
-            if (step == 0) break;
-            i += step;
-        }
-    }
-    return 0;
-}
-
-static int es_probe_suggest_sync(const char *cwd, const char *word, int only_dirs, char *out, size_t out_sz, char *out_full, size_t full_sz) {
-    out[0] = '\0';
-    if (out_full && full_sz > 0) out_full[0] = '\0';
-    size_t wlen = strlen(word);
-    if (wlen == 0 || wlen >= ES_MAX_PATH) return 0;
-    char dpath[ES_MAX_PATH];
-    const char *base = word;
-    const char *slash = strrchr(word, '/');
-    if (slash) {
-        size_t dlen = (size_t)(slash - word);
-        if (dlen == 0) {
-            strcpy(dpath, "/");
-        } else {
-            char disp_dir[ES_MAX_PATH];
-            if (dlen >= sizeof(disp_dir)) return 0;
-            memcpy(disp_dir, word, dlen);
-            disp_dir[dlen] = '\0';
-            if (disp_dir[0] == '~' && (disp_dir[1] == '\0' || disp_dir[1] == '/')) {
-                const char *home = getenv("HOME");
-                if (home) snprintf(dpath, sizeof(dpath), "%s%s", home, disp_dir + 1);
-                else snprintf(dpath, sizeof(dpath), "%s", disp_dir);
-            } else if (disp_dir[0] != '/' && cwd && cwd[0]) {
-                size_t clen = strlen(cwd);
-                if (clen + dlen + 2 > sizeof(dpath)) return 0;
-                memcpy(dpath, cwd, clen);
-                dpath[clen] = '/';
-                memcpy(dpath + clen + 1, disp_dir, dlen + 1);
-            } else {
-                snprintf(dpath, sizeof(dpath), "%s", disp_dir);
-            }
-        }
-        base = slash + 1;
-    } else {
-        snprintf(dpath, sizeof(dpath), "%s", cwd && cwd[0] ? cwd : ".");
-    }
-    size_t blen = strlen(base);
-    if (blen > 0) {
-        DIR *d = opendir(dpath);
-        if (d) {
-            struct dirent *de;
-            char best_name[ES_MAX_PATH];
-            int best_rank = 0;
-            int best_is_dir = 0;
-            int best_is_prefix = 0;
-            best_name[0] = '\0';
-            while ((de = readdir(d))) {
-                if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
-                int rank = es_match_rank(de->d_name, base, blen);
-                if (rank <= 0) continue;
-                int is_prefix = es_utf8_ci_prefix(de->d_name, base, blen) && strlen(de->d_name) > blen;
-                if (best_rank > 0 && rank >= best_rank) continue;
-                char full[ES_MAX_PATH];
-                struct stat st;
-                int is_dir = 0;
-                snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
-                if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) is_dir = 1;
-                if (only_dirs && !is_dir) continue;
-                best_rank = rank;
-                best_is_dir = is_dir;
-                best_is_prefix = is_prefix;
-                snprintf(best_name, sizeof(best_name), "%s", de->d_name);
-                if (rank == 10000) break;
-            }
-            closedir(d);
-            if (best_rank > 0) {
-                char fesc[ES_MAX_SUGGEST - 8];
-                es_escape_path_word(best_name, fesc, sizeof(fesc));
-                if (best_is_prefix) {
-                    char esc[ES_MAX_SUGGEST - 2];
-                    es_escape_path_word(best_name + blen, esc, sizeof(esc));
-                    snprintf(out, out_sz, "%s%s", esc, best_is_dir ? "/" : "");
-                } else {
-                    snprintf(out, out_sz, " -> %s%s", fesc, best_is_dir ? "/" : "");
-                }
-                if (out_full && full_sz > 0) {
-                    snprintf(out_full, full_sz, "%s%s", fesc, best_is_dir ? "/" : "");
-                }
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-static void *es_probe_thread_main(void *arg) {
-    (void)arg;
-    while (1) {
-        int idx = -1;
-        char kind = 0;
-        int flag = 0;
-        unsigned int seq = 0;
-        char *cwd = NULL;
-        char *word = NULL;
-
-        pthread_mutex_lock(&g_probe_mu);
-        while (!g_probe_stop_flag) {
-            for (int i = 0; i < ES_PROBE_CACHE_SIZE; i++) {
-                if (g_probe_cache[i].kind != 0 && g_probe_cache[i].pending == 1) {
-                    idx = i;
-                    break;
-                }
-            }
-            if (idx >= 0) break;
-            pthread_cond_wait(&g_probe_cv, &g_probe_mu);
-        }
-        if (g_probe_stop_flag || idx < 0) {
-            pthread_mutex_unlock(&g_probe_mu);
-            break;
-        }
-        es_probe_entry *e = &g_probe_cache[idx];
-        e->pending = 2;
-        kind = e->kind;
-        flag = e->flag;
-        seq = e->seq;
-        cwd = e->cwd ? strdup(e->cwd) : strdup("");
-        word = e->key ? strdup(e->key) : strdup("");
-        pthread_mutex_unlock(&g_probe_mu);
-
-        int val = 0;
-        char sug[ES_MAX_SUGGEST];
-        char full[ES_MAX_SUGGEST];
-        sug[0] = '\0';
-        full[0] = '\0';
-        if (cwd && word && word[0]) {
-            if (kind == 'C') {
-                val = es_probe_classify_sync(cwd, word, flag);
-            } else if (kind == 'S') {
-                if (es_probe_suggest_sync(cwd, word, flag, sug, sizeof(sug), full, sizeof(full)) && sug[0]) {
-                    val = 1;
-                }
-            } else if (kind == 'X') {
-                char pbuf[ES_MAX_PATH];
-                const char *p = word;
-                if (word[0] != '/' && cwd[0]) {
-                    snprintf(pbuf, sizeof(pbuf), "%s/%s", cwd, word);
-                    p = pbuf;
-                }
-                val = (access(p, X_OK) == 0) ? 1 : 0;
-            }
-        }
-        free(cwd);
-        free(word);
-
-        int notify = 0;
-        pthread_mutex_lock(&g_probe_mu);
-        if (!g_probe_stop_flag && g_probe_cache[idx].seq == seq && g_probe_cache[idx].kind == kind) {
-            es_probe_entry *dst = &g_probe_cache[idx];
-            dst->val = val;
-            if (kind == 'S') {
-                free(dst->sug);
-                free(dst->full);
-                dst->sug = sug[0] ? strdup(sug) : NULL;
-                dst->full = full[0] ? strdup(full) : NULL;
-            }
-            dst->pending = 0;
-            dst->ready = 1;
-            g_probe_dirty = 1;
-            notify = 1;
-        }
-        pthread_mutex_unlock(&g_probe_mu);
-
-        if (notify && g_probe_wake_wfd >= 0) {
-            char b = '1';
-            ssize_t w = write(g_probe_wake_wfd, &b, 1);
-            (void)w;
-        }
-    }
-    return NULL;
-}
-
-static void es_probe_start(void) {
-    if (g_probe_started) {
-        return;
-    }
-    int fds[2];
-    if (pipe(fds) != 0) return;
-    fcntl(fds[0], F_SETFL, O_NONBLOCK);
-    fcntl(fds[1], F_SETFL, O_NONBLOCK);
-    fcntl(fds[0], F_SETFD, FD_CLOEXEC);
-    fcntl(fds[1], F_SETFD, FD_CLOEXEC);
-    g_probe_res_fd = fds[0];
-    g_probe_wake_wfd = fds[1];
-    g_probe_req_fd = fds[1];
-    g_probe_stop_flag = 0;
-    g_probe_dirty = 0;
-
-    pthread_attr_t attr;
-    pthread_attr_init(&attr);
-    pthread_attr_setstacksize(&attr, ES_PROBE_STACK_SIZE);
-    int created = 0;
-    for (int i = 0; i < ES_PROBE_WORKERS; i++) {
-        if (pthread_create(&g_probe_threads[i], &attr, es_probe_thread_main, NULL) == 0) {
-            created++;
-        }
-    }
-    pthread_attr_destroy(&attr);
-    if (created == ES_PROBE_WORKERS) {
-        g_probe_started = 1;
-    } else {
-        pthread_mutex_lock(&g_probe_mu);
-        g_probe_stop_flag = 1;
-        pthread_cond_broadcast(&g_probe_cv);
-        pthread_mutex_unlock(&g_probe_mu);
-        for (int i = 0; i < created; i++) {
-            pthread_join(g_probe_threads[i], NULL);
-        }
-        close(fds[0]);
-        close(fds[1]);
-        g_probe_res_fd = -1;
-        g_probe_wake_wfd = -1;
-        g_probe_req_fd = -1;
-    }
-}
-
-static es_probe_entry *es_probe_slot_locked(char kind, int flag, const char *cwd, const char *word) {
-    int free_idx = -1;
-    int oldest_idx = 0;
-    unsigned int oldest_seq = (unsigned int)-1;
-    for (int i = 0; i < ES_PROBE_CACHE_SIZE; i++) {
-        es_probe_entry *e = &g_probe_cache[i];
-        if (e->kind == kind && e->flag == flag &&
-            e->key && strcmp(e->key, word) == 0 &&
-            e->cwd && strcmp(e->cwd, cwd) == 0) {
-            e->seq = ++g_probe_seq;
-            return e;
-        }
-        if (e->kind == 0 && free_idx < 0) free_idx = i;
-        if (e->pending != 2 && e->seq < oldest_seq) {
-            oldest_seq = e->seq;
-            oldest_idx = i;
-        }
-    }
-    int idx = free_idx >= 0 ? free_idx : oldest_idx;
-    es_probe_entry *e = &g_probe_cache[idx];
-    es_probe_entry_free(e);
-    e->kind = kind;
-    e->flag = flag;
-    e->seq = ++g_probe_seq;
-    e->cwd = strdup(cwd ? cwd : "");
-    e->key = strdup(word ? word : "");
-    return e;
-}
-
-static void es_write_all(int fd, const char *buf, size_t n) {
-    size_t off = 0;
-    while (off < n) {
-        ssize_t w = write(fd, buf + off, n - off);
-        if (w < 0) {
-            if (errno == EINTR) continue;
-            break;
-        }
-        if (w == 0) break;
-        off += (size_t)w;
-    }
-}
-
-static int es_probe_query(char kind, int flag, const char *word, int *out_val, char *out_sug, size_t sug_sz, char *out_full, size_t full_sz) {
-    if (!g_es.interactive || !word || !word[0]) {
-        return 0;
-    }
-    if (!g_probe_started) {
-        es_probe_start();
-        if (!g_probe_started) {
-            return 0;
-        }
-    }
-    char cwd[ES_MAX_PATH];
-    if (!getcwd(cwd, sizeof(cwd))) cwd[0] = '\0';
-    int ret = 0;
-    int wake = 0;
-    pthread_mutex_lock(&g_probe_mu);
-    es_probe_entry *e = es_probe_slot_locked(kind, flag, cwd, word);
-    if (e->ready) {
-        if (out_val) *out_val = e->val;
-        if (out_sug && sug_sz > 0) snprintf(out_sug, sug_sz, "%s", e->sug ? e->sug : "");
-        if (out_full && full_sz > 0) snprintf(out_full, full_sz, "%s", e->full ? e->full : "");
-        ret = 1;
-    } else if (!e->pending) {
-        e->pending = 1;
-        wake = 1;
-    }
-    if (wake) {
-        pthread_cond_signal(&g_probe_cv);
-    }
-    pthread_mutex_unlock(&g_probe_mu);
-    return ret;
-}
-
-static int es_probe_drain(void) {
-    if (g_probe_res_fd < 0) return 0;
-    char tmp[64];
-    while (read(g_probe_res_fd, tmp, sizeof(tmp)) > 0) {
-    }
-    int updated = 0;
-    pthread_mutex_lock(&g_probe_mu);
-    if (g_probe_dirty) {
-        updated = 1;
-        g_probe_dirty = 0;
-    }
-    pthread_mutex_unlock(&g_probe_mu);
-    return updated;
-}
-
-static void es_free_state(void) {
-    for (int i = 0; i < g_es.history_count; i++) {
-        free(g_es.history[i]);
-        free(g_es.hist_cwd[i]);
-    }
-    for (int i = 0; i < g_es.alias_count; i++) {
-        free(g_es.aliases[i].name);
-        free(g_es.aliases[i].value);
-    }
-    for (int i = 0; i < g_es.var_count; i++) {
-        free(g_es.vars[i].name);
-        free(g_es.vars[i].value);
-    }
-    for (int i = 0; i < g_es.func_count; i++) {
-        free(g_es.funcs[i].name);
-        free(g_es.funcs[i].body);
-    }
-    for (int i = 0; i < g_es.bind_count; i++) {
-        free(g_es.binds[i].spec);
-        free(g_es.binds[i].cmd);
-    }
-    for (int i = 0; i < g_es.dir_count; i++) {
-        free(g_es.dirs[i].path);
-    }
-    for (int i = 0; i < ES_MAX_JOBS; i++) {
-        free(g_es.jobs[i].cmd);
-    }
-    for (int i = 0; i < g_es.watched_count; i++) {
-        free(g_es.watched[i].path);
-    }
-    free(g_es.config_path);
-    free(g_es.cache_path);
-    free(g_es.history_path);
-    free(g_es.dirs_path);
-    free(g_es.script_dir);
-    free(g_es.render_out);
-    free(g_es.render_hl);
-    es_probe_stop();
-}
-
-static char *g_dir_stack[64];
-static int g_dir_stack_count = 0;
-
-static void es_print_help(void) {
-    printf("%s (%s) - interactive shell\n\n", ES_NAME, ES_FULL_NAME);
-
-    printf("USAGE:\n");
-    printf("  %s                              Start interactive shell session\n", ES_NAME);
-    printf("  %s -c <command...>              Execute command string\n", ES_NAME);
-    printf("  %s <script> [args...]           Execute script file\n", ES_NAME);
-    printf("  %s -h, --help                   Show this help screen\n", ES_NAME);
-    printf("\n");
-
-    printf("FILES:\n");
-    printf("  Config:                         ~%s\n", ES_CONFIG_FILE);
-    printf("  History:                        ~%s\n", ES_HISTORY_FILE);
-    printf("  Directory frecency:             ~%s\n", ES_DIRS_FILE);
-    printf("\n");
-
-    printf("SYNTAX & FLOW:\n");
-    printf("  set name = value                Assign shell variable (also: set name value)\n");
-    printf("  set -x name = value             Assign and export variable\n");
-    printf("  name=value                      Bash-style assignment\n");
-    printf("  VAR=val cmd [args]              Temporary env var for a single command\n");
-    printf("  export name = value             Export variable\n");
-    printf("  unset name                      Remove variable\n");
-    printf("  $name, ${name}, ${name:-d}      Expand variable / default value\n");
-    printf("  $?, $status, $$, $#, $@         Exit status, PID, arg count, all args\n");
-    printf("  $(cmd), $((expr))               Command substitution, arithmetic\n");
-    printf("  fn greet; echo $1; end          Define function (also: function, func() {})\n");
-    printf("  if cond; ...; else; ...; end    Conditional (also: elif, fi)\n");
-    printf("  for x in a b; ...; end          Loop (also: for ((i=0;i<5;i++)), do/done)\n");
-    printf("  while cond; ...; end            While/until loop (also: do/done)\n");
-    printf("  case $x in pat) ... ;; esac     Pattern matching\n");
-    printf("  |, &&, ||, ;, &, >, >>, <, 2>, 2>&1, *, ?, ~, #\n\n");
-
-    printf("IMPORTANT COMMANDS & EXAMPLES:\n");
-    printf("  check [prompt]                  Prompt on stderr and read line into $REPLY\n");
-    printf("                                  Example: check \"Name: \"; echo \"Hi $REPLY\"\n");
-    printf("                                  Example: set ans = $(check \"Continue? \")\n");
-    printf("  read [-r] [-p prompt] [var]     Read line from stdin into var (default: REPLY)\n");
-    printf("                                  Example: read -r -p \"Token: \" tok\n");
-    printf("  echo [-n] [-e] [-E] [-s]        Print args (-e enables \\n, \\t, \\xHH, \\e, \\c)\n");
-    printf("                                  Example: echo -e \"line1\\nline2\"\n");
-    printf("  printf [-v var] fmt [args]      Formatted output (%%s, %%d, %%x, %%f, escapes)\n");
-    printf("                                  Example: printf -v msg \"0x%%02x\\n\" 255\n");
-    printf("  test / [ expr ]                 File/string/int checks (-f,-d,-L,-r,-w,-x,-s,=,-eq)\n");
-    printf("                                  Example: [ -f config.txt ] && echo ok\n");
-    printf("  command [-v|-V|-p] cmd          Run external command bypassing aliases/functions\n");
-    printf("                                  Example: command -v ls\n");
-    printf("  cd / z <query>                  Change directory or jump by frecency\n");
-    printf("                                  Example: z proj\n");
-    printf("  ls [-l] [-a] [-1] [path]        List directory entries with icons and colors\n");
-    printf("  source / . <file>               Execute file in current shell context\n");
-    printf("  include <file...>               Include file relative to current script dir\n");
-    printf("  alias name = \"cmd\"              Create alias (unalias name to remove)\n");
-    printf("  abbr [name value]               Manage command abbreviations\n");
-    printf("  bind <key> \"cmd\"                Bind key sequence (e.g. bind alt-e \"nvim\")\n");
-    printf("  has <cmd...>                    Exit 0 if cmd/builtin/alias/function exists\n");
-    printf("                                  Example: has git && git status\n");
-    printf("  exists <var...>                 Exit 0 if variable is set and non-empty\n");
-    printf("                                  Example: exists NVIM && echo \"in nvim\"\n");
-    printf("  is_interactive                  Exit 0 in interactive session\n");
-    printf("  type / which <cmd...>           Show command type or path in $PATH\n");
-    printf("  jobs / fg / bg / disown         Manage background jobs\n");
-    printf("  set_color <color>               Set terminal output color\n");
-    printf("  functions, count, return        Inspect functions, count args, return status\n");
-    printf("  ulimit [-H|-S] [-a|-c|-d|-e|-f|-l|-m|-n|-p|-q|-r|-s|-t|-u|-v|-x] [val]\n");
-    printf("                                  Display or modify resource limits\n");
-    printf("                                  Example: ulimit -e; ulimit -n 4096\n");
-    printf("  umask [-S] [mode]               Display or set file creation mask\n");
-    printf("  eval / exec / builtin / wait    Evaluate, replace, run builtin, wait PID/job\n");
-    printf("  kill [-l|-SIG] pid|%%job         Send signal to process or job\n");
-    printf("  pushd / popd / dirs             Manage directory stack\n");
-    printf("  shift [n], hash [-r], :         Shift args, cache stub, no-op true\n");
-    printf("  env, history, clear, pwd, true, false, exit, help\n\n");
-
-    printf("PROMPT TOKENS:\n");
-    printf("  {token} or {token:color}        Example: {user:red} {dir:blue} {sym} \n");
-    printf("  Tokens:                         user, host, dir, git, sym\n");
-    printf("  Colors:                         red, green, yellow, blue, magenta, cyan,\n");
-    printf("                                  white, gray, bold, dim, normal, reset\n");
-    printf("\n");
-
-    printf("KEYBINDINGS:\n");
-    printf("  Ctrl+A / Home                   Start of line\n");
-    printf("  Ctrl+E / End                    End of line\n");
-    printf("  Ctrl+B / Left, Ctrl+F / Right   Move char / accept autosuggestion\n");
-    printf("  Ctrl+Left / Ctrl+Right          Jump previous / next word\n");
-    printf("  Ctrl+R                          Interactive history search\n");
-    printf("  Ctrl+V                          Paste from clipboard\n");
-    printf("  Ctrl+U / Ctrl+K                 Kill to start / end of line\n");
-    printf("  Ctrl+W / Ctrl+Backspace         Delete word backward\n");
-    printf("  Ctrl+D                          Delete char / exit on empty line\n");
-    printf("  Ctrl+L                          Clear screen and redraw\n");
-    printf("  Ctrl+C                          Clear current line\n");
-    printf("  Ctrl+P / Up, Ctrl+N / Down      History navigation\n");
-    printf("  Tab                             Completion menu\n");
-}
-
-static void es_create_default_config(void) {
-    ensure_dirs();
-    FILE *fp = fopen(g_es.config_path, "w");
-    if (!fp) {
-        return;
-    }
-    fprintf(fp, "set prompt = \"{user:red} {dir:blue} {sym} \"\n");
-    fprintf(fp, "set rprompt = \"{git:yellow}\"\n");
-    fprintf(fp, "set highlight = 1\n");
-    fprintf(fp, "set autosuggest = 1\n");
-    fprintf(fp, "set ls_icons = 1\n");
-    fprintf(fp, "alias ll = \"ls -la\"\n");
-    fprintf(fp, "alias la = \"ls -a\"\n");
-    fprintf(fp, "if is_interactive\n");
-    fprintf(fp, "  if exists NVIM\n");
-    fprintf(fp, "    clear\n");
-    fprintf(fp, "  else\n");
-    fprintf(fp, "    clear\n");
-    fprintf(fp, "    if has fastfetch\n");
-    fprintf(fp, "      fastfetch\n");
-    fprintf(fp, "      echo \"\"\n");
-    fprintf(fp, "    end\n");
-    fprintf(fp, "  end\n");
-    fprintf(fp, "end\n");
-    fclose(fp);
-}
-
-static long es_stat_mtime_nsec(const struct stat *st);
-
-static int es_cwd_eq(const char *a, const char *b) {
-    if (!a || !b) {
-        return 0;
-    }
-    size_t la = strlen(a);
-    size_t lb = strlen(b);
-    while (la > 1 && a[la - 1] == '/') {
-        la--;
-    }
-    while (lb > 1 && b[lb - 1] == '/') {
-        lb--;
-    }
-    if (la != lb) {
-        return 0;
-    }
-    return strncmp(a, b, la) == 0;
-}
-
-static void es_history_remove_at(int idx) {
-    if (idx < 0 || idx >= g_es.history_count) {
-        return;
-    }
-    free(g_es.history[idx]);
-    free(g_es.hist_cwd[idx]);
-    int tail = g_es.history_count - 1 - idx;
-    if (tail > 0) {
-        memmove(&g_es.history[idx], &g_es.history[idx + 1], sizeof(char *) * (size_t)tail);
-        memmove(&g_es.hist_cwd[idx], &g_es.hist_cwd[idx + 1], sizeof(char *) * (size_t)tail);
-        memmove(&g_es.hist_ts[idx], &g_es.hist_ts[idx + 1], sizeof(long) * (size_t)tail);
-    }
-    g_es.history_count--;
-}
-
-static void es_history_sort(void) {
-    for (int i = 1; i < g_es.history_count; i++) {
-        char *cmd = g_es.history[i];
-        char *cwd = g_es.hist_cwd[i];
-        long ts = g_es.hist_ts[i];
-        int j = i - 1;
-        while (j >= 0 && g_es.hist_ts[j] > ts) {
-            g_es.history[j + 1] = g_es.history[j];
-            g_es.hist_cwd[j + 1] = g_es.hist_cwd[j];
-            g_es.hist_ts[j + 1] = g_es.hist_ts[j];
-            j--;
-        }
-        g_es.history[j + 1] = cmd;
-        g_es.hist_cwd[j + 1] = cwd;
-        g_es.hist_ts[j + 1] = ts;
-    }
-}
-
-static void es_history_add_impl(const char *line, const char *cwd, long ts, int is_merge) {
-    if (!line || !*line) {
-        return;
-    }
-    const char *same_cwd = (cwd && cwd[0]) ? cwd : NULL;
-    long norm_ts = (ts > 0) ? ts : 0;
-    if (is_merge && !same_cwd && norm_ts == 0) {
-        for (int i = g_es.history_count - 1; i >= 0; i--) {
-            if (strcmp(g_es.history[i], line) == 0) {
-                return;
-            }
-        }
-    }
-    for (int i = g_es.history_count - 1; i >= 0; i--) {
-        if (strcmp(g_es.history[i], line) == 0) {
-            int cwd_match = (!same_cwd && !g_es.hist_cwd[i]) ||
-                            (same_cwd && g_es.hist_cwd[i] && es_cwd_eq(g_es.hist_cwd[i], same_cwd));
-            if (cwd_match) {
-                if (is_merge) {
-                    if (norm_ts > g_es.hist_ts[i]) {
-                        g_es.hist_ts[i] = norm_ts;
-                    }
-                    return;
-                }
-                char *keep_cmd = g_es.history[i];
-                char *keep_cwd = g_es.hist_cwd[i];
-                long keep_ts = (norm_ts > g_es.hist_ts[i]) ? norm_ts : g_es.hist_ts[i];
-                if (same_cwd && (!keep_cwd || strcmp(keep_cwd, same_cwd) != 0)) {
-                    free(keep_cwd);
-                    keep_cwd = strdup(same_cwd);
-                }
-                if (i < g_es.history_count - 1) {
-                    int tail = g_es.history_count - 1 - i;
-                    memmove(&g_es.history[i], &g_es.history[i + 1], sizeof(char *) * (size_t)tail);
-                    memmove(&g_es.hist_cwd[i], &g_es.hist_cwd[i + 1], sizeof(char *) * (size_t)tail);
-                    memmove(&g_es.hist_ts[i], &g_es.hist_ts[i + 1], sizeof(long) * (size_t)tail);
-                }
-                int last = g_es.history_count - 1;
-                g_es.history[last] = keep_cmd;
-                g_es.hist_cwd[last] = keep_cwd;
-                g_es.hist_ts[last] = keep_ts;
-                return;
-            }
-        }
-    }
-    if (!is_merge && same_cwd) {
-        for (int i = g_es.history_count - 1; i >= 0; i--) {
-            if (!g_es.hist_cwd[i] && g_es.hist_ts[i] == 0 && strcmp(g_es.history[i], line) == 0) {
-                es_history_remove_at(i);
-            }
-        }
-    }
-    if (g_es.history_count >= ES_MAX_HISTORY) {
-        int evict_idx = 0;
-        long oldest_ts = g_es.hist_ts[0];
-        for (int i = 1; i < g_es.history_count; i++) {
-            if (g_es.hist_ts[i] < oldest_ts) {
-                oldest_ts = g_es.hist_ts[i];
-                evict_idx = i;
-            }
-        }
-        if (is_merge && norm_ts <= oldest_ts) {
-            return;
-        }
-        es_history_remove_at(evict_idx);
-    }
-    int idx = g_es.history_count++;
-    g_es.history[idx] = strdup(line);
-    g_es.hist_cwd[idx] = same_cwd ? strdup(same_cwd) : NULL;
-    g_es.hist_ts[idx] = norm_ts;
-}
-
-static void es_history_add_ex(const char *line, const char *cwd, long ts) {
-    es_history_add_impl(line, cwd, ts, 0);
-}
-
-static void es_history_add_cwd(const char *line, const char *cwd) {
-    es_history_add_ex(line, cwd, (long)time(NULL));
-}
-
-static void es_history_add(const char *line) {
-    char cwd[ES_MAX_PATH];
-    if (getcwd(cwd, sizeof(cwd))) {
-        es_history_add_cwd(line, cwd);
-    } else {
-        es_history_add_cwd(line, NULL);
-    }
-}
-
-static void es_record_history_stat(void) {
-    struct stat st;
-    if (g_es.history_path && stat(g_es.history_path, &st) == 0) {
-        g_es.hist_mtime = st.st_mtime;
-        g_es.hist_mtime_nsec = es_stat_mtime_nsec(&st);
-        g_es.hist_size = st.st_size;
-    }
-}
-
-static void es_load_history_merge(int clear_first) {
-    if (!g_es.history_path || !g_es.history_path[0]) {
-        return;
-    }
-    FILE *fp = fopen(g_es.history_path, "r");
-    if (!fp) {
-        return;
-    }
-    if (clear_first) {
-        for (int i = 0; i < g_es.history_count; i++) {
-            free(g_es.history[i]);
-            free(g_es.hist_cwd[i]);
-            g_es.history[i] = NULL;
-            g_es.hist_cwd[i] = NULL;
-            g_es.hist_ts[i] = 0;
-        }
-        g_es.history_count = 0;
-    }
-    char line[ES_MAX_LINE + ES_MAX_PATH + 64];
-    while (fgets(line, sizeof(line), fp)) {
-        size_t len = strlen(line);
-        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
-            line[--len] = '\0';
-        }
-        if (len == 0) continue;
-        if (line[0] == '\x1f') {
-            char *s1 = line + 1;
-            char *s2 = strchr(s1, '\x1f');
-            if (s2) {
-                *s2 = '\0';
-                char *s3 = strchr(s2 + 1, '\x1f');
-                if (s3) {
-                    *s3 = '\0';
-                    long ts = atol(s1);
-                    const char *cwd = (s2 + 1);
-                    const char *cmd = (s3 + 1);
-                    if (cmd[0]) {
-                        es_history_add_impl(cmd, cwd[0] ? cwd : NULL, ts, 1);
-                    }
-                    continue;
-                }
-            }
-        }
-        es_history_add_impl(line, NULL, 0, 1);
-    }
-    fclose(fp);
-    es_history_sort();
-    es_record_history_stat();
-}
-
-static void es_load_history(void) {
-    es_load_history_merge(1);
-}
-
-static void es_maybe_sync_history(void) {
-    struct stat st;
-    if (!g_es.history_path || stat(g_es.history_path, &st) != 0) {
-        return;
-    }
-    long nsec = es_stat_mtime_nsec(&st);
-    if (st.st_mtime != g_es.hist_mtime || nsec != g_es.hist_mtime_nsec || st.st_size != g_es.hist_size) {
-        es_load_history_merge(0);
-    }
-}
-
-static void es_save_history(void) {
-    ensure_dirs();
-    char tmp_path[ES_MAX_PATH + 32];
-    snprintf(tmp_path, sizeof(tmp_path), "%s.tmp.%ld", g_es.history_path, (long)getpid());
-    FILE *fp = fopen(tmp_path, "w");
-    if (!fp) {
-        return;
-    }
-    for (int i = 0; i < g_es.history_count; i++) {
-        fprintf(fp, "\x1f%ld\x1f%s\x1f%s\n",
-                g_es.hist_ts[i],
-                g_es.hist_cwd[i] ? g_es.hist_cwd[i] : "",
-                g_es.history[i]);
-    }
-    if (fflush(fp) != 0 || fclose(fp) != 0) {
-        unlink(tmp_path);
-        return;
-    }
-    if (rename(tmp_path, g_es.history_path) != 0) {
-        unlink(tmp_path);
-        return;
-    }
-    es_record_history_stat();
-}
-
-static void es_load_dirs(void) {
-    FILE *fp = fopen(g_es.dirs_path, "r");
-    if (!fp) {
-        return;
-    }
-    char line[ES_MAX_PATH + 64];
-    while (fgets(line, sizeof(line), fp) && g_es.dir_count < ES_MAX_DIRS) {
-        size_t len = strlen(line);
-        while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
-            line[--len] = '\0';
-        }
-        char *t1 = strchr(line, '\t');
-        if (!t1) {
-            continue;
-        }
-        *t1 = '\0';
-        char *t2 = strchr(t1 + 1, '\t');
-        if (!t2) {
-            continue;
-        }
-        *t2 = '\0';
-        es_dir_entry *e = &g_es.dirs[g_es.dir_count++];
-        e->score = atoi(line);
-        e->last_ts = atol(t1 + 1);
-        e->path = strdup(t2 + 1);
-    }
-    fclose(fp);
-}
-
-static void es_save_dirs(void) {
-    ensure_dirs();
-    FILE *fp = fopen(g_es.dirs_path, "w");
-    if (!fp) {
-        return;
-    }
-    for (int i = 0; i < g_es.dir_count; i++) {
-        fprintf(fp, "%d\t%ld\t%s\n", g_es.dirs[i].score, g_es.dirs[i].last_ts, g_es.dirs[i].path);
-    }
-    fclose(fp);
-}
-
-static void es_record_dir(const char *path) {
-    if (!path || !*path) {
-        return;
-    }
-    long now = (long)time(NULL);
-    for (int i = 0; i < g_es.dir_count; i++) {
-        if (strcmp(g_es.dirs[i].path, path) == 0) {
-            g_es.dirs[i].score++;
-            g_es.dirs[i].last_ts = now;
-            es_save_dirs();
-            return;
-        }
-    }
-    if (g_es.dir_count < ES_MAX_DIRS) {
-        es_dir_entry *e = &g_es.dirs[g_es.dir_count++];
-        e->path = strdup(path);
-        e->score = 1;
-        e->last_ts = now;
-        es_save_dirs();
-    }
-}
-
-static int es_cp_is_upper(unsigned int cp) {
-    return (cp >= 'A' && cp <= 'Z') || (cp >= 0x0410 && cp <= 0x042F) || cp == 0x0401;
-}
-
-static unsigned int es_cp_lower(unsigned int cp) {
-    if (cp >= 'A' && cp <= 'Z') return cp + 32;
-    if (cp >= 0x0410 && cp <= 0x042F) return cp + 0x20;
-    if (cp == 0x0401) return 0x0451;
-    return cp;
-}
-
-static int es_has_upper(const char *s, size_t len) {
-    for (size_t i = 0; i < len && s[i]; ) {
-        size_t step = 0;
-        unsigned int cp = es_utf8_cp_at(s + i, len - i, &step);
-        if (step == 0) break;
-        if (es_cp_is_upper(cp)) return 1;
-        i += step;
-    }
-    return 0;
-}
-
-static int es_smart_prefix(const char *str, const char *prefix, size_t plen) {
-    if (plen == 0) return 1;
-    if (!str) return 0;
-    int cs = es_has_upper(prefix, plen);
-    size_t si = 0, pi = 0;
-    size_t slen = strlen(str);
-    while (pi < plen) {
-        if (si >= slen) return 0;
-        size_t sstep = 0, pstep = 0;
-        unsigned int sc = es_utf8_cp_at(str + si, slen - si, &sstep);
-        unsigned int pc = es_utf8_cp_at(prefix + pi, plen - pi, &pstep);
-        if (sstep == 0 || pstep == 0) return 0;
-        if (!cs) {
-            sc = es_cp_lower(sc);
-            pc = es_cp_lower(pc);
-        }
-        if (sc != pc) return 0;
-        si += sstep;
-        pi += pstep;
-    }
-    return 1;
-}
-
-static int es_smart_eq(const char *a, const char *query) {
-    if (!a || !query) return 0;
-    size_t qlen = strlen(query);
-    if (!es_has_upper(query, qlen)) {
-        return es_smart_prefix(a, query, qlen) && strlen(a) == qlen;
-    }
-    return strcmp(a, query) == 0;
-}
-
-static int ci_contains(const char *hay, const char *needle) {
-    if (!needle || !*needle) {
-        return 1;
-    }
-    if (!hay || !*hay) {
-        return 0;
-    }
-    size_t nlen = strlen(needle);
-    size_t hlen = strlen(hay);
-    int cs = es_has_upper(needle, nlen);
-    for (size_t i = 0; i < hlen; ) {
-        size_t si = i, pi = 0;
-        int match = 1;
-        while (pi < nlen) {
-            if (si >= hlen) { match = 0; break; }
-            size_t sstep = 0, pstep = 0;
-            unsigned int sc = es_utf8_cp_at(hay + si, hlen - si, &sstep);
-            unsigned int pc = es_utf8_cp_at(needle + pi, nlen - pi, &pstep);
-            if (sstep == 0 || pstep == 0) { match = 0; break; }
-            if (!cs) {
-                sc = es_cp_lower(sc);
-                pc = es_cp_lower(pc);
-            }
-            if (sc != pc) { match = 0; break; }
-            si += sstep;
-            pi += pstep;
-        }
-        if (match) return 1;
-        size_t step = 0;
-        es_utf8_cp_at(hay + i, hlen - i, &step);
-        if (step == 0) break;
-        i += step;
-    }
-    return 0;
-}
-
-static const char *es_path_basename(const char *path) {
-    if (!path || !*path) {
-        return "";
-    }
-    size_t plen = strlen(path);
-    while (plen > 1 && path[plen - 1] == '/') {
-        plen--;
-    }
-    const char *slash = NULL;
-    for (size_t i = 0; i < plen; i++) {
-        if (path[i] == '/') {
-            slash = path + i;
-        }
-    }
-    return slash ? slash + 1 : path;
-}
-
-static const char *es_find_dir(const char *query) {
-    if (!query || !*query) {
-        return NULL;
-    }
-    long now = (long)time(NULL);
-    double best_rank = -1.0;
-    const char *best_path = NULL;
-    int has_slash = strchr(query, '/') != NULL;
-    size_t qlen = strlen(query);
-    char cwd[ES_MAX_PATH] = "";
-    if (!getcwd(cwd, sizeof(cwd))) {
-        cwd[0] = '\0';
-    }
-    for (int i = 0; i < g_es.dir_count; i++) {
-        es_dir_entry *e = &g_es.dirs[i];
-        if (strcmp(e->path, cwd) == 0) {
-            continue;
-        }
-        const char *base = es_path_basename(e->path);
-        if (has_slash) {
-            if (!ci_contains(e->path, query)) {
-                continue;
-            }
-        } else {
-            if (!*base || !ci_contains(base, query)) {
-                continue;
-            }
-        }
-        struct stat st;
-        if (stat(e->path, &st) != 0 || !S_ISDIR(st.st_mode)) {
-            continue;
-        }
-        long age = now - e->last_ts;
-        double recency = age < 3600 ? 4.0 : (age < 86400 ? 2.0 : (age < 604800 ? 1.5 : 1.0));
-        double bonus = 1.0;
-        if (es_smart_eq(base, query)) {
-            bonus = 4.0;
-        } else if (es_smart_prefix(base, query, qlen)) {
-            bonus = 2.0;
-        }
-        double rank = (double)e->score * recency * bonus;
-        if (rank > best_rank) {
-            best_rank = rank;
-            best_path = e->path;
-        }
-    }
-    return best_path;
-}
-
-static char *es_get_var(const char *name) {
-    if (!name || !*name) {
-        return NULL;
-    }
-    for (int i = 0; i < g_es.var_count; i++) {
-        if (strcmp(g_es.vars[i].name, name) == 0) {
-            return g_es.vars[i].value;
-        }
-    }
-    return getenv(name);
-}
-
-static void es_set_var(const char *name, const char *value, int do_export) {
-    if (!name || !*name) {
-        return;
-    }
-    if (strcmp(name, "prompt") == 0) {
-        strncpy(g_es.prompt_fmt, value, sizeof(g_es.prompt_fmt) - 1);
-        g_es.prompt_fmt[sizeof(g_es.prompt_fmt) - 1] = '\0';
-    } else if (strcmp(name, "rprompt") == 0) {
-        strncpy(g_es.rprompt_fmt, value, sizeof(g_es.rprompt_fmt) - 1);
-        g_es.rprompt_fmt[sizeof(g_es.rprompt_fmt) - 1] = '\0';
-    } else if (strcmp(name, "highlight") == 0) {
-        g_es.highlight_enabled = (strcmp(value, "0") != 0 && strcmp(value, "false") != 0);
-    } else if (strcmp(name, "autosuggest") == 0) {
-        g_es.autosuggest_enabled = (strcmp(value, "0") != 0 && strcmp(value, "false") != 0);
-    } else if (strcmp(name, "ls_icons") == 0) {
-        g_es.ls_icons_enabled = (strcmp(value, "0") != 0 && strcmp(value, "false") != 0);
-    } else if (strcmp(name, "auto_ls") == 0) {
-        g_es.auto_ls_enabled = (strcmp(value, "0") != 0 && strcmp(value, "false") != 0);
-    }
-
-    for (int i = 0; i < g_es.var_count; i++) {
-        if (strcmp(g_es.vars[i].name, name) == 0) {
-            free(g_es.vars[i].value);
-            g_es.vars[i].value = strdup(value ? value : "");
-            if (do_export || getenv(name) != NULL) {
-                setenv(name, value ? value : "", 1);
-            }
-            return;
-        }
-    }
-    if (g_es.var_count < ES_MAX_VARS) {
-        g_es.vars[g_es.var_count].name = strdup(name);
-        g_es.vars[g_es.var_count].value = strdup(value ? value : "");
-        g_es.var_count++;
-    }
-    if (do_export) {
-        setenv(name, value ? value : "", 1);
-    }
-}
-
-static void es_unset_var(const char *name) {
-    for (int i = 0; i < g_es.var_count; i++) {
-        if (strcmp(g_es.vars[i].name, name) == 0) {
-            free(g_es.vars[i].name);
-            free(g_es.vars[i].value);
-            g_es.vars[i] = g_es.vars[g_es.var_count - 1];
-            g_es.var_count--;
-            break;
-        }
-    }
-    unsetenv(name);
-}
-
-static char *es_get_alias(const char *name) {
-    for (int i = 0; i < g_es.alias_count; i++) {
-        if (strcmp(g_es.aliases[i].name, name) == 0) {
-            return g_es.aliases[i].value;
-        }
-    }
-    return NULL;
-}
-
-static void es_set_alias(const char *name, const char *value) {
-    for (int i = 0; i < g_es.alias_count; i++) {
-        if (strcmp(g_es.aliases[i].name, name) == 0) {
-            free(g_es.aliases[i].value);
-            g_es.aliases[i].value = strdup(value);
-            return;
-        }
-    }
-    if (g_es.alias_count < ES_MAX_ALIASES) {
-        g_es.aliases[g_es.alias_count].name = strdup(name);
-        g_es.aliases[g_es.alias_count].value = strdup(value);
-        g_es.alias_count++;
-    }
-}
-
-static int es_unset_alias(const char *name) {
-    for (int i = 0; i < g_es.alias_count; i++) {
-        if (strcmp(g_es.aliases[i].name, name) == 0) {
-            free(g_es.aliases[i].name);
-            free(g_es.aliases[i].value);
-            g_es.aliases[i] = g_es.aliases[g_es.alias_count - 1];
-            g_es.alias_count--;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static char *es_get_func(const char *name) {
-    for (int i = 0; i < g_es.func_count; i++) {
-        if (strcmp(g_es.funcs[i].name, name) == 0) {
-            return g_es.funcs[i].body;
-        }
-    }
-    return NULL;
-}
-
-static void es_set_func(const char *name, const char *body) {
-    for (int i = 0; i < g_es.func_count; i++) {
-        if (strcmp(g_es.funcs[i].name, name) == 0) {
-            free(g_es.funcs[i].body);
-            g_es.funcs[i].body = strdup(body);
-            return;
-        }
-    }
-    if (g_es.func_count < ES_MAX_FUNCS) {
-        g_es.funcs[g_es.func_count].name = strdup(name);
-        g_es.funcs[g_es.func_count].body = strdup(body);
-        g_es.func_count++;
-    }
-}
-
-static void es_add_job(pid_t pid, const char *cmd) {
-    for (int i = 0; i < ES_MAX_JOBS; i++) {
-        if (!g_es.jobs[i].active) {
-            g_es.jobs[i].pid = pid;
-            g_es.jobs[i].id = g_es.next_job_id++;
-            g_es.jobs[i].active = 1;
-            free(g_es.jobs[i].cmd);
-            g_es.jobs[i].cmd = strdup(cmd ? cmd : "");
-            if (g_es.interactive) {
-            }
-            return;
-        }
-    }
-}
-
-static void es_reap_jobs(int announce) {
-    for (int i = 0; i < ES_MAX_JOBS; i++) {
-        if (!g_es.jobs[i].active) {
-            continue;
-        }
-        int status = 0;
-        pid_t r = waitpid(g_es.jobs[i].pid, &status, WNOHANG);
-        if (r > 0) {
-            (void)announce;
-            free(g_es.jobs[i].cmd);
-            g_es.jobs[i].cmd = NULL;
-            g_es.jobs[i].active = 0;
-        }
-    }
-}
-
-static int es_lookup_in_path(const char *cmd, char *out, size_t out_sz) {
-    if (!cmd || !*cmd) {
-        return 0;
-    }
-    if (strchr(cmd, '/')) {
-        if (access(cmd, X_OK) == 0) {
-            if (out && out_sz > 0) {
-                snprintf(out, out_sz, "%s", cmd);
-            }
-            return 1;
-        }
-        return 0;
-    }
-    const char *path = getenv("PATH");
-    if (!path) {
-        return 0;
-    }
-    char full[ES_MAX_PATH];
-    const char *p = path;
-    while (*p) {
-        const char *colon = strchr(p, ':');
-        size_t dlen = colon ? (size_t)(colon - p) : strlen(p);
-        if (dlen > 0 && dlen + strlen(cmd) + 2 < sizeof(full)) {
-            memcpy(full, p, dlen);
-            full[dlen] = '/';
-            strcpy(full + dlen + 1, cmd);
-            struct stat st;
-            if (stat(full, &st) == 0 && !S_ISDIR(st.st_mode) && access(full, X_OK) == 0) {
-                if (out && out_sz > 0) {
-                    snprintf(out, out_sz, "%s", full);
-                }
-                return 1;
-            }
-        }
-        if (!colon) break;
-        p = colon + 1;
-    }
-    return 0;
-}
-
-static char *es_find_in_path(const char *cmd) {
-    char full[ES_MAX_PATH];
-    if (es_lookup_in_path(cmd, full, sizeof(full))) {
-        return strdup(full);
-    }
-    return NULL;
-}
-
-static int es_is_in_path(const char *cmd) {
-    return es_lookup_in_path(cmd, NULL, 0);
-}
-
-static void es_get_git_branch(char *out, size_t out_sz) {
-    out[0] = '\0';
-    char dir[ES_MAX_PATH];
-    if (!getcwd(dir, sizeof(dir))) {
-        return;
-    }
-    while (1) {
-        char head_path[ES_MAX_PATH + 32];
-        snprintf(head_path, sizeof(head_path), "%s/.git/HEAD", dir);
-        FILE *fp = fopen(head_path, "r");
-        if (fp) {
-            char line[256];
-            if (fgets(line, sizeof(line), fp)) {
-                size_t l = strlen(line);
-                while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r')) {
-                    line[--l] = '\0';
-                }
-                const char *prefix = "ref: refs/heads/";
-                if (strncmp(line, prefix, strlen(prefix)) == 0) {
-                    snprintf(out, out_sz, "(%.120s)", line + strlen(prefix));
-                } else if (l >= 7) {
-                    snprintf(out, out_sz, "(%.7s)", line);
-                }
-            }
-            fclose(fp);
-            return;
-        }
-        if (strcmp(dir, "/") == 0) {
-            break;
-        }
-        char *slash = strrchr(dir, '/');
-        if (!slash) {
-            break;
-        }
-        if (slash == dir) {
-            dir[1] = '\0';
-        } else {
-            *slash = '\0';
-        }
-    }
-}
-
-static void append_str(char *out, size_t out_sz, size_t *pos, const char *s) {
-    while (*s && *pos + 1 < out_sz) {
-        out[(*pos)++] = *s++;
-    }
-    out[*pos] = '\0';
-}
-
-static void es_shorten_path(const char *path, char *out, size_t out_sz, int max_cols) {
-    if (!path || !out || out_sz == 0) {
-        return;
-    }
-    if (max_cols < 8) {
-        max_cols = 8;
-    }
-    size_t plen = strlen(path);
-    if (es_utf8_vis_prefix(path, plen) <= max_cols) {
-        snprintf(out, out_sz, "%s", path);
-        return;
-    }
-    int is_home = (path[0] == '~' && (path[1] == '/' || path[1] == '\0'));
-    int is_abs = (path[0] == '/');
-    const char *p = path;
-    if (is_home) {
-        p = (path[1] == '/') ? path + 2 : path + 1;
-    } else if (is_abs) {
-        p = path + 1;
-    }
-    const char *segs[128];
-    size_t seglens[128];
-    int nsegs = 0;
-    while (*p && nsegs < 128) {
-        while (*p == '/') p++;
-        if (!*p) break;
-        const char *start = p;
-        while (*p && *p != '/') p++;
-        segs[nsegs] = start;
-        seglens[nsegs] = (size_t)(p - start);
-        nsegs++;
-    }
-    if (nsegs == 0) {
-        snprintf(out, out_sz, "%s", path);
-        return;
-    }
-    size_t pos = 0;
-    out[0] = '\0';
-    if (is_home) {
-        append_str(out, out_sz, &pos, "~");
-    }
-    for (int i = 0; i < nsegs - 1; i++) {
-        append_str(out, out_sz, &pos, "/");
-        size_t take = 0;
-        if (segs[i][0] == '.' && seglens[i] > 1) {
-            size_t step = 0;
-            es_utf8_cp_at(segs[i] + 1, seglens[i] - 1, &step);
-            take = 1 + (step > 0 ? step : 1);
-        } else {
-            size_t step = 0;
-            es_utf8_cp_at(segs[i], seglens[i], &step);
-            take = step > 0 ? step : 1;
-        }
-        if (take > seglens[i]) {
-            take = seglens[i];
-        }
-        if (pos + take + 1 < out_sz) {
-            memcpy(out + pos, segs[i], take);
-            pos += take;
-            out[pos] = '\0';
-        }
-    }
-    append_str(out, out_sz, &pos, "/");
-    size_t last_len = seglens[nsegs - 1];
-    if (pos + last_len + 1 < out_sz) {
-        memcpy(out + pos, segs[nsegs - 1], last_len);
-        pos += last_len;
-        out[pos] = '\0';
-    } else {
-        size_t avail = out_sz - pos - 1;
-        memcpy(out + pos, segs[nsegs - 1], avail);
-        pos += avail;
-        out[pos] = '\0';
-    }
-    if (es_utf8_vis_prefix(out, pos) <= max_cols) {
-        return;
-    }
-    const char *prefix = is_home ? "~/…/" : (is_abs ? "/…/" : "…/");
-    int pref_vis = es_utf8_vis_prefix(prefix, strlen(prefix));
-    pos = 0;
-    out[0] = '\0';
-    append_str(out, out_sz, &pos, prefix);
-    const char *last = segs[nsegs - 1];
-    if (pref_vis + es_utf8_vis_prefix(last, last_len) <= max_cols) {
-        if (pos + last_len + 1 < out_sz) {
-            memcpy(out + pos, last, last_len);
-            pos += last_len;
-            out[pos] = '\0';
-        }
-        return;
-    }
-    int budget = max_cols - 1;
-    if (budget < 1) {
-        budget = 1;
-    }
-    size_t start_idx = last_len;
-    int used = 0;
-    while (start_idx > 0) {
-        size_t prev = es_utf8_prev(last, start_idx);
-        size_t step = 0;
-        unsigned int cp = es_utf8_cp_at(last + prev, last_len - prev, &step);
-        int w = es_cp_width(cp);
-        if (used + w > budget) {
-            break;
-        }
-        used += w;
-        start_idx = prev;
-    }
-    pos = 0;
-    out[0] = '\0';
-    append_str(out, out_sz, &pos, "…");
-    size_t tail_len = last_len - start_idx;
-    if (pos + tail_len + 1 < out_sz) {
-        memcpy(out + pos, last + start_idx, tail_len);
-        pos += tail_len;
-        out[pos] = '\0';
-    }
-}
-
-static void format_prompt_str(const char *fmt, char *out, size_t out_sz) {
-    char user[ES_MAX_NAME] = "user";
-    char host[ES_MAX_NAME] = "host";
-    char cwd[ES_MAX_PATH] = ".";
-    char dir[ES_MAX_PATH] = ".";
-    char git[128] = "";
-
-    const char *env_user = getenv("USER");
-    if (env_user && *env_user) {
-        strncpy(user, env_user, sizeof(user) - 1);
-    } else {
-        struct passwd *pw = getpwuid(getuid());
-        if (pw && pw->pw_name) {
-            strncpy(user, pw->pw_name, sizeof(user) - 1);
-        }
-    }
-
-    if (gethostname(host, sizeof(host) - 1) == 0) {
-        char *dot = strchr(host, '.');
-        if (dot) {
-            *dot = '\0';
-        }
-    }
-
-    if (!getcwd(cwd, sizeof(cwd))) {
-        snprintf(cwd, sizeof(cwd), "?");
-    }
-    const char *home = getenv("HOME");
-    if (home && *home && strncmp(cwd, home, strlen(home)) == 0) {
-        size_t hlen = strlen(home);
-        if (cwd[hlen] == '\0') {
-            snprintf(dir, sizeof(dir), "~");
-        } else if (cwd[hlen] == '/') {
-            snprintf(dir, sizeof(dir), "~%s", cwd + hlen);
-        } else {
-            snprintf(dir, sizeof(dir), "%s", cwd);
-        }
-    } else {
-        snprintf(dir, sizeof(dir), "%s", cwd);
-    }
-
-    {
-        char short_dir[ES_MAX_PATH];
-        int max_dir_cols = term_cols() / 2;
-        if (max_dir_cols < 20) {
-            max_dir_cols = 20;
-        } else if (max_dir_cols > 45) {
-            max_dir_cols = 45;
-        }
-        es_shorten_path(dir, short_dir, sizeof(short_dir), max_dir_cols);
-        snprintf(dir, sizeof(dir), "%s", short_dir);
-    }
-
-    if (strstr(fmt, "{git")) {
-        es_get_git_branch(git, sizeof(git));
-    }
-
-    size_t pos = 0;
-    out[0] = '\0';
-
-    for (size_t i = 0; fmt[i] && pos + 1 < out_sz;) {
-        if (fmt[i] == '{') {
-            size_t end_b = i + 1;
-            while (fmt[end_b] && fmt[end_b] != '}') {
-                end_b++;
-            }
-            if (fmt[end_b] == '}') {
-                char spec[64];
-                size_t slen = end_b - (i + 1);
-                if (slen < sizeof(spec)) {
-                    memcpy(spec, fmt + i + 1, slen);
-                    spec[slen] = '\0';
-                    char *colon = strchr(spec, ':');
-                    const char *cname = NULL;
-                    if (colon) {
-                        *colon = '\0';
-                        cname = colon + 1;
-                    }
-                    const char *col = NULL;
-                    if (cname) {
-                        if (strcmp(cname, "red") == 0) col = ES_COL_RED;
-                        else if (strcmp(cname, "green") == 0) col = ES_COL_GREEN;
-                        else if (strcmp(cname, "yellow") == 0) col = ES_COL_YELLOW;
-                        else if (strcmp(cname, "blue") == 0) col = ES_COL_BLUE;
-                        else if (strcmp(cname, "magenta") == 0) col = ES_COL_MAGENTA;
-                        else if (strcmp(cname, "cyan") == 0) col = ES_COL_CYAN;
-                        else if (strcmp(cname, "white") == 0) col = "\x1b[37m";
-                        else if (strcmp(cname, "gray") == 0 || strcmp(cname, "grey") == 0) col = ES_COL_COMMENT;
-                        else if (strcmp(cname, "bold") == 0) col = ES_COL_BOLD;
-                        else if (strcmp(cname, "dim") == 0) col = "\x1b[2m";
-                        else if (strcmp(cname, "normal") == 0 || strcmp(cname, "reset") == 0) col = ES_COL_RESET;
-                    }
-                    const char *val = NULL;
-                    if (strcmp(spec, "user") == 0) val = user;
-                    else if (strcmp(spec, "host") == 0) val = host;
-                    else if (strcmp(spec, "dir") == 0) val = dir;
-                    else if (strcmp(spec, "git") == 0) val = git[0] ? git : NULL;
-                    else if (strcmp(spec, "sym") == 0) {
-                        if (!col) {
-                            col = (g_es.last_status == 0) ? ES_COL_PROMPT_OK : ES_COL_PROMPT_ERR;
-                        }
-                        val = (g_es.last_status == 0) ? ES_PROMPT_SYM : ES_PROMPT_SYM_ERR;
-                    }
-                    if (strcmp(spec, "user") == 0 || strcmp(spec, "host") == 0 ||
-                        strcmp(spec, "dir") == 0 || strcmp(spec, "git") == 0 ||
-                        strcmp(spec, "sym") == 0) {
-                        if (val && val[0]) {
-                            if (col) append_str(out, out_sz, &pos, col);
-                            append_str(out, out_sz, &pos, val);
-                            if (col) append_str(out, out_sz, &pos, ES_COL_RESET);
-                        }
-                        i = end_b + 1;
-                        continue;
-                    }
-                }
-            }
-        }
-        out[pos++] = fmt[i++];
-        out[pos] = '\0';
-    }
-}
-
-static void es_build_prompt(char *out, size_t out_sz) {
-    const char *fmt = g_es.prompt_fmt[0] ? g_es.prompt_fmt : ES_DEFAULT_PROMPT;
-    format_prompt_str(fmt, out, out_sz);
-}
-
-static void es_build_rprompt(char *out, size_t out_sz) {
-    if (!g_es.rprompt_fmt[0]) {
-        out[0] = '\0';
-        return;
-    }
-    format_prompt_str(g_es.rprompt_fmt, out, out_sz);
-}
-
-static long es_stat_mtime_nsec(const struct stat *st) {
-#if defined(__APPLE__)
-    return (long)st->st_mtimespec.tv_nsec;
-#else
-    return (long)st->st_mtim.tv_nsec;
-#endif
-}
-
-static void es_clear_watched(void) {
-    for (int i = 0; i < g_es.watched_count; i++) {
-        free(g_es.watched[i].path);
-        g_es.watched[i].path = NULL;
-    }
-    g_es.watched_count = 0;
-}
-
-static void es_watch_file(const char *path, const struct stat *st) {
-    if (!path || !*path || !st) {
-        return;
-    }
-    long nsec = es_stat_mtime_nsec(st);
-    for (int i = 0; i < g_es.watched_count; i++) {
-        if (strcmp(g_es.watched[i].path, path) == 0) {
-            g_es.watched[i].mtime = st->st_mtime;
-            g_es.watched[i].mtime_nsec = nsec;
-            g_es.watched[i].size = st->st_size;
-            return;
-        }
-    }
-    if (g_es.watched_count < ES_MAX_WATCHED) {
-        g_es.watched[g_es.watched_count].path = strdup(path);
-        g_es.watched[g_es.watched_count].mtime = st->st_mtime;
-        g_es.watched[g_es.watched_count].mtime_nsec = nsec;
-        g_es.watched[g_es.watched_count].size = st->st_size;
-        g_es.watched_count++;
-    }
-}
-
-static void es_record_config_stat(const struct stat *st) {
-    g_es.config_mtime = st->st_mtime;
-    g_es.config_mtime_nsec = es_stat_mtime_nsec(st);
-    g_es.config_size = st->st_size;
-}
-
-static void es_clear_binds(void) {
-    for (int i = 0; i < g_es.bind_count; i++) {
-        free(g_es.binds[i].spec);
-        free(g_es.binds[i].cmd);
-        g_es.binds[i].spec = NULL;
-        g_es.binds[i].cmd = NULL;
-    }
-    g_es.bind_count = 0;
-}
-
-static int es_canonical_key(int mods, int base) {
-    mods &= 7;
-    if (base >= 'A' && base <= 'Z') {
-        mods |= ES_MOD_SHIFT;
-        base = tolower(base);
-    }
-    if (mods == 0) {
-        return base;
-    }
-    if (mods == ES_MOD_SHIFT && base == ES_KEY_TAB) {
-        return ES_KEY_SHIFT_TAB;
-    }
-    if (mods == ES_MOD_CTRL && base == ES_KEY_ARROW_LEFT) {
-        return ES_KEY_CTRL_LEFT;
-    }
-    if (mods == ES_MOD_CTRL && base == ES_KEY_ARROW_RIGHT) {
-        return ES_KEY_CTRL_RIGHT;
-    }
-    if ((mods == ES_MOD_CTRL || mods == ES_MOD_ALT) && base == ES_KEY_BACKSPACE) {
-        return ES_KEY_CTRL_BACKSPACE;
-    }
-    if (mods == ES_MOD_SHIFT && base >= 'a' && base <= 'z') {
-        return toupper(base);
-    }
-    if (mods == ES_MOD_CTRL && base >= 'a' && base <= 'z') {
-        return (base - 'a') + 1;
-    }
-    if (mods == ES_MOD_ALT && base >= 32 && base < 127) {
-        return ES_KEY_ALT_BASE + base;
-    }
-    if (mods == (ES_MOD_ALT | ES_MOD_SHIFT) && base >= 'a' && base <= 'z') {
-        return ES_KEY_ALT_BASE + toupper(base);
-    }
-    return ES_KEY_COMBO(mods, base);
-}
-
-static int es_parse_key_spec(const char *spec) {
-    if (!spec || !*spec) {
-        return -1;
-    }
-    int mods = 0;
-    const char *p = spec;
-    while (*p) {
-        const char *sep = p;
-        while (*sep && *sep != '-' && *sep != '+') {
-            sep++;
-        }
-        if (*sep == '\0') {
-            break;
-        }
-        if (sep == p) {
-            break;
-        }
-        size_t tlen = (size_t)(sep - p);
-        char tok[32];
-        if (tlen >= sizeof(tok)) {
-            return -1;
-        }
-        for (size_t i = 0; i < tlen; i++) {
-            tok[i] = (char)tolower((unsigned char)p[i]);
-        }
-        tok[tlen] = '\0';
-        if (strcmp(tok, "ctrl") == 0 || strcmp(tok, "control") == 0 || strcmp(tok, "c") == 0) {
-            mods |= ES_MOD_CTRL;
-        } else if (strcmp(tok, "alt") == 0 || strcmp(tok, "meta") == 0 || strcmp(tok, "m") == 0 || strcmp(tok, "a") == 0) {
-            mods |= ES_MOD_ALT;
-        } else if (strcmp(tok, "shift") == 0 || strcmp(tok, "s") == 0) {
-            mods |= ES_MOD_SHIFT;
-        } else {
-            return -1;
-        }
-        p = sep + 1;
-    }
-    if (!*p) {
-        return -1;
-    }
-    if (p[1] == '\0') {
-        unsigned char ch = (unsigned char)p[0];
-        if (ch >= 32 && ch < 127) {
-            int base = (int)ch;
-            if (ch >= 'A' && ch <= 'Z') {
-                mods |= ES_MOD_SHIFT;
-                base = tolower((int)ch);
-            }
-            return es_canonical_key(mods, base);
-        }
-        return -1;
-    }
-    char low[64];
-    size_t n = 0;
-    while (p[n] && n + 1 < sizeof(low)) {
-        low[n] = (char)tolower((unsigned char)p[n]);
-        n++;
-    }
-    low[n] = '\0';
-    int base = -1;
-    if (strcmp(low, "tab") == 0) base = ES_KEY_TAB;
-    else if (strcmp(low, "enter") == 0 || strcmp(low, "return") == 0) base = ES_KEY_ENTER_CR;
-    else if (strcmp(low, "esc") == 0 || strcmp(low, "escape") == 0) base = ES_KEY_ESC;
-    else if (strcmp(low, "backspace") == 0 || strcmp(low, "bs") == 0) base = ES_KEY_BACKSPACE;
-    else if (strcmp(low, "delete") == 0 || strcmp(low, "del") == 0) base = ES_KEY_DELETE;
-    else if (strcmp(low, "home") == 0) base = ES_KEY_HOME;
-    else if (strcmp(low, "end") == 0) base = ES_KEY_END;
-    else if (strcmp(low, "up") == 0) base = ES_KEY_ARROW_UP;
-    else if (strcmp(low, "down") == 0) base = ES_KEY_ARROW_DOWN;
-    else if (strcmp(low, "left") == 0) base = ES_KEY_ARROW_LEFT;
-    else if (strcmp(low, "right") == 0) base = ES_KEY_ARROW_RIGHT;
-    else if (strcmp(low, "space") == 0) base = ' ';
-    if (base < 0) {
-        return -1;
-    }
-    return es_canonical_key(mods, base);
-}
-
-static void es_set_bind(const char *spec, const char *cmd) {
-    int key = es_parse_key_spec(spec);
-    if (key < 0) {
-        return;
-    }
-    for (int i = 0; i < g_es.bind_count; i++) {
-        if (g_es.binds[i].key == key) {
-            free(g_es.binds[i].spec);
-            free(g_es.binds[i].cmd);
-            g_es.binds[i].spec = strdup(spec);
-            g_es.binds[i].cmd = strdup(cmd ? cmd : "");
-            return;
-        }
-    }
-    if (g_es.bind_count < ES_MAX_BINDS) {
-        g_es.binds[g_es.bind_count].key = key;
-        g_es.binds[g_es.bind_count].spec = strdup(spec);
-        g_es.binds[g_es.bind_count].cmd = strdup(cmd ? cmd : "");
-        g_es.bind_count++;
-    }
-}
-
-static void es_erase_bind(const char *spec) {
-    int key = es_parse_key_spec(spec);
-    if (key < 0) {
-        return;
-    }
-    for (int i = 0; i < g_es.bind_count; i++) {
-        if (g_es.binds[i].key == key) {
-            free(g_es.binds[i].spec);
-            free(g_es.binds[i].cmd);
-            memmove(&g_es.binds[i], &g_es.binds[i + 1], sizeof(es_bind) * (size_t)(g_es.bind_count - i - 1));
-            g_es.bind_count--;
-            return;
-        }
-    }
-}
-
-static const char *es_find_bind(int key) {
-    for (int i = 0; i < g_es.bind_count; i++) {
-        if (g_es.binds[i].key == key) {
-            return g_es.binds[i].cmd;
-        }
-    }
-    return NULL;
-}
-
-static void es_apply_binds(void) {
-    char *fish_body = es_get_func("fish_user_key_bindings");
-    char *es_body = es_get_func("binds");
-    if (!fish_body && !es_body) {
-        return;
-    }
-    es_clear_binds();
-    int saved_status = g_es.last_status;
-    int saved_reload = g_es.reloading_config;
-    g_es.reloading_config = 1;
-    if (fish_body) {
-        run_function(fish_body, 0, NULL);
-    }
-    if (es_body) {
-        run_function(es_body, 0, NULL);
-    }
-    g_es.reloading_config = saved_reload;
-    g_es.last_status = saved_status;
-}
-
-static void es_load_config(void) {
-    ensure_dirs();
-    struct stat st;
-    if (stat(g_es.config_path, &st) != 0) {
-        es_create_default_config();
-    }
-    if (stat(g_es.config_path, &st) == 0) {
-        es_record_config_stat(&st);
-        es_clear_watched();
-        es_watch_file(g_es.config_path, &st);
-        g_es.tracking_config = 1;
-        es_exec_script(g_es.config_path);
-        g_es.tracking_config = 0;
-        es_apply_binds();
-        es_trim_heap();
-    }
-}
-
-static int es_maybe_reload_config(void) {
-    if (!g_es.config_path || !g_es.config_path[0]) {
-        return 0;
-    }
-    struct stat st;
-    int changed = 0;
-    if (g_es.watched_count == 0) {
-        if (stat(g_es.config_path, &st) != 0) {
-            return 0;
-        }
-        long nsec = es_stat_mtime_nsec(&st);
-        if (st.st_mtime != g_es.config_mtime || nsec != g_es.config_mtime_nsec || st.st_size != g_es.config_size) {
-            changed = 1;
-        }
-    } else {
-        for (int i = 0; i < g_es.watched_count; i++) {
-            if (stat(g_es.watched[i].path, &st) != 0) {
-                changed = 1;
-                break;
-            }
-            long nsec = es_stat_mtime_nsec(&st);
-            if (st.st_mtime != g_es.watched[i].mtime || nsec != g_es.watched[i].mtime_nsec || st.st_size != g_es.watched[i].size) {
-                changed = 1;
-                break;
-            }
-        }
-    }
-    if (changed) {
-        int saved_status = g_es.last_status;
-        es_clear_watched();
-        if (stat(g_es.config_path, &st) == 0) {
-            es_record_config_stat(&st);
-            es_watch_file(g_es.config_path, &st);
-        }
-        g_es.tracking_config = 1;
-        g_es.reloading_config = 1;
-        es_exec_script(g_es.config_path);
-        es_apply_binds();
-        g_es.reloading_config = 0;
-        g_es.tracking_config = 0;
-        g_es.last_status = saved_status;
-        es_trim_heap();
-        return 1;
-    }
-    return 0;
-}
-
-static void disable_raw(void) {
-    if (raw_active) {
-        if (ES_ENABLE_BRACKETED_PASTE) {
-            const char *off = "\x1b[?2004l";
-            ssize_t w = write(STDOUT_FILENO, off, strlen(off));
-            (void)w;
-        }
-        struct termios cooked = orig_termios;
-        cooked.c_oflag |= (unsigned)(OPOST | ONLCR);
-        cooked.c_lflag |= (unsigned)(ECHOE | ECHOK);
-#ifdef IUTF8
-        cooked.c_iflag |= (unsigned)IUTF8;
-#endif
-        tcsetattr(STDIN_FILENO, TCSADRAIN, &cooked);
-        raw_active = 0;
-    }
-}
-
-static int enable_raw(void) {
-    if (!isatty(STDIN_FILENO)) {
-        return -1;
-    }
-    if (tcgetattr(STDIN_FILENO, &orig_termios) == -1) {
-        return -1;
-    }
-    struct termios raw = orig_termios;
-    raw.c_iflag &= ~(unsigned)(BRKINT | ICRNL | INPCK | ISTRIP | IXON);
-    raw.c_oflag |= (unsigned)(OPOST | ONLCR);
-    raw.c_cflag |= (unsigned)(CS8);
-    raw.c_lflag &= ~(unsigned)(ECHO | ICANON | IEXTEN | ISIG);
-    raw.c_cc[VMIN] = 1;
-    raw.c_cc[VTIME] = 0;
-    if (tcsetattr(STDIN_FILENO, TCSADRAIN, &raw) == -1) {
-        return -1;
-    }
-    raw_active = 1;
-    if (ES_ENABLE_BRACKETED_PASTE) {
-        const char *on = "\x1b[?2004h";
-        ssize_t w = write(STDOUT_FILENO, on, strlen(on));
-        (void)w;
-    }
-    return 0;
-}
-
-static int term_cols(void) {
-    struct winsize ws;
-    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == 0 && ws.ws_col > 0) {
-        return ws.ws_col;
-    }
-    return ES_DEFAULT_TERM_COLS;
-}
-
-static int es_cp_width(unsigned int cp) {
-    if (cp == 0) return 0;
-    if ((cp >= 0x0300 && cp <= 0x036F) || (cp >= 0xFE00 && cp <= 0xFE0F) || cp == 0x200D) return 0;
-    if ((cp >= 0x1100 && cp <= 0x115F) ||
-        (cp >= 0x2329 && cp <= 0x232A) ||
-        (cp >= 0x2E80 && cp <= 0x303E) ||
-        (cp >= 0x3040 && cp <= 0xA4CF) ||
-        (cp >= 0xAC00 && cp <= 0xD7A3) ||
-        (cp >= 0xF900 && cp <= 0xFAFF) ||
-        (cp >= 0xFE10 && cp <= 0xFE19) ||
-        (cp >= 0xFE30 && cp <= 0xFE6F) ||
-        (cp >= 0xFF01 && cp <= 0xFF60) ||
-        (cp >= 0xFFE0 && cp <= 0xFFE6) ||
-        (cp >= 0x1F300 && cp <= 0x1FAFF) ||
-        (cp >= 0x20000 && cp <= 0x2FFFD) ||
-        (cp >= 0x30000 && cp <= 0x3FFFD)) {
-        return 2;
-    }
-    return 1;
-}
-
-static unsigned int es_utf8_cp_at(const char *s, size_t max_len, size_t *step) {
-    if (max_len == 0 || !s || !*s) {
-        *step = 0;
-        return 0;
-    }
-    unsigned char c = (unsigned char)s[0];
-    if (c < 0x80) {
-        *step = 1;
-        return c;
-    }
-    if ((c & 0xE0) == 0xC0 && max_len >= 2) {
-        *step = 2;
-        return ((unsigned int)(c & 0x1F) << 6) | (unsigned int)((unsigned char)s[1] & 0x3F);
-    }
-    if ((c & 0xF0) == 0xE0 && max_len >= 3) {
-        *step = 3;
-        return ((unsigned int)(c & 0x0F) << 12) |
-               ((unsigned int)((unsigned char)s[1] & 0x3F) << 6) |
-               (unsigned int)((unsigned char)s[2] & 0x3F);
-    }
-    if ((c & 0xF8) == 0xF0 && max_len >= 4) {
-        *step = 4;
-        return ((unsigned int)(c & 0x07) << 18) |
-               ((unsigned int)((unsigned char)s[1] & 0x3F) << 12) |
-               ((unsigned int)((unsigned char)s[2] & 0x3F) << 6) |
-               (unsigned int)((unsigned char)s[3] & 0x3F);
-    }
-    *step = 1;
-    return c;
-}
-
-static int visible_len(const char *s) {
-    int len = 0;
-    int in_esc = 0;
-    size_t slen = strlen(s);
-    for (size_t i = 0; i < slen; ) {
-        unsigned char c = (unsigned char)s[i];
-        if (in_esc) {
-            if (c == 'm' || isalpha(c)) in_esc = 0;
-            i++;
-            continue;
-        }
-        if (c == ES_KEY_ESC && i + 1 < slen && s[i + 1] == '[') {
-            in_esc = 1;
-            i += 2;
-            continue;
-        }
-        size_t step = 0;
-        unsigned int cp = es_utf8_cp_at(s + i, slen - i, &step);
-        if (step == 0) break;
-        len += es_cp_width(cp);
-        i += step;
-    }
-    return len;
-}
-
-static int g_unget_byte = -1;
-
-static int read_byte_raw(unsigned char *c) {
-    if (g_unget_byte >= 0) {
-        *c = (unsigned char)g_unget_byte;
-        g_unget_byte = -1;
-        return 1;
-    }
-    while (1) {
-        ssize_t n = read(STDIN_FILENO, c, 1);
-        if (n == 1) {
-            return 1;
-        }
-        if (n == 0) {
-            return 0;
-        }
-        if (errno == EINTR) {
-            continue;
-        }
-        return -1;
-    }
-}
-
-static int read_byte_timeout(unsigned char *c, int timeout_ms) {
-    if (g_unget_byte >= 0) {
-        *c = (unsigned char)g_unget_byte;
-        g_unget_byte = -1;
-        return 1;
-    }
-    struct pollfd pfd;
-    pfd.fd = STDIN_FILENO;
-    pfd.events = POLLIN;
-    while (1) {
-        int pr = poll(&pfd, 1, timeout_ms);
-        if (pr == 0) {
-            return 0;
-        }
-        if (pr < 0) {
-            if (errno == EINTR) {
-                continue;
-            }
-            return -1;
-        }
-        if (pfd.revents & (POLLIN | POLLHUP | POLLERR)) {
-            return read_byte_raw(c);
-        }
-        return 0;
-    }
-}
-
-static int is_word_ch(unsigned char c) {
-    return isalnum(c) || c >= 0x80;
-}
-
-static int read_key(void) {
-    unsigned char c = 0;
-    if (read_byte_raw(&c) <= 0) {
-        return -1;
-    }
-    if (c != ES_KEY_ESC) {
-        return c;
-    }
-    unsigned char seq[32];
-    if (read_byte_timeout(&seq[0], 50) <= 0) {
-        return ES_KEY_ESC;
-    }
-    if (seq[0] == ES_KEY_ESC) {
-        g_unget_byte = seq[0];
-        return ES_KEY_ESC;
-    }
-    if (seq[0] == '[') {
-        size_t n = 0;
-        while (n + 1 < sizeof(seq)) {
-            unsigned char ch = 0;
-            if (read_byte_timeout(&ch, 50) <= 0) {
-                return ES_KEY_ESC;
-            }
-            seq[n++] = ch;
-            if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || ch == '~') {
-                break;
-            }
-        }
-        seq[n] = '\0';
-        if (n == 1) {
-            switch (seq[0]) {
-                case 'A': return ES_KEY_ARROW_UP;
-                case 'B': return ES_KEY_ARROW_DOWN;
-                case 'C': return ES_KEY_ARROW_RIGHT;
-                case 'D': return ES_KEY_ARROW_LEFT;
-                case 'H': return ES_KEY_HOME;
-                case 'F': return ES_KEY_END;
-                case 'Z': return ES_KEY_SHIFT_TAB;
-            }
-        } else if (strcmp((char *)seq, "1~") == 0 || strcmp((char *)seq, "7~") == 0) {
-            return ES_KEY_HOME;
-        } else if (strcmp((char *)seq, "4~") == 0 || strcmp((char *)seq, "8~") == 0) {
-            return ES_KEY_END;
-        } else if (strcmp((char *)seq, "3~") == 0) {
-            return ES_KEY_DELETE;
-        } else if (strcmp((char *)seq, "200~") == 0) {
-            return ES_KEY_PASTE_START;
-        } else if (strcmp((char *)seq, "201~") == 0) {
-            return ES_KEY_PASTE_END;
-        } else if (strcmp((char *)seq, "1;5D") == 0 || strcmp((char *)seq, "5D") == 0) {
-            return ES_KEY_CTRL_LEFT;
-        } else if (strcmp((char *)seq, "1;5C") == 0 || strcmp((char *)seq, "5C") == 0) {
-            return ES_KEY_CTRL_RIGHT;
-        } else if (strcmp((char *)seq, "127;5u") == 0 || strcmp((char *)seq, "8;5u") == 0 ||
-                   strcmp((char *)seq, "27;5;127~") == 0 || strcmp((char *)seq, "27;5;8~") == 0) {
-            return ES_KEY_CTRL_BACKSPACE;
-        } else if (strcmp((char *)seq, "1;2Z") == 0 || strcmp((char *)seq, "9;2u") == 0 ||
-                   strcmp((char *)seq, "9;2:1u") == 0 || strcmp((char *)seq, "27;2;9~") == 0) {
-            return ES_KEY_SHIFT_TAB;
-        } else if (n > 1 && seq[n - 1] == 'u') {
-            int cp = 0, mod = 1;
-            if (sscanf((char *)seq, "%d;%d", &cp, &mod) == 2 && mod > 1) {
-                int mods = mod - 1;
-                int base = cp;
-                if (cp == 9) base = ES_KEY_TAB;
-                else if (cp == 13) base = ES_KEY_ENTER_CR;
-                else if (cp == 27) base = ES_KEY_ESC;
-                else if (cp == 127 || cp == 8) base = ES_KEY_BACKSPACE;
-                if (base >= 1 && base < 0xFFF) {
-                    return es_canonical_key(mods, base);
-                }
-            }
-        } else if (n > 1 && seq[n - 1] == '~') {
-            int k1 = 0, mod = 1, cp = 0;
-            if (sscanf((char *)seq, "27;%d;%d~", &mod, &cp) == 2 && mod > 1) {
-                int mods = mod - 1;
-                int base = cp;
-                if (cp == 9) base = ES_KEY_TAB;
-                else if (cp == 13) base = ES_KEY_ENTER_CR;
-                else if (cp == 27) base = ES_KEY_ESC;
-                else if (cp == 127 || cp == 8) base = ES_KEY_BACKSPACE;
-                if (base >= 1 && base < 0xFFF) {
-                    return es_canonical_key(mods, base);
-                }
-            } else if (sscanf((char *)seq, "%d;%d~", &k1, &mod) == 2 && mod > 1) {
-                int base = -1;
-                if (k1 == 3) base = ES_KEY_DELETE;
-                else if (k1 == 1 || k1 == 7) base = ES_KEY_HOME;
-                else if (k1 == 4 || k1 == 8) base = ES_KEY_END;
-                if (base > 0) {
-                    return es_canonical_key(mod - 1, base);
-                }
-            }
-        } else if (n > 1) {
-            int p1 = 0, mod = 1;
-            char final_ch = (char)seq[n - 1];
-            if (sscanf((char *)seq, "%d;%d", &p1, &mod) == 2 && p1 == 1 && mod > 1) {
-                int base = -1;
-                if (final_ch == 'A') base = ES_KEY_ARROW_UP;
-                else if (final_ch == 'B') base = ES_KEY_ARROW_DOWN;
-                else if (final_ch == 'C') base = ES_KEY_ARROW_RIGHT;
-                else if (final_ch == 'D') base = ES_KEY_ARROW_LEFT;
-                else if (final_ch == 'H') base = ES_KEY_HOME;
-                else if (final_ch == 'F') base = ES_KEY_END;
-                else if (final_ch == 'Z') base = ES_KEY_TAB;
-                if (base > 0) {
-                    return es_canonical_key(mod - 1, base);
-                }
-            }
-        }
-    } else if (seq[0] == 'O') {
-        if (read_byte_timeout(&seq[1], 50) <= 0) {
-            return ES_KEY_ESC;
-        }
-        switch (seq[1]) {
-            case 'H': return ES_KEY_HOME;
-            case 'F': return ES_KEY_END;
-        }
-    } else if (seq[0] == ES_KEY_BACKSPACE || seq[0] == ES_KEY_CTRL_H) {
-        return ES_KEY_CTRL_BACKSPACE;
-    } else if (seq[0] >= 1 && seq[0] <= 26 && seq[0] != ES_KEY_TAB && seq[0] != ES_KEY_ENTER_LF && seq[0] != ES_KEY_ENTER_CR) {
-        return es_canonical_key(ES_MOD_CTRL | ES_MOD_ALT, 'a' + seq[0] - 1);
-    } else if (seq[0] < 32) {
-        g_unget_byte = seq[0];
-        return ES_KEY_ESC;
-    } else if (seq[0] >= 32 && seq[0] < 127) {
-        if (seq[0] >= 'A' && seq[0] <= 'Z') {
-            return es_canonical_key(ES_MOD_ALT | ES_MOD_SHIFT, tolower((int)seq[0]));
-        }
-        return ES_KEY_ALT_BASE + seq[0];
-    }
-    return ES_KEY_ESC;
-}
-
-static int find_bin_suggestion_ex(const char *prefix, size_t len, char *out, size_t out_sz, char *out_rep, size_t rep_sz) {
-    if (len == 0 || strchr(prefix, ' ') || strchr(prefix, '\t') || strchr(prefix, '/')) {
-        return 0;
-    }
-    for (int i = 0; i < g_es.alias_count; i++) {
-        if (es_smart_prefix(g_es.aliases[i].name, prefix, len) && strlen(g_es.aliases[i].name) > len) {
-            snprintf(out, out_sz, "%s", g_es.aliases[i].name + len);
-            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.aliases[i].name);
-            return 1;
-        }
-    }
-    for (int i = 0; i < g_es.func_count; i++) {
-        if (es_smart_prefix(g_es.funcs[i].name, prefix, len) && strlen(g_es.funcs[i].name) > len) {
-            snprintf(out, out_sz, "%s", g_es.funcs[i].name + len);
-            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.funcs[i].name);
-            return 1;
-        }
-    }
-    for (int i = 0; k_builtins[i]; i++) {
-        if (es_smart_prefix(k_builtins[i], prefix, len) && strlen(k_builtins[i]) > len) {
-            snprintf(out, out_sz, "%s", k_builtins[i] + len);
-            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", k_builtins[i]);
-            return 1;
-        }
-    }
-    const char *path = getenv("PATH");
-    if (!path) {
-        return 0;
-    }
-    char dir[ES_MAX_PATH];
-    const char *p = path;
-    while (*p) {
-        const char *colon = strchr(p, ':');
-        size_t dlen = colon ? (size_t)(colon - p) : strlen(p);
-        if (dlen > 0 && dlen < sizeof(dir)) {
-            memcpy(dir, p, dlen);
-            dir[dlen] = '\0';
-            DIR *d = opendir(dir);
-            if (d) {
-                struct dirent *de;
-                while ((de = readdir(d))) {
-                    size_t nlen = strlen(de->d_name);
-                    if (de->d_name[0] != '.' && es_smart_prefix(de->d_name, prefix, len) && nlen > len) {
-                        char full[ES_MAX_PATH];
-                        struct stat st;
-                        if (dlen + nlen + 2 <= sizeof(full)) {
-                            memcpy(full, dir, dlen);
-                            full[dlen] = '/';
-                            memcpy(full + dlen + 1, de->d_name, nlen + 1);
-                            if (stat(full, &st) == 0 && !S_ISDIR(st.st_mode) && access(full, X_OK) == 0) {
-                                snprintf(out, out_sz, "%s", de->d_name + len);
-                                if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", de->d_name);
-                                closedir(d);
-                                return 1;
-                            }
-                        }
-                    }
-                }
-                closedir(d);
-            }
-        }
-        if (!colon) break;
-        p = colon + 1;
-    }
-    return 0;
-}
-
-static int find_bin_suggestion(const char *prefix, size_t len, char *out, size_t out_sz) {
-    return find_bin_suggestion_ex(prefix, len, out, out_sz, NULL, 0);
-}
-
-#define ES_ARG_FILES 0
-#define ES_ARG_DIRS 1
-#define ES_ARG_NONE 2
-#define ES_ARG_SUBCMD 3
-
-static const char *const k_sub_git[] = {
-    "status", "add", "commit", "push", "pull", "fetch", "checkout", "switch",
-    "branch", "merge", "rebase", "log", "diff", "show", "clone", "init",
-    "stash", "reset", "restore", "tag", "remote", NULL
-};
-static const char *const k_sub_pac[] = {
-    "-S", "-Syu", "-Syyu", "-Ss", "-Si", "-R", "-Rs", "-Rns",
-    "-Q", "-Qs", "-Qi", "-Qe", "-Ql", "-U", NULL
-};
-static const char *const k_sub_sys[] = {
-    "status", "start", "stop", "restart", "reload", "enable", "disable",
-    "is-active", "list-units", "daemon-reload", NULL
-};
-static const char *const k_sub_dkr[] = {
-    "ps", "images", "run", "exec", "build", "pull", "push", "stop",
-    "start", "restart", "rm", "rmi", "logs", "compose", NULL
-};
-static const char *const k_sub_cargo[] = {
-    "build", "run", "test", "check", "clean", "update", "add",
-    "remove", "clippy", "fmt", NULL
-};
-
-static const char *const *es_cmd_subcmds(const char *cmd) {
-    if (strcasecmp(cmd, "git") == 0) return k_sub_git;
-    if (strcasecmp(cmd, "pacman") == 0 || strcasecmp(cmd, "paru") == 0 || strcasecmp(cmd, "yay") == 0) return k_sub_pac;
-    if (strcasecmp(cmd, "systemctl") == 0) return k_sub_sys;
-    if (strcasecmp(cmd, "docker") == 0 || strcasecmp(cmd, "podman") == 0) return k_sub_dkr;
-    if (strcasecmp(cmd, "cargo") == 0) return k_sub_cargo;
-    return NULL;
-}
-
-static int es_cmd_arg_mode(const char *cmd, int arg_idx) {
-    if (!cmd || !cmd[0]) return ES_ARG_FILES;
-    if (strcasecmp(cmd, "cd") == 0 || strcasecmp(cmd, "z") == 0 ||
-        strcasecmp(cmd, "__zoxide_z") == 0 || strcasecmp(cmd, "pushd") == 0 ||
-        strcasecmp(cmd, "rmdir") == 0 || strcasecmp(cmd, "mkdir") == 0 ||
-        strcasecmp(cmd, "tree") == 0 || strcasecmp(cmd, "lsd") == 0) {
-        return ES_ARG_DIRS;
-    }
-    if (strcasecmp(cmd, "echo") == 0 || strcasecmp(cmd, "printf") == 0 ||
-        strcasecmp(cmd, "sleep") == 0 || strcasecmp(cmd, "kill") == 0 ||
-        strcasecmp(cmd, "pkill") == 0 || strcasecmp(cmd, "killall") == 0 ||
-        strcasecmp(cmd, "export") == 0 || strcasecmp(cmd, "unset") == 0 ||
-        strcasecmp(cmd, "alias") == 0 || strcasecmp(cmd, "unalias") == 0 ||
-        strcasecmp(cmd, "history") == 0 || strcasecmp(cmd, "help") == 0) {
-        return ES_ARG_NONE;
-    }
-    if (arg_idx == 1 && es_cmd_subcmds(cmd) != NULL) {
-        return ES_ARG_SUBCMD;
-    }
-    return ES_ARG_FILES;
-}
-
-static int es_count_arg_index(const char *buf, size_t cmd_end, size_t wstart) {
-    int idx = 1;
-    size_t i = cmd_end;
-    while (i < wstart) {
-        while (i < wstart && (buf[i] == ' ' || buf[i] == '\t')) i++;
-        if (i >= wstart) break;
-        idx++;
-        while (i < wstart && buf[i] != ' ' && buf[i] != '\t') i++;
-    }
-    return idx;
-}
-
-static int find_arg_suggestion_ex(const char *buf, size_t len, char *out, size_t out_sz, char *out_rep, size_t rep_sz, size_t *out_rep_start) {
-    size_t cmd_start = 0;
-    while (cmd_start < len && (buf[cmd_start] == ' ' || buf[cmd_start] == '\t')) {
-        cmd_start++;
-    }
-    size_t cmd_end = cmd_start;
-    while (cmd_end < len && buf[cmd_end] != ' ' && buf[cmd_end] != '\t') {
-        cmd_end++;
-    }
-    if (cmd_end >= len) {
-        return 0;
-    }
-    size_t wstart = len;
-    while (wstart > cmd_end && buf[wstart - 1] != ' ' && buf[wstart - 1] != '\t') {
-        wstart--;
-    }
-    size_t wlen = len - wstart;
-    if (wlen == 0 || wlen >= ES_MAX_PATH) {
-        return 0;
-    }
-    char word[ES_MAX_PATH];
-    memcpy(word, buf + wstart, wlen);
-    word[wlen] = '\0';
-
-    char first[ES_MAX_NAME];
-    size_t flen = cmd_end - cmd_start;
-    if (flen >= sizeof(first)) {
-        flen = sizeof(first) - 1;
-    }
-    memcpy(first, buf + cmd_start, flen);
-    first[flen] = '\0';
-    int arg_idx = es_count_arg_index(buf, cmd_end, wstart);
-    int arg_mode = es_cmd_arg_mode(first, arg_idx);
-    if (arg_mode == ES_ARG_NONE) {
-        return 0;
-    }
-    if (arg_mode == ES_ARG_SUBCMD && !strchr(word, '/')) {
-        const char *const *subs = es_cmd_subcmds(first);
-        if (subs) {
-            int best_rank = 0;
-            const char *best_sub = NULL;
-            for (int i = 0; subs[i]; i++) {
-                int r = es_match_rank(subs[i], word, wlen);
-                if (r > 0 && (best_rank == 0 || r < best_rank)) {
-                    best_rank = r;
-                    best_sub = subs[i];
-                }
-            }
-            if (best_sub && strlen(best_sub) > wlen) {
-                if (es_smart_prefix(best_sub, word, wlen)) {
-                    snprintf(out, out_sz, "%s", best_sub + wlen);
-                } else {
-                    snprintf(out, out_sz, " -> %s", best_sub);
-                }
-                if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", best_sub);
-                if (out_rep_start) *out_rep_start = wstart;
-                return 1;
-            }
-        }
-    }
-    int only_dirs = (arg_mode == ES_ARG_DIRS);
-
-    char dpath[ES_MAX_PATH] = ".";
-    const char *base = word;
-    const char *slash = strrchr(word, '/');
-    if (slash) {
-        size_t dlen = (size_t)(slash - word);
-        if (dlen == 0) {
-            strcpy(dpath, "/");
-        } else {
-            char disp_dir[ES_MAX_PATH];
-            if (dlen >= sizeof(disp_dir)) {
-                return 0;
-            }
-            memcpy(disp_dir, word, dlen);
-            disp_dir[dlen] = '\0';
-            if (disp_dir[0] == '~' && (disp_dir[1] == '\0' || disp_dir[1] == '/')) {
-                const char *home = getenv("HOME");
-                if (home) {
-                    snprintf(dpath, sizeof(dpath), "%s%s", home, disp_dir + 1);
-                } else {
-                    snprintf(dpath, sizeof(dpath), "%s", disp_dir);
-                }
-            } else {
-                snprintf(dpath, sizeof(dpath), "%s", disp_dir);
-            }
-        }
-        base = slash + 1;
-    }
-    size_t blen = strlen(base);
-    if (blen > 0) {
-        int found_val = 0;
-        if (es_probe_query('S', only_dirs, word, &found_val, out, out_sz, out_rep, rep_sz) && found_val && out[0]) {
-            if (out_rep_start) {
-                *out_rep_start = slash ? (wstart + (size_t)(slash - word) + 1) : wstart;
-            }
-            return 1;
-        }
-    }
-    if (only_dirs && !slash && wlen > 0) {
-        long now = (long)time(NULL);
-        double best_rank = -1.0;
-        const char *best_base = NULL;
-        char cwd[ES_MAX_PATH] = "";
-        if (!getcwd(cwd, sizeof(cwd))) {
-            cwd[0] = '\0';
-        }
-        for (int i = 0; i < g_es.dir_count; i++) {
-            es_dir_entry *e = &g_es.dirs[i];
-            if (strcmp(e->path, cwd) == 0) {
-                continue;
-            }
-            const char *dbase = es_path_basename(e->path);
-            if (!*dbase || !es_smart_prefix(dbase, word, wlen) || strlen(dbase) <= wlen) {
-                continue;
-            }
-            int cls = 0;
-            if (!es_probe_query('C', 1, e->path, &cls, NULL, 0, NULL, 0) || cls != 1) {
-                continue;
-            }
-            long age = now - e->last_ts;
-            double recency = age < 3600 ? 4.0 : (age < 86400 ? 2.0 : (age < 604800 ? 1.5 : 1.0));
-            double rank = (double)e->score * recency;
-            if (rank > best_rank) {
-                best_rank = rank;
-                best_base = dbase;
-            }
-        }
-        if (best_base) {
-            snprintf(out, out_sz, "%s", best_base + wlen);
-            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", best_base);
-            if (out_rep_start) *out_rep_start = wstart;
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static int es_cmd_exists(const char *cmd) {
-    if (!cmd || !cmd[0]) {
-        return 0;
-    }
-    if (es_is_builtin(cmd) || is_keyword_word(cmd)) {
-        return 1;
-    }
-    if (es_get_alias(cmd) != NULL || es_get_func(cmd) != NULL) {
-        return 1;
-    }
-    if (strchr(cmd, '/')) {
-        if (g_es.interactive) {
-            int xok = 0;
-            if (es_probe_query('X', 0, cmd, &xok, NULL, 0, NULL, 0)) {
-                return xok;
-            }
-            return 1;
-        }
-        char path[ES_MAX_PATH];
-        if (cmd[0] == '~' && (cmd[1] == '\0' || cmd[1] == '/')) {
-            const char *home = getenv("HOME");
-            if (home) {
-                snprintf(path, sizeof(path), "%s%s", home, cmd + 1);
-            } else {
-                snprintf(path, sizeof(path), "%s", cmd);
-            }
-        } else {
-            snprintf(path, sizeof(path), "%s", cmd);
-        }
-        struct stat st;
-        if (stat(path, &st) != 0) {
-            return 0;
-        }
-        if (S_ISDIR(st.st_mode)) {
-            return 1;
-        }
-        return access(path, X_OK) == 0;
-    }
-    return es_is_in_path(cmd);
-}
-
-static int es_history_token_unescape(const char *src, char *dst, size_t dst_sz, const char **next_p, int *has_dynamic) {
-    const char *p = src;
-    while (*p == ' ' || *p == '\t') {
-        p++;
-    }
-    if (*p == '\0' || is_operator_char(*p)) {
-        if (next_p) *next_p = p;
-        if (dst_sz > 0) dst[0] = '\0';
-        return 0;
-    }
-    size_t di = 0;
-    int dyn = 0;
-    int in_sq = 0;
-    int in_dq = 0;
-    while (*p) {
-        char c = *p;
-        if (in_sq) {
-            if (c == '\'') {
-                in_sq = 0;
-            } else if (di + 1 < dst_sz) {
-                dst[di++] = c;
-            }
-            p++;
-            continue;
-        }
-        if (in_dq) {
-            if (c == '"') {
-                in_dq = 0;
-                p++;
-                continue;
-            }
-            if (c == '\\' && p[1]) {
-                p++;
-                if (di + 1 < dst_sz) dst[di++] = *p;
-                p++;
-                continue;
-            }
-            if (c == '$' || c == '`') dyn = 1;
-            if (di + 1 < dst_sz) dst[di++] = c;
-            p++;
-            continue;
-        }
-        if (c == ' ' || c == '\t' || is_operator_char(c)) {
-            break;
-        }
-        if (c == '\'') {
-            in_sq = 1;
-            p++;
-            continue;
-        }
-        if (c == '"') {
-            in_dq = 1;
-            p++;
-            continue;
-        }
-        if (c == '\\' && p[1]) {
-            p++;
-            if (di + 1 < dst_sz) dst[di++] = *p;
-            p++;
-            continue;
-        }
-        if (c == '$' || c == '`' || c == '*' || c == '?' || c == '[' || c == ']') {
-            dyn = 1;
-        }
-        if (di + 1 < dst_sz) dst[di++] = c;
-        p++;
-    }
-    if (dst_sz > 0) dst[di] = '\0';
-    if (next_p) *next_p = p;
-    if (has_dynamic) *has_dynamic = dyn;
-    return 1;
-}
-
-static int es_cmd_checks_arg_paths(const char *cmd, int arg_mode) {
-    if (arg_mode == ES_ARG_NONE || arg_mode == ES_ARG_SUBCMD) {
-        return 0;
-    }
-    if (strcasecmp(cmd, "mkdir") == 0) {
-        return 0;
-    }
-    if (arg_mode == ES_ARG_DIRS) {
-        return 1;
-    }
-    static const char *const k_file_cmds[] = {
-        "cat", "bat", "less", "more", "head", "tail", "nl", "tac",
-        "vd", "mpv", "vlc", "ffplay", "mplayer", "feh", "imv", "sxiv",
-        "nsxiv", "zathura", "evince", "okular", "xdg-open", "open",
-        "ls", "stat", "file", "du", "rm", "cp", "mv", "ln", "chmod",
-        "chown", "nvim", "vim", "vi", "nano", "emacs", "code", "hx",
-        "helix", "micro", "subl", "source", ".", "unzip", "unrar", "7z",
-        "tar", "gzip", "gunzip", "xz", "bzip2", "zstd", "md5sum",
-        "sha256sum", "wc", "sort", "uniq", "diff", NULL
-    };
-    for (int i = 0; k_file_cmds[i]; i++) {
-        if (strcasecmp(cmd, k_file_cmds[i]) == 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static int es_history_entry_valid_here(const char *entry) {
-    if (!entry || !entry[0]) {
-        return 0;
-    }
-    const char *p = entry;
-    char tok[ES_MAX_PATH];
-    int dyn = 0;
-    char cmd[ES_MAX_PATH];
-    cmd[0] = '\0';
-    while (es_history_token_unescape(p, tok, sizeof(tok), &p, &dyn)) {
-        if (!tok[0]) {
-            continue;
-        }
-        const char *eq = strchr(tok, '=');
-        if (eq && eq != tok && !strchr(tok, '/')) {
-            continue;
-        }
-        snprintf(cmd, sizeof(cmd), "%s", tok);
-        break;
-    }
-    if (!cmd[0]) {
-        return 0;
-    }
-    if (!es_cmd_exists(cmd)) {
-        return 0;
-    }
-    int arg_mode = es_cmd_arg_mode(cmd, 1);
-    int check_all = es_cmd_checks_arg_paths(cmd, arg_mode);
-    while (es_history_token_unescape(p, tok, sizeof(tok), &p, &dyn)) {
-        if (!tok[0] || tok[0] == '-' || dyn) {
-            continue;
-        }
-        if (strcmp(tok, ".") == 0 || strcmp(tok, "..") == 0 || strcmp(tok, "~") == 0) {
-            continue;
-        }
-        if (strstr(tok, "://") != NULL) {
-            continue;
-        }
-        int explicit_path = (tok[0] == '/') ||
-                            (tok[0] == '.' && (tok[1] == '/' || (tok[1] == '.' && tok[2] == '/'))) ||
-                            (tok[0] == '~' && tok[1] == '/');
-        int look_path = explicit_path ||
-                        (check_all && ((arg_mode == ES_ARG_DIRS) || (strchr(tok, '/') != NULL) || (strchr(tok, '.') != NULL)));
-        if (!look_path) {
-            continue;
-        }
-        if (g_es.interactive) {
-            int pcls = 0;
-            int dirs_only = (arg_mode == ES_ARG_DIRS);
-            if (es_probe_query('C', dirs_only, tok, &pcls, NULL, 0, NULL, 0)) {
-                if (dirs_only ? (pcls != 1) : (pcls != 1 && pcls != 2)) {
-                    return 0;
-                }
-            }
-            continue;
-        }
-        char path[ES_MAX_PATH];
-        if (tok[0] == '~' && (tok[1] == '\0' || tok[1] == '/')) {
-            const char *home = getenv("HOME");
-            if (home) {
-                snprintf(path, sizeof(path), "%s%s", home, tok + 1);
-            } else {
-                snprintf(path, sizeof(path), "%s", tok);
-            }
-        } else {
-            snprintf(path, sizeof(path), "%s", tok);
-        }
-        struct stat st;
-        if (stat(path, &st) != 0) {
-            return 0;
-        }
-        if (arg_mode == ES_ARG_DIRS && !S_ISDIR(st.st_mode)) {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-static int find_suggestion_ex(const char *buf, size_t len, char *out, size_t out_sz, char *out_rep, size_t rep_sz, size_t *out_rep_start) {
-    out[0] = '\0';
-    if (out_rep && rep_sz > 0) out_rep[0] = '\0';
-    if (out_rep_start) *out_rep_start = len;
-    if (!g_es.autosuggest_enabled || len == 0) {
-        return 0;
-    }
-    char cwd[ES_MAX_PATH];
-    if (!getcwd(cwd, sizeof(cwd))) {
-        cwd[0] = '\0';
-    }
-    es_maybe_sync_history();
-    if (cwd[0]) {
-        int best_idx = -1;
-        long best_ts = -1;
-        for (int i = g_es.history_count - 1; i >= 0; i--) {
-            if (!g_es.hist_cwd[i] || !es_cwd_eq(g_es.hist_cwd[i], cwd)) {
-                continue;
-            }
-            if (es_smart_prefix(g_es.history[i], buf, len) && strlen(g_es.history[i]) > len &&
-                es_history_entry_valid_here(g_es.history[i])) {
-                if (best_idx < 0 || g_es.hist_ts[i] > best_ts) {
-                    best_idx = i;
-                    best_ts = g_es.hist_ts[i];
-                }
-            }
-        }
-        if (best_idx >= 0) {
-            snprintf(out, out_sz, "%s", g_es.history[best_idx] + len);
-            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.history[best_idx]);
-            if (out_rep_start) *out_rep_start = 0;
-            return 1;
-        }
-    }
-    {
-        int best_idx = -1;
-        long best_ts = -1;
-        for (int i = g_es.history_count - 1; i >= 0; i--) {
-            if (cwd[0] && g_es.hist_cwd[i] && es_cwd_eq(g_es.hist_cwd[i], cwd)) {
-                continue;
-            }
-            if (es_smart_prefix(g_es.history[i], buf, len) && strlen(g_es.history[i]) > len &&
-                es_history_entry_valid_here(g_es.history[i])) {
-                if (best_idx < 0 || g_es.hist_ts[i] > best_ts) {
-                    best_idx = i;
-                    best_ts = g_es.hist_ts[i];
-                }
-            }
-        }
-        if (best_idx >= 0) {
-            snprintf(out, out_sz, "%s", g_es.history[best_idx] + len);
-            if (out_rep && rep_sz > 0) snprintf(out_rep, rep_sz, "%s", g_es.history[best_idx]);
-            if (out_rep_start) *out_rep_start = 0;
-            return 1;
-        }
-    }
-    if (find_bin_suggestion_ex(buf, len, out, out_sz, out_rep, rep_sz)) {
-        if (out_rep_start) *out_rep_start = 0;
-        return 1;
-    }
-    return find_arg_suggestion_ex(buf, len, out, out_sz, out_rep, rep_sz, out_rep_start);
-}
-
-static int find_suggestion(const char *buf, size_t len, char *out, size_t out_sz) {
-    return find_suggestion_ex(buf, len, out, out_sz, NULL, 0, NULL);
-}
-
-static int is_operator_char(char c) {
-    return c == '|' || c == '&' || c == ';' || c == '>' || c == '<';
-}
-
-static int is_number_word(const char *word) {
-    if (!word || !*word) {
-        return 0;
-    }
-    const char *p = word;
-    if (*p == '-') {
-        p++;
-    }
-    if (!*p) {
-        return 0;
-    }
-    int has_digit = 0;
-    int has_dot = 0;
-    while (*p) {
-        if (isdigit((unsigned char)*p)) {
-            has_digit = 1;
-        } else if (*p == '.' && !has_dot) {
-            has_dot = 1;
-        } else {
-            return 0;
-        }
-        p++;
-    }
-    return has_digit;
-}
-
-static int is_path_cmd(const char *cmd) {
-    if (!cmd || !*cmd) {
-        return 0;
-    }
-    static const char *const cmds[] = {
-        "cd", "z", "ls", "cat", "rm", "cp", "mv", "mkdir", "rmdir",
-        "touch", "head", "tail", "less", "more", "vim", "nvim", "nano",
-        "source", ".", "chmod", "chown", "stat", "file", "du", "open",
-        NULL
-    };
-    for (int i = 0; cmds[i]; i++) {
-        if (strcmp(cmd, cmds[i]) == 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static int is_keyword_word(const char *word) {
-    return strcmp(word, "if") == 0 || strcmp(word, "then") == 0 ||
-           strcmp(word, "elif") == 0 || strcmp(word, "else") == 0 ||
-           strcmp(word, "end") == 0 || strcmp(word, "fi") == 0 ||
-           strcmp(word, "for") == 0 || strcmp(word, "in") == 0 ||
-           strcmp(word, "while") == 0 || strcmp(word, "until") == 0 ||
-           strcmp(word, "do") == 0 || strcmp(word, "done") == 0 ||
-           strcmp(word, "case") == 0 || strcmp(word, "esac") == 0 ||
-           strcmp(word, "fn") == 0 || strcmp(word, "function") == 0;
-}
-
-static int has_cmd_prefix_match(const char *prefix) {
-    if (!prefix || !*prefix) {
-        return 0;
-    }
-    size_t plen = strlen(prefix);
-    static const char *const kwords[] = {
-        "if", "then", "elif", "else", "end", "fi", "for", "in", "while", "until", "do", "done", "case", "esac", "fn", "function",
-        "cd", "z", "ls", "pwd", "exit", "echo", "set", "export", "unset", "env",
-        "alias", "unalias", "source", "history", "clear", "type", "which", "read",
-        "has", "exists", "is_interactive", "test", "true", "false", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "help",
-        NULL
-    };
-    for (int i = 0; kwords[i]; i++) {
-        if (strncmp(kwords[i], prefix, plen) == 0 && kwords[i][plen] != '\0') {
-            return 1;
-        }
-    }
-    for (int i = 0; i < g_es.alias_count; i++) {
-        if (strncmp(g_es.aliases[i].name, prefix, plen) == 0 && g_es.aliases[i].name[plen] != '\0') {
-            return 1;
-        }
-    }
-    for (int i = 0; i < g_es.func_count; i++) {
-        if (strncmp(g_es.funcs[i].name, prefix, plen) == 0 && g_es.funcs[i].name[plen] != '\0') {
-            return 1;
-        }
-    }
-    char sug[ES_MAX_SUGGEST];
-    return find_bin_suggestion(prefix, plen, sug, sizeof(sug));
-}
-
-static int classify_path_word(const char *word, int dirs_only) {
-    if (!word || !*word || word[0] == '-') {
-        return 0;
-    }
-    if (g_es.interactive && g_probe_req_fd >= 0) {
-        int cls = 0;
-        if (es_probe_query('C', dirs_only, word, &cls, NULL, 0, NULL, 0)) {
-            return cls;
-        }
-        return -1;
-    }
-    char expanded[ES_MAX_PATH];
-    const char *path = word;
-    if (word[0] == '~' && (word[1] == '\0' || word[1] == '/')) {
-        const char *home = getenv("HOME");
-        if (home) {
-            snprintf(expanded, sizeof(expanded), "%s%s", home, word + 1);
-            path = expanded;
-        }
-    }
-    struct stat st;
-    if (stat(path, &st) == 0) {
-        if (S_ISDIR(st.st_mode)) {
-            return 1;
-        }
-        return dirs_only ? 0 : 2;
-    }
-    char dir[ES_MAX_PATH];
-    const char *slash = strrchr(path, '/');
-    const char *base = path;
-    if (slash) {
-        size_t dlen = (size_t)(slash - path);
-        if (dlen == 0) {
-            strcpy(dir, "/");
-        } else if (dlen < sizeof(dir)) {
-            memcpy(dir, path, dlen);
-            dir[dlen] = '\0';
-        } else {
-            return 0;
-        }
-        base = slash + 1;
-    } else {
-        strcpy(dir, ".");
-    }
-    size_t blen = strlen(base);
-    if (blen == 0) {
-        return 0;
-    }
-    DIR *dp = opendir(dir);
-    if (!dp) {
-        return 0;
-    }
-    struct dirent *de;
-    int found = 0;
-    while ((de = readdir(dp)) != NULL) {
-        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) {
-            continue;
-        }
-        if (base[0] != '.' && de->d_name[0] == '.') {
-            continue;
-        }
-        if (es_utf8_ci_prefix(de->d_name, base, blen)) {
-            if (dirs_only) {
-                char full[ES_MAX_PATH];
-                if (strcmp(dir, "/") == 0) {
-                    snprintf(full, sizeof(full), "/%s", de->d_name);
-                } else if (strcmp(dir, ".") == 0) {
-                    snprintf(full, sizeof(full), "%s", de->d_name);
-                } else {
-                    snprintf(full, sizeof(full), "%s/%s", dir, de->d_name);
-                }
-                if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) {
-                    found = 1;
-                    break;
-                }
-            } else {
-                found = 1;
-                break;
-            }
-        }
-    }
-    closedir(dp);
-    return found ? 3 : 0;
-}
-
-static void render_highlighted(const char *buf, size_t len, char *out, size_t out_sz) {
-    size_t op = 0;
-    if (!g_es.highlight_enabled) {
-        size_t copy = len < out_sz - 1 ? len : out_sz - 1;
-        memcpy(out, buf, copy);
-        out[copy] = '\0';
-        return;
-    }
-    size_t i = 0;
-    int expect_cmd = 1;
-    char cur_cmd[ES_MAX_PATH] = "";
-    out[0] = '\0';
-    while (i < len && op + 32 < out_sz) {
-        if (buf[i] == ' ' || buf[i] == '\t') {
-            out[op++] = buf[i++];
-            out[op] = '\0';
-            continue;
-        }
-        if (buf[i] == '#') {
-            const char *col = ES_COL_COMMENT;
-            size_t cl = strlen(col);
-            memcpy(out + op, col, cl);
-            op += cl;
-            while (i < len && op + 16 < out_sz) {
-                out[op++] = buf[i++];
-            }
-            cl = strlen(ES_COL_RESET);
-            memcpy(out + op, ES_COL_RESET, cl);
-            op += cl;
-            out[op] = '\0';
-            break;
-        }
-        if (buf[i] == '\'' || buf[i] == '"') {
-            char q = buf[i];
-            const char *col = ES_COL_STRING;
-            size_t cl = strlen(col);
-            memcpy(out + op, col, cl);
-            op += cl;
-            out[op++] = buf[i++];
-            while (i < len && op + 16 < out_sz) {
-                out[op++] = buf[i];
-                if (buf[i] == '\\' && q == '"' && i + 1 < len) {
-                    i++;
-                    out[op++] = buf[i++];
-                    continue;
-                }
-                if (buf[i++] == q) {
-                    break;
-                }
-            }
-            cl = strlen(ES_COL_RESET);
-            memcpy(out + op, ES_COL_RESET, cl);
-            op += cl;
-            out[op] = '\0';
-            expect_cmd = 0;
-            continue;
-        }
-        if (is_operator_char(buf[i])) {
-            const char *col = ES_COL_OP;
-            size_t cl = strlen(col);
-            memcpy(out + op, col, cl);
-            op += cl;
-            while (i < len && is_operator_char(buf[i]) && op + 16 < out_sz) {
-                out[op++] = buf[i++];
-            }
-            cl = strlen(ES_COL_RESET);
-            memcpy(out + op, ES_COL_RESET, cl);
-            op += cl;
-            out[op] = '\0';
-            expect_cmd = 1;
-            cur_cmd[0] = '\0';
-            continue;
-        }
-        if (buf[i] == '$' && i + 1 < len && buf[i + 1] == '\'') {
-            const char *col = ES_COL_STRING;
-            size_t cl = strlen(col);
-            memcpy(out + op, col, cl);
-            op += cl;
-            out[op++] = buf[i++];
-            out[op++] = buf[i++];
-            while (i < len && op + 16 < out_sz) {
-                if (buf[i] == '\\' && i + 1 < len) {
-                    out[op++] = buf[i++];
-                    out[op++] = buf[i++];
-                    continue;
-                }
-                out[op++] = buf[i];
-                if (buf[i++] == '\'') break;
-            }
-            cl = strlen(ES_COL_RESET);
-            memcpy(out + op, ES_COL_RESET, cl);
-            op += cl;
-            out[op] = '\0';
-            expect_cmd = 0;
-            continue;
-        }
-        if (buf[i] == '$') {
-            const char *col = ES_COL_VAR;
-            size_t cl = strlen(col);
-            memcpy(out + op, col, cl);
-            op += cl;
-            out[op++] = buf[i++];
-            while (i < len && (isalnum((unsigned char)buf[i]) || buf[i] == '_' || buf[i] == '?' || buf[i] == '$' || buf[i] == '{' || buf[i] == '}') && op + 16 < out_sz) {
-                out[op++] = buf[i++];
-            }
-            cl = strlen(ES_COL_RESET);
-            memcpy(out + op, ES_COL_RESET, cl);
-            op += cl;
-            out[op] = '\0';
-            expect_cmd = 0;
-            continue;
-        }
-
-        size_t start = i;
-        while (i < len && buf[i] != ' ' && buf[i] != '\t' && buf[i] != '\'' && buf[i] != '"') {
-            if (is_operator_char(buf[i])) {
-                if (buf[i] == '&' && (i + 1 >= len || buf[i + 1] != '&')) {
-                    int in_url = 0;
-                    for (size_t u = start; u + 2 < i; u++) {
-                        if (buf[u] == ':' && buf[u + 1] == '/' && buf[u + 2] == '/') {
-                            in_url = 1;
-                            break;
-                        }
-                    }
-                    if (in_url) {
-                        i++;
-                        continue;
-                    }
-                }
-                break;
-            }
-            i++;
-        }
-        size_t wlen = i - start;
-        char word[ES_MAX_PATH];
-        if (wlen >= sizeof(word)) {
-            wlen = sizeof(word) - 1;
-        }
-        memcpy(word, buf + start, wlen);
-        word[wlen] = '\0';
-
-        const char *col = NULL;
-        const char *end_col = ES_COL_RESET;
-        if (expect_cmd) {
-            snprintf(cur_cmd, sizeof(cur_cmd), "%s", word);
-            if (es_is_builtin(word) || is_keyword_word(word)) {
-                col = ES_COL_BUILTIN;
-            } else if (es_get_alias(word) || es_get_func(word)) {
-                col = ES_COL_ALIAS;
-            } else if (strchr(word, '/')) {
-                int xok = 0;
-                int pcls = classify_path_word(word, 0);
-                if (pcls == 1) {
-                    col = ES_COL_PATH_DIR;
-                } else if (es_probe_query('X', 0, word, &xok, NULL, 0, NULL, 0) && xok) {
-                    col = ES_COL_CMD_OK;
-                } else if (pcls == 3) {
-                    col = ES_COL_CMD_PARTIAL;
-                } else if (pcls < 0) {
-                    col = NULL;
-                } else {
-                    col = ES_COL_CMD_BAD;
-                }
-            } else if (es_is_in_path(word)) {
-                col = ES_COL_CMD_OK;
-            } else if (strchr(word, '=')) {
-                col = ES_COL_VAR;
-            } else if (has_cmd_prefix_match(word)) {
-                col = ES_COL_CMD_PARTIAL;
-            } else {
-                col = ES_COL_CMD_BAD;
-            }
-            expect_cmd = 0;
-        } else if (word[0] == '-' && word[1] != '\0' && !is_number_word(word)) {
-            col = ES_COL_FLAG;
-        } else if (is_number_word(word)) {
-            col = ES_COL_NUM;
-        } else if (strstr(word, "://") != NULL) {
-            col = NULL;
-        } else {
-            int dirs_only = (strcmp(cur_cmd, "cd") == 0 || strcmp(cur_cmd, "z") == 0);
-            int pcls = classify_path_word(word, dirs_only);
-            if (pcls == 1) {
-                col = ES_COL_PATH_DIR;
-            } else if (pcls == 2) {
-                col = ES_COL_PATH_FILE;
-            } else if (pcls == 3) {
-                col = ES_COL_PATH_PARTIAL;
-            } else if (pcls < 0) {
-                col = NULL;
-            } else if (strchr(word, '/') || (word[0] == '~' && (word[1] == '\0' || word[1] == '/')) || is_path_cmd(cur_cmd)) {
-                col = ES_COL_PATH_BAD;
-            }
-        }
-
-        if (col && op + strlen(col) + wlen + strlen(end_col) + 2 < out_sz) {
-            memcpy(out + op, col, strlen(col));
-            op += strlen(col);
-            memcpy(out + op, buf + start, i - start);
-            op += i - start;
-            memcpy(out + op, end_col, strlen(end_col));
-            op += strlen(end_col);
-            out[op] = '\0';
-        } else if (op + (i - start) + 1 < out_sz) {
-            memcpy(out + op, buf + start, i - start);
-            op += i - start;
-            out[op] = '\0';
-        }
-    }
-}
-
-static int g_prev_cursor_row = 0;
-static int g_prev_end_row = 0;
-static int g_prev_cols = 0;
-static volatile sig_atomic_t g_winch = 0;
-
-static void handle_sigwinch(int sig) {
-    (void)sig;
-    g_winch = 1;
-}
-
-static pid_t es_waitpid_retry(pid_t pid, int *status, int options) {
-    pid_t r;
-    do {
-        r = waitpid(pid, status, options);
-    } while (r < 0 && errno == EINTR);
-    return r;
-}
-
-static void refresh_line(const char *prompt, const char *rprompt, const char *buf, size_t len, size_t pos, int show_suggest) {
-    size_t hl_need = len * 2 + 256;
-    size_t out_need = len * 3 + 1024;
-    if (hl_need < 1024) hl_need = 1024;
-    if (out_need < 2048) out_need = 2048;
-    char *hl = es_ensure_buf(&g_es.render_hl, &g_es.render_hl_cap, hl_need);
-    char *out = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, out_need);
-    if (!hl || !out) return;
-    size_t hl_cap = g_es.render_hl_cap;
-    size_t out_cap = g_es.render_out_cap;
-    char suggest[ES_MAX_SUGGEST];
-    render_highlighted(buf, len, hl, hl_cap);
-
-    int plen = visible_len(prompt);
-    int vis_len = es_utf8_vis_prefix(buf, len);
-    int vis_pos = es_utf8_vis_prefix(buf, pos <= len ? pos : len);
-    int cols = term_cols();
-    if (cols < 1) cols = 1;
-    int has_sug = (show_suggest && pos == len) ? find_suggestion(buf, len, suggest, sizeof(suggest)) : 0;
-    int suglen = 0;
-    size_t sug_bytes = 0;
-    if (has_sug) {
-        sug_bytes = strlen(suggest);
-        suglen = es_utf8_vis_prefix(suggest, sug_bytes);
-        if (suglen == 0) {
-            has_sug = 0;
-            sug_bytes = 0;
-            suggest[0] = '\0';
-        } else {
-            size_t need_more = strlen(prompt) + strlen(hl) + sug_bytes + (rprompt ? strlen(rprompt) : 0) + 512;
-            if (need_more > out_cap) {
-                out = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, need_more);
-                if (!out) return;
-                out_cap = g_es.render_out_cap;
-            }
-        }
-    }
-    int rlen = (rprompt && rprompt[0]) ? visible_len(rprompt) : 0;
-
-    int total_vis = plen + vis_len + suglen;
-    int draw_end_row = total_vis > 0 ? (total_vis - 1) / cols : 0;
-    int cursor_abs = plen + vis_pos;
-    int cursor_row = cursor_abs / cols;
-    int cursor_col = (cursor_abs % cols) + 1;
-
-    size_t n = 0;
-    n += (size_t)snprintf(out + n, out_cap - n, "\x1b[?2026h");
-    if (g_prev_cursor_row > 0) {
-        n += (size_t)snprintf(out + n, out_cap - n, "\x1b[%dA", g_prev_cursor_row);
-    }
-    n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[J%s%s", prompt, hl);
-    if (has_sug && n + strlen(suggest) + 32 < out_cap) {
-        n += (size_t)snprintf(out + n, out_cap - n, "%s%s%s", ES_COL_SUGGEST, suggest, ES_COL_RESET);
-    }
-    if (rlen > 0 && draw_end_row == 0 && total_vis + rlen + 2 < cols) {
-        int rcol = cols - rlen + 1;
-        n += (size_t)snprintf(out + n, out_cap - n, "\x1b[%dG%s", rcol, rprompt);
-    }
-    if (draw_end_row > cursor_row) {
-        n += (size_t)snprintf(out + n, out_cap - n, "\x1b[%dA", draw_end_row - cursor_row);
-    } else if (cursor_row > draw_end_row) {
-        for (int i = draw_end_row; i < cursor_row && n + 8 < out_cap; i++) {
-            n += (size_t)snprintf(out + n, out_cap - n, "\r\n");
-        }
-    }
-    n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[%dG\x1b[?2026l", cursor_col);
-
-    g_prev_cursor_row = cursor_row;
-    g_prev_end_row = (total_vis > 0 && total_vis % cols == 0) ? (draw_end_row + 1) : draw_end_row;
-    g_prev_cols = cols;
-
-    es_write_all(STDOUT_FILENO, out, n);
-}
-
-static size_t es_utf8_char_len(unsigned char c) {
-    if ((c & 0x80) == 0) return 1;
+    bool is_dir;
+    bool is_link;
+    bool is_expanded;
+} TreeEntry;
+
+static Editor E;
+static ABuf E_render_ab = {0};
+static volatile sig_atomic_t winch_received = 0;
+static void term_poll(void);
+static void lsp_poll(void);
+static void editor_refresh_screen(void);
+static void clear_pending(void);
+static void visual_delete_selection(void);
+static void lsp_did_change(Buffer *b);
+static void enter_command_mode(EditorMode mode);
+static int gutter_width(const Buffer *b);
+static void handle_mouse_event(void);
+
+static void die(const char *msg) {
+    if (E.raw_enabled) {
+        write(STDOUT_FILENO, "\x1b[?1049l\x1b[?25h\x1b[0m", 18);
+        tcsetattr(STDIN_FILENO, TCSAFLUSH, &E.orig_termios);
+    }
+    perror(msg);
+    exit(1);
+}
+
+static void set_status(bool is_err, const char *fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(E.status_msg, sizeof(E.status_msg), fmt, ap);
+    va_end(ap);
+    E.status_is_err = is_err;
+}
+
+static size_t utf8_char_len(unsigned char c) {
+    if (c < 0x80) return 1;
     if ((c & 0xE0) == 0xC0) return 2;
     if ((c & 0xF0) == 0xE0) return 3;
     if ((c & 0xF8) == 0xF0) return 4;
     return 1;
 }
 
-static int run_history_menu(const char *prompt, const char *rprompt, char *buf, size_t buf_sz) {
-    char query[ES_MAX_SUGGEST];
-    strncpy(query, buf, sizeof(query) - 1);
-    query[sizeof(query) - 1] = '\0';
-    size_t qlen = strlen(query);
-    int sel = 0;
-    int first_frame = 1;
-
-    while (1) {
-        const char *matches[ES_MAX_HISTORY];
-        int ranks[ES_MAX_HISTORY];
-        int mcount = 0;
-        for (int i = g_es.history_count - 1; i >= 0 && mcount < ES_MAX_HISTORY; i--) {
-            int rank = 0;
-            if (qlen > 0) {
-                rank = es_match_rank(g_es.history[i], query, qlen);
-                if (rank <= 0) {
-                    continue;
-                }
-            }
-            int dup = 0;
-            for (int j = 0; j < mcount; j++) {
-                if (strcmp(matches[j], g_es.history[i]) == 0) {
-                    dup = 1;
-                    break;
-                }
-            }
-            if (dup) continue;
-            if (qlen == 0) {
-                ranks[mcount] = 0;
-                matches[mcount++] = g_es.history[i];
-                continue;
-            }
-            int tier = rank / 10000;
-            int ins = mcount;
-            while (ins > 0 && (ranks[ins - 1] / 10000) > tier) {
-                ins--;
-            }
-            for (int j = mcount; j > ins; j--) {
-                matches[j] = matches[j - 1];
-                ranks[j] = ranks[j - 1];
-            }
-            matches[ins] = g_es.history[i];
-            ranks[ins] = rank;
-            mcount++;
-        }
-        if (mcount == 0) {
-            sel = 0;
-        } else if (sel >= mcount) {
-            sel = mcount - 1;
-        } else if (sel < 0) {
-            sel = 0;
-        }
-
-        int cols = term_cols();
-        if (cols < 20) cols = 20;
-
-        int max_w = 0;
-        int measure = mcount < (ES_MAX_MENU_ROWS * 8) ? mcount : (ES_MAX_MENU_ROWS * 8);
-        for (int i = 0; i < measure; i++) {
-            int l = visible_len(matches[i]);
-            if (l > max_w) max_w = l;
-        }
-        int max_cell = cols > 5 ? cols - 4 : 18;
-        if (max_cell > 44 && mcount > ES_MAX_MENU_ROWS) {
-            max_cell = 44;
-        }
-        if (max_w > max_cell) max_w = max_cell;
-        if (max_w < 8) max_w = 8;
-
-        int col_w = max_w + 3;
-        int ncols = (cols > 1 ? cols - 1 : cols) / col_w;
-        if (ncols < 1) ncols = 1;
-        int total_rows = (mcount + ncols - 1) / ncols;
-        int vis_rows = total_rows < ES_MAX_MENU_ROWS ? total_rows : ES_MAX_MENU_ROWS;
-        int sel_row = mcount > 0 ? (sel / ncols) : 0;
-        int row_offset = sel_row >= vis_rows ? sel_row - vis_rows + 1 : 0;
-        if (row_offset < 0) row_offset = 0;
-
-        const char *preview = mcount > 0 ? matches[sel] : buf;
-        size_t preview_len = strlen(preview);
-        int plen = visible_len(prompt);
-        int avail_prev = cols - plen - 1;
-        if (avail_prev < 1) avail_prev = 1;
-        int prev_vis = 0;
-        size_t fit_len = es_utf8_fit_cols(preview, preview_len, avail_prev, &prev_vis);
-        int prev_trunc = (fit_len < preview_len);
-        if (prev_trunc && avail_prev > 1) {
-            fit_len = es_utf8_fit_cols(preview, preview_len, avail_prev - 1, &prev_vis);
-        }
-        size_t hl_need = fit_len * 2 + 256;
-        if (hl_need < 2048) hl_need = 2048;
-        char *hl = es_ensure_buf(&g_es.render_hl, &g_es.render_hl_cap, hl_need);
-        if (!hl) return 0;
-        render_highlighted(preview, fit_len, hl, g_es.render_hl_cap);
-
-        size_t frame_need = (size_t)(vis_rows + 3) * (size_t)(cols * 4 + 128) + fit_len * 2 + 1024;
-        if (frame_need < 4096) frame_need = 4096;
-        char *frame = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, frame_need);
-        if (!frame) return 0;
-        size_t frame_sz = g_es.render_out_cap;
-
-        int rlen = (rprompt && rprompt[0]) ? visible_len(rprompt) : 0;
-        size_t n = 0;
-        n += (size_t)snprintf(frame + n, frame_sz - n, "%s\r%s%s%s\x1b[K",
-                              first_frame ? "" : "\x1b[1A", prompt, hl, prev_trunc ? "…" : "");
-        first_frame = 0;
-        int shown_prev_vis = prev_vis + (prev_trunc ? 1 : 0);
-        if (rlen > 0 && plen + shown_prev_vis + rlen + 2 < cols) {
-            int rcol = cols - rlen + 1;
-            n += (size_t)snprintf(frame + n, frame_sz - n, "\x1b[%dG%s", rcol, rprompt);
-        }
-
-        const char *hdr = "history> ";
-        int hdr_len = (int)strlen(hdr);
-        int qvis = visible_len(query);
-        char status[32];
-        if (mcount > 0) {
-            snprintf(status, sizeof(status), "%d/%d", sel + 1, mcount);
-        } else {
-            snprintf(status, sizeof(status), "no matches");
-        }
-        int status_len = (int)strlen(status);
-        n += (size_t)snprintf(frame + n, frame_sz - n, "\r\n\x1b[J%s%s%s%s%s",
-                              ES_COL_CYAN, ES_COL_BOLD, hdr, ES_COL_RESET, query);
-        if (hdr_len + qvis + status_len + 2 < cols) {
-            int scol = cols - status_len + 1;
-            n += (size_t)snprintf(frame + n, frame_sz - n, "\x1b[%dG%s%s%s",
-                                  scol, mcount > 0 ? ES_COL_SUGGEST : ES_COL_RED, status, ES_COL_RESET);
-        }
-
-        int text_w = col_w > 3 ? col_w - 3 : col_w;
-        for (int r = 0; r < vis_rows && n + 256 < frame_sz; r++) {
-            n += (size_t)snprintf(frame + n, frame_sz - n, "\r\n");
-            for (int c = 0; c < ncols && n + 256 < frame_sz; c++) {
-                int idx = (row_offset + r) * ncols + c;
-                if (idx >= mcount) break;
-                const char *entry = matches[idx];
-                int selected = (idx == sel);
-                size_t elen = strlen(entry);
-                int vis = 0;
-                size_t show_len = es_utf8_fit_cols(entry, elen, text_w, &vis);
-                int trunc = (show_len < elen);
-                if (trunc && text_w > 1) {
-                    show_len = es_utf8_fit_cols(entry, elen, text_w - 1, &vis);
-                }
-                int pad = col_w - 2 - vis - (trunc ? 1 : 0);
-                if (pad < 0) pad = 0;
-                if (selected) {
-                    n += (size_t)snprintf(frame + n, frame_sz - n, "%s ", ES_COL_TAB_SEL);
-                } else {
-                    n += (size_t)snprintf(frame + n, frame_sz - n, "%s ", ES_COL_TAB_ITEM);
-                }
-                size_t i = 0;
-                while (i < show_len && n + 64 < frame_sz) {
-                    if (qlen > 0 && i + qlen <= elen && es_smart_prefix(entry + i, query, qlen)) {
-                        size_t mlen = qlen;
-                        if (i + mlen > show_len) mlen = show_len - i;
-                        if (selected) {
-                            n += (size_t)snprintf(frame + n, frame_sz - n, "%s%s%.*s%s%s",
-                                                  ES_COL_YELLOW, ES_COL_UNDERLINE, (int)mlen, entry + i,
-                                                  ES_COL_NO_UNDERLINE, ES_COL_TAB_SEL);
-                        } else {
-                            n += (size_t)snprintf(frame + n, frame_sz - n, "%s%s%.*s%s%s",
-                                                  ES_COL_CYAN, ES_COL_BOLD, (int)mlen, entry + i,
-                                                  ES_COL_RESET, ES_COL_TAB_ITEM);
-                        }
-                        i += mlen;
-                    } else {
-                        size_t cl = es_utf8_char_len((unsigned char)entry[i]);
-                        if (i + cl > show_len) cl = show_len - i;
-                        memcpy(frame + n, entry + i, cl);
-                        n += cl;
-                        frame[n] = '\0';
-                        i += cl;
-                    }
-                }
-                if (trunc && n + 16 < frame_sz) {
-                    n += (size_t)snprintf(frame + n, frame_sz - n, "…");
-                }
-                n += (size_t)snprintf(frame + n, frame_sz - n, " %s%*s",
-                                      ES_COL_RESET, pad, "");
-            }
-        }
-
-        if (vis_rows > 0) {
-            n += (size_t)snprintf(frame + n, frame_sz - n, "\x1b[%dA", vis_rows);
-        }
-        int cur = hdr_len + qvis + 1;
-        n += (size_t)snprintf(frame + n, frame_sz - n, "\r\x1b[%dG", cur);
-
-        ssize_t w = write(STDOUT_FILENO, frame, n);
-        (void)w;
-
-        int key = read_key();
-        if (key == ES_KEY_ENTER_CR || key == ES_KEY_ENTER_LF) {
-            const char *clr = "\r\x1b[J\x1b[1A";
-            w = write(STDOUT_FILENO, clr, strlen(clr));
-            (void)w;
-            if (mcount > 0) {
-                snprintf(buf, buf_sz, "%s", matches[sel]);
-                return 1;
-            }
-            return 0;
-        }
-        if (key == ES_KEY_ESC || key == ES_KEY_CTRL_C || key == ES_KEY_CTRL_D) {
-            const char *clr = "\r\x1b[J\x1b[1A";
-            w = write(STDOUT_FILENO, clr, strlen(clr));
-            (void)w;
-            return 0;
-        }
-        if (key == ES_KEY_ARROW_DOWN || key == ES_KEY_CTRL_N) {
-            if (mcount > 0) {
-                if (sel + ncols < mcount) {
-                    sel += ncols;
-                } else {
-                    sel %= ncols;
-                }
-            }
-        } else if (key == ES_KEY_ARROW_UP || key == ES_KEY_CTRL_P) {
-            if (mcount > 0) {
-                if (sel - ncols >= 0) {
-                    sel -= ncols;
-                } else {
-                    int col = sel % ncols;
-                    int last = ((total_rows - 1) * ncols) + col;
-                    if (last >= mcount) last -= ncols;
-                    sel = last >= 0 ? last : 0;
-                }
-            }
-        } else if (key == ES_KEY_ARROW_RIGHT || key == ES_KEY_CTRL_R || key == ES_KEY_TAB) {
-            if (mcount > 0) sel = (sel + 1) % mcount;
-        } else if (key == ES_KEY_ARROW_LEFT || key == ES_KEY_SHIFT_TAB) {
-            if (mcount > 0) sel = (sel - 1 + mcount) % mcount;
-        } else if (key == ES_KEY_BACKSPACE || key == ES_KEY_CTRL_H) {
-            if (qlen > 0) {
-                qlen--;
-                while (qlen > 0 && ((unsigned char)query[qlen] & 0xC0) == 0x80) qlen--;
-                query[qlen] = '\0';
-                sel = 0;
-            }
-        } else if (key == ES_KEY_CTRL_W) {
-            while (qlen > 0 && (query[qlen - 1] == ' ' || query[qlen - 1] == '\t')) qlen--;
-            while (qlen > 0 && query[qlen - 1] != ' ' && query[qlen - 1] != '\t') qlen--;
-            query[qlen] = '\0';
-            sel = 0;
-        } else if (key == ES_KEY_CTRL_U) {
-            query[0] = '\0';
-            qlen = 0;
-            sel = 0;
-        } else if (key >= 32 && key < 256 && qlen + 1 < sizeof(query)) {
-            size_t need = es_utf8_char_len((unsigned char)key);
-            char u[5];
-            u[0] = (char)key;
-            size_t got = 1;
-            while (got < need && got < 4) {
-                unsigned char nb = 0;
-                if (read_byte_raw(&nb) <= 0) break;
-                u[got++] = (char)nb;
-            }
-            if (qlen + got < sizeof(query)) {
-                memcpy(query + qlen, u, got);
-                qlen += got;
-                query[qlen] = '\0';
-                sel = 0;
-            }
-        }
-    }
+static size_t utf8_next(const char *s, size_t len, size_t pos) {
+    if (pos >= len) return len;
+    size_t clen = utf8_char_len((unsigned char)s[pos]);
+    return (pos + clen <= len) ? pos + clen : len;
 }
 
-static int try_paste_cmd(const char *cmd, char *out, size_t out_sz) {
-    FILE *fp = popen(cmd, "r");
-    if (!fp) {
+static size_t utf8_prev(const char *s, size_t pos) {
+    if (pos == 0) return 0;
+    size_t p = pos - 1;
+    while (p > 0 && (((unsigned char)s[p] & 0xC0) == 0x80)) {
+        p--;
+    }
+    return p;
+}
+
+static size_t utf8_decode_at(const char *s, size_t len, size_t pos, uint32_t *out_cp) {
+    if (pos >= len) {
+        *out_cp = 0;
         return 0;
     }
-    size_t total = 0;
-    int ch;
-    while ((ch = fgetc(fp)) != EOF && total + 1 < out_sz) {
-        if (ch == '\r') {
-            continue;
-        }
-        if (ch == '\n') {
-            ch = ' ';
-        }
-        out[total++] = (char)ch;
+    unsigned char c0 = (unsigned char)s[pos];
+    if (c0 < 0x80) {
+        *out_cp = c0;
+        return 1;
     }
-    out[total] = '\0';
-    return (pclose(fp) == 0 && total > 0);
+    if ((c0 & 0xE0) == 0xC0 && pos + 1 < len) {
+        unsigned char c1 = (unsigned char)s[pos + 1];
+        if ((c1 & 0xC0) == 0x80) {
+            *out_cp = ((uint32_t)(c0 & 0x1F) << 6) | (uint32_t)(c1 & 0x3F);
+            return 2;
+        }
+    } else if ((c0 & 0xF0) == 0xE0 && pos + 2 < len) {
+        unsigned char c1 = (unsigned char)s[pos + 1];
+        unsigned char c2 = (unsigned char)s[pos + 2];
+        if ((c1 & 0xC0) == 0x80 && (c2 & 0xC0) == 0x80) {
+            *out_cp = ((uint32_t)(c0 & 0x0F) << 12) |
+                      ((uint32_t)(c1 & 0x3F) << 6) |
+                      (uint32_t)(c2 & 0x3F);
+            return 3;
+        }
+    } else if ((c0 & 0xF8) == 0xF0 && pos + 3 < len) {
+        unsigned char c1 = (unsigned char)s[pos + 1];
+        unsigned char c2 = (unsigned char)s[pos + 2];
+        unsigned char c3 = (unsigned char)s[pos + 3];
+        if ((c1 & 0xC0) == 0x80 && (c2 & 0xC0) == 0x80 && (c3 & 0xC0) == 0x80) {
+            *out_cp = ((uint32_t)(c0 & 0x07) << 18) |
+                      ((uint32_t)(c1 & 0x3F) << 12) |
+                      ((uint32_t)(c2 & 0x3F) << 6) |
+                      (uint32_t)(c3 & 0x3F);
+            return 4;
+        }
+    }
+    *out_cp = c0;
+    return 1;
 }
 
-static int get_clipboard(char *out, size_t out_sz) {
-    const char *cmds[] = { ES_CLIP_WL, ES_CLIP_XCLIP, ES_CLIP_XSEL, ES_CLIP_PB, NULL };
-    for (int i = 0; cmds[i]; i++) {
-        if (try_paste_cmd(cmds[i], out, out_sz)) {
-            return 1;
-        }
+static size_t utf8_char_count(const char *s, size_t len) {
+    size_t cnt = 0;
+    for (size_t i = 0; i < len; ) {
+        i = utf8_next(s, len, i);
+        cnt++;
+    }
+    return cnt;
+}
+
+static bool cp_is_upper(uint32_t cp) {
+    if (cp >= 'A' && cp <= 'Z') return true;
+    if (cp >= 0x0400 && cp <= 0x042F) return true;
+    return false;
+}
+
+static uint32_t cp_tolower(uint32_t cp) {
+    if (cp >= 'A' && cp <= 'Z') return cp + 32;
+    if (cp >= 0x0410 && cp <= 0x042F) return cp + 0x20;
+    if (cp >= 0x0400 && cp <= 0x040F) return cp + 0x50;
+    return cp;
+}
+
+static size_t encode_utf8_cp(uint32_t cp, char out[5]) {
+    if (cp < 0x80) {
+        out[0] = (char)cp;
+        out[1] = '\0';
+        return 1;
+    } else if (cp < 0x800) {
+        out[0] = (char)(0xC0 | (cp >> 6));
+        out[1] = (char)(0x80 | (cp & 0x3F));
+        out[2] = '\0';
+        return 2;
+    } else if (cp < 0x10000) {
+        out[0] = (char)(0xE0 | (cp >> 12));
+        out[1] = (char)(0x80 | ((cp >> 6) & 0x3F));
+        out[2] = (char)(0x80 | (cp & 0x3F));
+        out[3] = '\0';
+        return 3;
+    } else if (cp <= 0x10FFFF) {
+        out[0] = (char)(0xF0 | (cp >> 18));
+        out[1] = (char)(0x80 | ((cp >> 12) & 0x3F));
+        out[2] = (char)(0x80 | ((cp >> 6) & 0x3F));
+        out[3] = (char)(0x80 | (cp & 0x3F));
+        out[4] = '\0';
+        return 4;
     }
     return 0;
 }
 
-static void insert_str(char *buf, size_t buf_sz, size_t *len, size_t *pos, const char *s) {
-    if (!buf || !len || !pos || !s || buf_sz == 0 || *len + 1 >= buf_sz) {
-        return;
-    }
-    if (*pos > *len) {
-        *pos = *len;
-    }
-    size_t slen = strlen(s);
-    size_t avail = buf_sz - *len - 1;
-    if (slen > avail) {
-        slen = avail;
-    }
-    if (slen == 0) {
-        return;
-    }
-    memmove(buf + *pos + slen, buf + *pos, *len - *pos + 1);
-    memcpy(buf + *pos, s, slen);
-    *len += slen;
-    *pos += slen;
+static bool is_word_char(unsigned char c) {
+    return isalnum(c) || c == '_' || c >= 0x80;
 }
 
-static int cmp_str_ptr(const void *a, const void *b) {
-    const char *const *x = (const char *const *)a;
-    const char *const *y = (const char *const *)b;
-    return strcasecmp(*x, *y);
+static void ab_reserve(ABuf *ab, size_t extra) {
+    size_t need = ab->len + extra + 1;
+    if (need > ab->cap) {
+        size_t ncap = ab->cap ? ab->cap * 2 : 4096;
+        while (ncap < need) ncap *= 2;
+        char *nb = realloc(ab->buf, ncap);
+        if (!nb) die("realloc");
+        ab->buf = nb;
+        ab->cap = ncap;
+    }
 }
 
-static void add_unique_match(char **matches, int *mcount, const char *item) {
-    if (*mcount >= ES_MAX_MATCHES) {
+static void ab_append(ABuf *ab, const char *s, size_t len) {
+    if (len == 0) return;
+    if (ab->len + len + 1 > ab->cap) ab_reserve(ab, len);
+    if (len == 1) {
+        ab->buf[ab->len] = s[0];
+    } else {
+        memcpy(ab->buf + ab->len, s, len);
+    }
+    ab->len += len;
+    ab->buf[ab->len] = '\0';
+}
+
+static inline void ab_append_spaces(ABuf *ab, size_t count) {
+    if (count == 0) return;
+    if (ab->len + count + 1 > ab->cap) ab_reserve(ab, count);
+    memset(ab->buf + ab->len, ' ', count);
+    ab->len += count;
+    ab->buf[ab->len] = '\0';
+}
+
+static inline void ab_str(ABuf *ab, const char *s) {
+    ab_append(ab, s, strlen(s));
+}
+
+static void ab_printf(ABuf *ab, const char *fmt, ...) {
+    char tmp[512];
+    va_list ap;
+    va_start(ap, fmt);
+    int n = vsnprintf(tmp, sizeof(tmp), fmt, ap);
+    va_end(ap);
+    if (n > 0) {
+        size_t len = (size_t)n < sizeof(tmp) ? (size_t)n : sizeof(tmp) - 1;
+        ab_append(ab, tmp, len);
+    }
+}
+
+static void disable_raw_mode(void) {
+    if (E.raw_enabled) {
+        write(STDOUT_FILENO, "\x1b[<u\x1b[>4;0m\x1b[?1006l\x1b[?1002l\x1b[?1000l\x1b[2 q\x1b[?25h\x1b[0m\x1b[?1049l", 59);
+        tcsetattr(STDIN_FILENO, TCSAFLUSH, &E.orig_termios);
+        E.raw_enabled = false;
+    }
+}
+
+static void update_window_size(void) {
+    struct winsize ws;
+    if (ioctl(STDOUT_FILENO, TIOCGWINSZ, &ws) == -1 || ws.ws_col == 0) {
+        E.screen_rows = 24;
+        E.screen_cols = 80;
+    } else {
+        E.screen_rows = ws.ws_row;
+        E.screen_cols = ws.ws_col;
+    }
+}
+
+static void handle_sigwinch(int sig) {
+    (void)sig;
+    winch_received = 1;
+}
+
+static void ensure_tty_fds(void) {
+    if (!isatty(STDIN_FILENO) || !isatty(STDOUT_FILENO)) {
+        int tty = open("/dev/tty", O_RDWR);
+        if (tty >= 0) {
+            if (!isatty(STDIN_FILENO)) dup2(tty, STDIN_FILENO);
+            if (!isatty(STDOUT_FILENO)) dup2(tty, STDOUT_FILENO);
+            if (tty > 2) close(tty);
+        }
+    }
+}
+
+static void enable_raw_mode(void) {
+    ensure_tty_fds();
+    while (tcgetattr(STDIN_FILENO, &E.orig_termios) == -1) {
+        if (errno == EINTR) continue;
+        die("tcgetattr");
+    }
+    static bool atexit_reg = false;
+    if (!atexit_reg) { atexit(disable_raw_mode); atexit_reg = true; }
+
+    struct termios raw = E.orig_termios;
+    raw.c_iflag &= ~(unsigned)(BRKINT | ICRNL | INPCK | ISTRIP | IXON);
+    raw.c_oflag &= ~(unsigned)(OPOST);
+    raw.c_cflag |= (unsigned)(CS8);
+    raw.c_lflag &= ~(unsigned)(ECHO | ICANON | IEXTEN | ISIG);
+    raw.c_cc[VMIN] = 0;
+    raw.c_cc[VTIME] = 1;
+
+    if (tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw) == -1) die("tcsetattr");
+    E.raw_enabled = true;
+    write(STDOUT_FILENO, "\x1b[?1049h\x1b[2J\x1b[H\x1b[2 q\x1b[?1000h\x1b[?1002h\x1b[?1006h\x1b[>4;2m\x1b[>1u", 56);
+
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = handle_sigwinch;
+    sigaction(SIGWINCH, &sa, NULL);
+}
+
+static int read_byte_timeout(int timeout_ms) {
+    fd_set rfds;
+    FD_ZERO(&rfds);
+    FD_SET(STDIN_FILENO, &rfds);
+    struct timeval tv;
+    tv.tv_sec = timeout_ms / 1000;
+    tv.tv_usec = (timeout_ms % 1000) * 1000;
+    if (select(STDIN_FILENO + 1, &rfds, NULL, NULL, &tv) > 0) {
+        unsigned char c = 0;
+        if (read(STDIN_FILENO, &c, 1) == 1) return (int)c;
+    }
+    return -1;
+}
+
+static int read_key(void) {
+    unsigned char c = 0;
+    while (1) {
+        if (winch_received) {
+            winch_received = 0;
+            update_window_size();
+            return KEY_NULL;
+        }
+        fd_set rfds;
+        FD_ZERO(&rfds);
+        FD_SET(STDIN_FILENO, &rfds);
+        int maxfd = STDIN_FILENO;
+        if (E.term_open && E.term_fd >= 0) {
+            FD_SET(E.term_fd, &rfds);
+            if (E.term_fd > maxfd) maxfd = E.term_fd;
+        }
+        if (E.lsp_active && E.lsp_from_fd >= 0) {
+            FD_SET(E.lsp_from_fd, &rfds);
+            if (E.lsp_from_fd > maxfd) maxfd = E.lsp_from_fd;
+        }
+        struct timeval tv = {0, 100000};
+        int ready = select(maxfd + 1, &rfds, NULL, NULL, &tv);
+        if (ready < 0) {
+            if (errno == EINTR) continue;
+            die("select");
+        }
+        bool need_redraw = false;
+        if (E.term_open && E.term_fd >= 0 && FD_ISSET(E.term_fd, &rfds)) {
+            term_poll();
+            need_redraw = true;
+        }
+        if (E.lsp_active && E.lsp_from_fd >= 0 && FD_ISSET(E.lsp_from_fd, &rfds)) {
+            lsp_poll();
+            need_redraw = true;
+        }
+        if (FD_ISSET(STDIN_FILENO, &rfds)) {
+            ssize_t n = read(STDIN_FILENO, &c, 1);
+            if (n == 1) break;
+            if (n == -1 && errno != EAGAIN && errno != EINTR) die("read");
+        }
+        if (need_redraw) {
+            editor_refresh_screen();
+        }
+    }
+
+    if (c == KEY_ESC) {
+        int b1 = read_byte_timeout(15);
+        if (b1 == -1) return KEY_ESC;
+        if (b1 == '[') {
+            int b2 = read_byte_timeout(15);
+            if (b2 == -1) return KEY_ESC;
+            if (b2 == '<') {
+                char mbuf[64];
+                size_t mlen = 0;
+                int ch;
+                while (mlen + 1 < sizeof(mbuf) && (ch = read_byte_timeout(15)) != -1) {
+                    mbuf[mlen++] = (char)ch;
+                    if (ch == 'M' || ch == 'm') break;
+                }
+                mbuf[mlen] = '\0';
+                int btn = 0, mx = 1, my = 1;
+                char endc = 0;
+                if (sscanf(mbuf, "%d;%d;%d%c", &btn, &mx, &my, &endc) == 4 &&
+                    (endc == 'M' || endc == 'm')) {
+                    E.mouse_btn = btn;
+                    E.mouse_x = mx;
+                    E.mouse_y = my;
+                    E.mouse_press = (endc == 'M');
+                    return KEY_MOUSE;
+                }
+                return KEY_NULL;
+            }
+            if (b2 >= '0' && b2 <= '9') {
+                char cbuf[32];
+                size_t clen = 0;
+                cbuf[clen++] = (char)b2;
+                int ch;
+                char fin = 0;
+                while (clen + 1 < sizeof(cbuf) && (ch = read_byte_timeout(15)) != -1) {
+                    if (ch >= 0x40 && ch <= 0x7E) {
+                        fin = (char)ch;
+                        break;
+                    }
+                    cbuf[clen++] = (char)ch;
+                }
+                cbuf[clen] = '\0';
+                if (fin == '~' && clen == 1) {
+                    switch (cbuf[0]) {
+                        case '1': return KEY_HOME;
+                        case '3': return KEY_DEL;
+                        case '4': return KEY_END;
+                        case '5': return KEY_PAGE_UP;
+                        case '6': return KEY_PAGE_DOWN;
+                        case '7': return KEY_HOME;
+                        case '8': return KEY_END;
+                    }
+                } else if (fin == 'u') {
+                    int cp = atoi(cbuf);
+                    char *semi = strchr(cbuf, ';');
+                    int mod = semi ? atoi(semi + 1) : 1;
+                    if (cp > 0) {
+                        int m = mod > 0 ? mod - 1 : 0;
+                        if ((cp == 79 || cp == 111) && (m & 4)) {
+                            if ((m & 1) || cp == 79) return KEY_CTRL_SHIFT_O;
+                            return KEY_CTRL_O;
+                        }
+                        if ((cp == 104 || cp == 72) && (m & 2)) return KEY_ALT_H;
+                        if ((cp == 108 || cp == 76) && (m & 2)) return KEY_ALT_L;
+                        if (cp == 27) return KEY_ESC;
+                        if (cp == 9 && m == 0) return KEY_TAB;
+                        if (cp == 13 && m == 0) return KEY_ENTER;
+                        if (cp == 127 && m == 0) return KEY_BACKSPACE;
+                        if ((m & 4) && !(m & 2)) {
+                            if (cp >= 'a' && cp <= 'z') return CTRL_KEY(cp);
+                            if (cp >= 'A' && cp <= 'Z') return CTRL_KEY(cp - 'A' + 'a');
+                            if (cp == '[') return KEY_ESC;
+                            if (cp == '\\') return 28;
+                            if (cp == ']') return 29;
+                            if (cp == '^' || cp == '6') return 30;
+                            if (cp == '_' || cp == '/') return 31;
+                            if (cp == ' ') return KEY_NULL;
+                        }
+                        if (!(m & 4) && !(m & 2) && cp >= 32) {
+                            if (cp < 127) return cp;
+                            if (cp >= 128 && cp <= 0x10FFFF) return KEY_UNICODE_BASE + cp;
+                        }
+                        if (m & 2) return KEY_NULL;
+                    }
+                } else if (fin == '~') {
+                    int k = 0, mod = 1, cp = 0;
+                    if (sscanf(cbuf, "%d;%d;%d", &k, &mod, &cp) == 3 && k == 27) {
+                        int m = mod > 0 ? mod - 1 : 0;
+                        if ((cp == 79 || cp == 111) && (m & 4)) {
+                            if ((m & 1) || cp == 79) return KEY_CTRL_SHIFT_O;
+                            return KEY_CTRL_O;
+                        }
+                        if ((m & 4) && !(m & 2) && cp >= 'a' && cp <= 'z') return CTRL_KEY(cp);
+                        if (m & 2) return KEY_NULL;
+                    }
+                } else if (fin == 'C' || fin == 'D') {
+                    int n1 = 0, mod = 1;
+                    int parsed = sscanf(cbuf, "%d;%d", &n1, &mod);
+                    if (parsed == 1) mod = n1;
+                    if ((mod - 1) & 4) {
+                        return (fin == 'D') ? KEY_CTRL_ARROW_LEFT : KEY_CTRL_ARROW_RIGHT;
+                    }
+                    return (fin == 'D') ? KEY_ARROW_LEFT : KEY_ARROW_RIGHT;
+                }
+            } else {
+                switch (b2) {
+                    case BIND_MODE_APPEND_EOL: return KEY_ARROW_UP;
+                    case 'B': return KEY_ARROW_DOWN;
+                    case 'C': return KEY_ARROW_RIGHT;
+                    case 'D': return KEY_ARROW_LEFT;
+                    case BIND_SCREEN_TOP: return KEY_HOME;
+                    case 'F': return KEY_END;
+                }
+            }
+        } else if (b1 == 'O') {
+            int b2 = read_byte_timeout(15);
+            switch (b2) {
+                case 'H': return KEY_HOME;
+                case 'F': return KEY_END;
+                case 'c': return KEY_CTRL_ARROW_RIGHT;
+                case 'd': return KEY_CTRL_ARROW_LEFT;
+            }
+        } else if (b1 == 'h' || b1 == 'H') {
+            return KEY_ALT_H;
+        } else if (b1 == 'l' || b1 == 'L') {
+            return KEY_ALT_L;
+        } else {
+            if ((b1 & 0xE0) == 0xC0) (void)read_byte_timeout(15);
+            else if ((b1 & 0xF0) == 0xE0) { (void)read_byte_timeout(15); (void)read_byte_timeout(15); }
+            else if ((b1 & 0xF8) == 0xF0) { (void)read_byte_timeout(15); (void)read_byte_timeout(15); (void)read_byte_timeout(15); }
+            return KEY_NULL;
+        }
+    }
+
+    if (c >= 0xC0) {
+        size_t need = utf8_char_len(c);
+        unsigned char ubuf[4];
+        ubuf[0] = c;
+        bool ok = (need >= 2 && need <= 4);
+        for (size_t i = 1; ok && i < need; i++) {
+            int nb = read_byte_timeout(15);
+            if (nb < 0 || (((unsigned char)nb & 0xC0) != 0x80)) {
+                ok = false;
+                break;
+            }
+            ubuf[i] = (unsigned char)nb;
+        }
+        if (ok) {
+            uint32_t cp = 0;
+            utf8_decode_at((const char *)ubuf, need, 0, &cp);
+            if (cp >= 128 && cp <= 0x10FFFF) {
+                return KEY_UNICODE_BASE + (int)cp;
+            }
+        }
+        return KEY_NULL;
+    }
+
+    return (int)c;
+}
+
+static void line_init(Line *l, const char *s, size_t len) {
+    l->cap = len + 1;
+    l->data = malloc(l->cap);
+    if (!l->data) die("malloc");
+    if (len > 0 && s) memcpy(l->data, s, len);
+    l->data[len] = '\0';
+    l->len = len;
+}
+
+static void line_insert_bytes(Line *l, size_t at, const char *s, size_t slen) {
+    if (at > l->len) at = l->len;
+    if (l->len + slen + 1 > l->cap) {
+        size_t ncap = l->cap ? l->cap * 2 : 32;
+        while (ncap < l->len + slen + 1) ncap *= 2;
+        char *nd = realloc(l->data, ncap);
+        if (!nd) die("realloc");
+        l->data = nd;
+        l->cap = ncap;
+    }
+    memmove(l->data + at + slen, l->data + at, l->len - at + 1);
+    memcpy(l->data + at, s, slen);
+    l->len += slen;
+}
+
+static void line_delete_range(Line *l, size_t at, size_t count) {
+    if (at >= l->len || count == 0) return;
+    if (at + count > l->len) count = l->len - at;
+    memmove(l->data + at, l->data + at + count, l->len - (at + count) + 1);
+    l->len -= count;
+}
+
+static void undo_state_free(UndoState *st);
+
+static void buffer_free(Buffer *b) {
+    if (!b) return;
+    for (size_t i = 0; i < b->num_lines; i++) free(b->lines[i].data);
+    free(b->lines);
+    free(b->filename);
+    free(b->git_marks);
+    free(b->marks);
+    free(b->mc_marks);
+    for (size_t i = 0; i < b->undo_top; i++) undo_state_free(&b->undo_stack[i]);
+    for (size_t i = 0; i < b->redo_top; i++) undo_state_free(&b->redo_stack[i]);
+    free(b);
+}
+
+static void win_tree_free(WinNode *n) {
+    if (!n) return;
+    if (n->type != SPLIT_LEAF) {
+        win_tree_free(n->first);
+        win_tree_free(n->second);
+    }
+    free(n);
+}
+
+static bool win_node_uses_buf(const WinNode *n, const Buffer *b) {
+    if (!n) return false;
+    if (n->type == SPLIT_LEAF) return n->buf == b;
+    return win_node_uses_buf(n->first, b) || win_node_uses_buf(n->second, b);
+}
+
+static void gc_unused_buffers(void) {
+    size_t i = 0;
+    while (i < E.num_buffers) {
+        Buffer *b = E.buffers[i];
+        bool used = false;
+        for (int t = 0; t < E.num_tabs; t++) {
+            WinNode *r = (t == E.cur_tab) ? E.root : E.tabs[t].root;
+            if (win_node_uses_buf(r, b)) {
+                used = true;
+                break;
+            }
+        }
+        if (!used && !b->dirty) {
+            buffer_free(b);
+            for (size_t j = i; j + 1 < E.num_buffers; j++) {
+                E.buffers[j] = E.buffers[j + 1];
+            }
+            E.num_buffers--;
+        } else {
+            i++;
+        }
+    }
+}
+
+static Buffer *buffer_create(void) {
+    Buffer *b = calloc(1, sizeof(Buffer));
+    if (!b) die("calloc");
+    b->cap_lines = 16;
+    b->lines = malloc(b->cap_lines * sizeof(Line));
+    if (!b->lines) die("malloc");
+    line_init(&b->lines[0], "", 0);
+    b->num_lines = 1;
+
+    E.buffers = realloc(E.buffers, (E.num_buffers + 1) * sizeof(Buffer *));
+    if (!E.buffers) die("realloc");
+    E.buffers[E.num_buffers++] = b;
+    return b;
+}
+
+static void buffer_insert_line(Buffer *b, size_t at, const char *s, size_t len) {
+    if (at > b->num_lines) at = b->num_lines;
+    if (b->num_lines + 1 > b->cap_lines) {
+        b->cap_lines *= 2;
+        b->lines = realloc(b->lines, b->cap_lines * sizeof(Line));
+        if (!b->lines) die("realloc");
+    }
+    memmove(&b->lines[at + 1], &b->lines[at], (b->num_lines - at) * sizeof(Line));
+    line_init(&b->lines[at], s, len);
+    b->num_lines++;
+    b->edit_seq++;
+}
+
+static void buffer_ensure_trailing_empty_line(Buffer *b) {
+    if (!b || b->read_only) return;
+    if (b->num_lines == 0 || b->lines[b->num_lines - 1].len > 0) {
+        unsigned long saved_seq = b->edit_seq;
+        buffer_insert_line(b, b->num_lines, "", 0);
+        if (!b->dirty) b->edit_seq = saved_seq;
+    }
+}
+
+static void buffer_delete_line(Buffer *b, size_t at) {
+    if (at >= b->num_lines) return;
+    free(b->lines[at].data);
+    if (b->num_lines == 1) {
+        line_init(&b->lines[0], "", 0);
         return;
     }
-    for (int i = 0; i < *mcount; i++) {
-        if (strcmp(matches[i], item) == 0) {
+    memmove(&b->lines[at], &b->lines[at + 1], (b->num_lines - at - 1) * sizeof(Line));
+    b->num_lines--;
+    b->edit_seq++;
+}
+
+static void undo_state_free(UndoState *st) {
+    free(st->blob);
+    free(st->lines);
+    free(st->mc_marks);
+    st->blob = NULL;
+    st->blob_len = 0;
+    st->lines = NULL;
+    st->num_lines = 0;
+    st->mc_marks = NULL;
+    st->num_mc_marks = 0;
+}
+
+static size_t undo_state_bytes(const UndoState *st) {
+    return sizeof(UndoState) + st->blob_len + st->num_lines * sizeof(UndoLine) + st->num_mc_marks * sizeof(Mark);
+}
+
+static void undo_enforce_budget(Buffer *b) {
+    size_t total = 0;
+    for (size_t i = 0; i < b->undo_top; i++) total += undo_state_bytes(&b->undo_stack[i]);
+    for (size_t i = 0; i < b->redo_top; i++) total += undo_state_bytes(&b->redo_stack[i]);
+    while (total > MAX_UNDO_BYTES && b->undo_top > 1) {
+        total -= undo_state_bytes(&b->undo_stack[0]);
+        undo_state_free(&b->undo_stack[0]);
+        memmove(&b->undo_stack[0], &b->undo_stack[1], (b->undo_top - 1) * sizeof(UndoState));
+        b->undo_top--;
+    }
+}
+
+static void undo_clear_redo(Buffer *b) {
+    for (size_t i = 0; i < b->redo_top; i++) {
+        undo_state_free(&b->redo_stack[i]);
+    }
+    b->redo_top = 0;
+}
+
+static void undo_capture(const Buffer *b, size_t row, size_t col, UndoState *out) {
+    out->num_lines = b->num_lines;
+    out->lines = malloc(b->num_lines * sizeof(UndoLine));
+    if (!out->lines) die("malloc");
+    size_t total = 0;
+    for (size_t i = 0; i < b->num_lines; i++) {
+        total += b->lines[i].len + 1;
+    }
+    out->blob_len = total;
+    out->blob = malloc(total ? total : 1);
+    if (!out->blob) die("malloc");
+    size_t off = 0;
+    for (size_t i = 0; i < b->num_lines; i++) {
+        size_t len = b->lines[i].len;
+        out->lines[i].off = off;
+        out->lines[i].len = len;
+        if (len > 0) memcpy(out->blob + off, b->lines[i].data, len);
+        out->blob[off + len] = '\0';
+        off += len + 1;
+    }
+    out->row = row;
+    out->col = col;
+    out->dirty = b->dirty;
+    if (E.mc_active && b->num_mc_marks > 0) {
+        out->mc_marks = malloc(b->num_mc_marks * sizeof(Mark));
+        if (!out->mc_marks) die("malloc");
+        memcpy(out->mc_marks, b->mc_marks, b->num_mc_marks * sizeof(Mark));
+        out->num_mc_marks = b->num_mc_marks;
+    } else {
+        out->mc_marks = NULL;
+        out->num_mc_marks = 0;
+    }
+}
+
+static void mc_clamp_and_dedup(Buffer *b, EditorMode mode);
+static void mc_sync_primary(WinNode *w);
+
+static void undo_restore(Buffer *b, WinNode *w, const UndoState *st) {
+    for (size_t i = st->num_lines; i < b->num_lines; i++) {
+        free(b->lines[i].data);
+        b->lines[i].data = NULL;
+        b->lines[i].len = 0;
+        b->lines[i].cap = 0;
+    }
+    if (st->num_lines > b->cap_lines) {
+        b->cap_lines = st->num_lines + 16;
+        b->lines = realloc(b->lines, b->cap_lines * sizeof(Line));
+        if (!b->lines) die("realloc");
+    }
+    for (size_t i = 0; i < st->num_lines; i++) {
+        const char *src_s = st->blob + st->lines[i].off;
+        size_t len = st->lines[i].len;
+        if (i < b->num_lines && b->lines[i].data && b->lines[i].cap >= len + 1) {
+            if (len > 0) memcpy(b->lines[i].data, src_s, len);
+            b->lines[i].data[len] = '\0';
+            b->lines[i].len = len;
+        } else {
+            if (i < b->num_lines) free(b->lines[i].data);
+            line_init(&b->lines[i], src_s, len);
+        }
+    }
+    b->num_lines = st->num_lines;
+    b->dirty = st->dirty;
+    b->edit_seq++;
+    w->row = st->row;
+    w->col = st->col;
+    w->pref_col = st->col;
+    if (E.mc_active) {
+        if (st->mc_marks && st->num_mc_marks > 0) {
+            if (st->num_mc_marks > b->cap_mc_marks) {
+                size_t ncap = st->num_mc_marks + 16;
+                Mark *nm = realloc(b->mc_marks, ncap * sizeof(Mark));
+                if (!nm) die("realloc");
+                b->mc_marks = nm;
+                b->cap_mc_marks = ncap;
+            }
+            memcpy(b->mc_marks, st->mc_marks, st->num_mc_marks * sizeof(Mark));
+            b->num_mc_marks = st->num_mc_marks;
+        }
+        if (b->num_mc_marks > 0) {
+            mc_clamp_and_dedup(b, E.mode);
+            mc_sync_primary(w);
+        } else {
+            E.mc_active = false;
+        }
+    }
+}
+
+static void buffer_push_undo(Buffer *b, size_t row, size_t col) {
+    undo_clear_redo(b);
+    if (b->undo_top == MAX_UNDO) {
+        undo_state_free(&b->undo_stack[0]);
+        memmove(&b->undo_stack[0], &b->undo_stack[1], (MAX_UNDO - 1) * sizeof(UndoState));
+        b->undo_top--;
+    }
+    undo_capture(b, row, col, &b->undo_stack[b->undo_top++]);
+    undo_enforce_budget(b);
+}
+
+static void buffer_undo(WinNode *w) {
+    Buffer *b = w->buf;
+    if (b->undo_top == 0) {
+        set_status(false, "Already at oldest change");
+        return;
+    }
+    if (b->redo_top == MAX_UNDO) {
+        undo_state_free(&b->redo_stack[0]);
+        memmove(&b->redo_stack[0], &b->redo_stack[1], (MAX_UNDO - 1) * sizeof(UndoState));
+        b->redo_top--;
+    }
+    undo_capture(b, w->row, w->col, &b->redo_stack[b->redo_top++]);
+    UndoState st = b->undo_stack[--b->undo_top];
+    undo_restore(b, w, &st);
+    undo_state_free(&st);
+}
+
+static void buffer_redo(WinNode *w) {
+    Buffer *b = w->buf;
+    if (b->redo_top == 0) {
+        set_status(false, "Already at newest change");
+        return;
+    }
+    if (b->undo_top == MAX_UNDO) {
+        undo_state_free(&b->undo_stack[0]);
+        memmove(&b->undo_stack[0], &b->undo_stack[1], (MAX_UNDO - 1) * sizeof(UndoState));
+        b->undo_top--;
+    }
+    undo_capture(b, w->row, w->col, &b->undo_stack[b->undo_top++]);
+    UndoState st = b->redo_stack[--b->redo_top];
+    undo_restore(b, w, &st);
+    undo_state_free(&st);
+}
+
+static uint64_t hash_undo_state(const UndoState *st) {
+    uint64_t h = 14695981039346656037ULL;
+    for (size_t i = 0; i < st->num_lines; i++) {
+        const char *s = st->blob + st->lines[i].off;
+        for (size_t j = 0; j < st->lines[i].len; j++) {
+            h ^= (unsigned char)s[j];
+            h *= 1099511628211ULL;
+        }
+        h ^= '\n';
+        h *= 1099511628211ULL;
+    }
+    return h;
+}
+
+static uint64_t hash_lines(const Line *lines, size_t num_lines) {
+    uint64_t h = 14695981039346656037ULL;
+    for (size_t i = 0; i < num_lines; i++) {
+        for (size_t j = 0; j < lines[i].len; j++) {
+            h ^= (unsigned char)lines[i].data[j];
+            h *= 1099511628211ULL;
+        }
+        h ^= '\n';
+        h *= 1099511628211ULL;
+    }
+    return h;
+}
+
+static bool buffer_get_cache_path(const Buffer *b, const char *ext, char *out, size_t cap) {
+    if (!b || !b->filename || !b->filename[0]) return false;
+    const char *home = getenv("HOME");
+    if (!home || !home[0]) return false;
+
+    char dir[PATH_MAX];
+    snprintf(dir, sizeof(dir), "%s/.cache", home);
+    mkdir(dir, 0755);
+    snprintf(dir, sizeof(dir), "%s/.cache/ete", home);
+    mkdir(dir, 0755);
+
+    char abs_path[PATH_MAX * 2];
+    char rp[PATH_MAX];
+    if (realpath(b->filename, rp)) {
+        snprintf(abs_path, sizeof(abs_path), "%s", rp);
+    } else if (b->filename[0] == '/') {
+        snprintf(abs_path, sizeof(abs_path), "%s", b->filename);
+    } else {
+        char cwd[PATH_MAX];
+        if (getcwd(cwd, sizeof(cwd))) {
+            snprintf(abs_path, sizeof(abs_path), "%s/%s", cwd, b->filename);
+        } else {
+            snprintf(abs_path, sizeof(abs_path), "%s", b->filename);
+        }
+    }
+
+    uint64_t h1 = 14695981039346656037ULL;
+    uint64_t h2 = 0x9e3779b97f4a7c15ULL;
+    for (const unsigned char *p = (const unsigned char *)abs_path; *p; p++) {
+        h1 ^= *p;
+        h1 *= 1099511628211ULL;
+        h2 ^= *p;
+        h2 *= 0xbf58476d1ce4e5b9ULL;
+    }
+    int n = snprintf(out, cap, "%s/%016llx%016llx.%s", dir,
+                     (unsigned long long)h1, (unsigned long long)h2, ext);
+    return n > 0 && (size_t)n < cap;
+}
+
+static bool buffer_get_undo_path(const Buffer *b, char *out, size_t cap) {
+    return buffer_get_cache_path(b, "undo", out, cap);
+}
+
+static void buffer_save_marks(const Buffer *b) {
+    if (!b || b->read_only) return;
+    char path[PATH_MAX];
+    if (!buffer_get_cache_path(b, "marks", path, sizeof(path))) return;
+    if (b->num_marks == 0) {
+        unlink(path);
+        return;
+    }
+    char tmp_path[PATH_MAX + 16];
+    snprintf(tmp_path, sizeof(tmp_path), "%s.tmp", path);
+    FILE *fp = fopen(tmp_path, "wb");
+    if (!fp) return;
+
+    const char magic[8] = {'E','T','E','M','A','R','K','1'};
+    uint32_t cnt = (uint32_t)b->num_marks;
+    bool ok = (fwrite(magic, 1, 8, fp) == 8 && fwrite(&cnt, sizeof(cnt), 1, fp) == 1);
+    for (size_t i = 0; ok && i < b->num_marks; i++) {
+        uint64_t r = (uint64_t)b->marks[i].row;
+        uint64_t c = (uint64_t)b->marks[i].col;
+        int64_t ts = b->marks[i].created_at;
+        ok = (fwrite(&r, sizeof(r), 1, fp) == 1 &&
+              fwrite(&c, sizeof(c), 1, fp) == 1 &&
+              fwrite(&ts, sizeof(ts), 1, fp) == 1);
+    }
+    if (fclose(fp) != 0) ok = false;
+    if (ok) rename(tmp_path, path);
+    else unlink(tmp_path);
+}
+
+static void buffer_load_marks(Buffer *b) {
+    if (!b || b->read_only) return;
+    b->num_marks = 0;
+    char path[PATH_MAX];
+    if (!buffer_get_cache_path(b, "marks", path, sizeof(path))) return;
+    FILE *fp = fopen(path, "rb");
+    if (!fp) return;
+
+    char magic[8];
+    uint32_t cnt = 0;
+    if (fread(magic, 1, 8, fp) != 8 || memcmp(magic, "ETEMARK1", 8) != 0 ||
+        fread(&cnt, sizeof(cnt), 1, fp) != 1 || cnt > 100000U) {
+        fclose(fp);
+        return;
+    }
+    if (cnt > b->cap_marks) {
+        size_t ncap = cnt + 16;
+        Mark *nm = realloc(b->marks, ncap * sizeof(Mark));
+        if (!nm) {
+            fclose(fp);
+            return;
+        }
+        b->marks = nm;
+        b->cap_marks = ncap;
+    }
+    for (uint32_t i = 0; i < cnt; i++) {
+        uint64_t r = 0, c = 0;
+        int64_t ts = 0;
+        if (fread(&r, sizeof(r), 1, fp) != 1 ||
+            fread(&c, sizeof(c), 1, fp) != 1 ||
+            fread(&ts, sizeof(ts), 1, fp) != 1) {
+            b->num_marks = 0;
+            fclose(fp);
+            return;
+        }
+        b->marks[b->num_marks].row = (size_t)r;
+        b->marks[b->num_marks].col = (size_t)c;
+        b->marks[b->num_marks].created_at = ts;
+        b->marks[b->num_marks].vis_row = (size_t)r;
+        b->marks[b->num_marks].vis_col = (size_t)c;
+        b->num_marks++;
+    }
+    fclose(fp);
+}
+
+static void buffer_add_mark(Buffer *b, size_t row, size_t col) {
+    if (!b) return;
+    for (size_t i = 0; i < b->num_marks; i++) {
+        if (b->marks[i].row == row && b->marks[i].col == col) {
+            set_status(false, "Mark already at line %zu:%zu", row + 1, col + 1);
             return;
         }
     }
-    matches[(*mcount)++] = strdup(item);
+    if (b->num_marks == b->cap_marks) {
+        size_t ncap = b->cap_marks ? b->cap_marks * 2 : 16;
+        Mark *nm = realloc(b->marks, ncap * sizeof(Mark));
+        if (!nm) die("realloc");
+        b->marks = nm;
+        b->cap_marks = ncap;
+    }
+    b->marks[b->num_marks].row = row;
+    b->marks[b->num_marks].col = col;
+    b->marks[b->num_marks].created_at = (int64_t)time(NULL);
+    b->marks[b->num_marks].vis_row = row;
+    b->marks[b->num_marks].vis_col = col;
+    b->num_marks++;
+    buffer_save_marks(b);
+    set_status(false, "Mark saved at line %zu:%zu (%zu total)", row + 1, col + 1, b->num_marks);
 }
 
-static void replace_word_in_buf(char *buf, size_t buf_sz, size_t *len, size_t *pos, size_t start, const char *rep) {
-    memmove(buf + start, buf + *pos, *len - *pos + 1);
-    *len -= (*pos - start);
-    *pos = start;
-    insert_str(buf, buf_sz, len, pos, rep);
+static void buffer_delete_mark(Buffer *b, size_t idx) {
+    if (!b || idx >= b->num_marks) return;
+    memmove(&b->marks[idx], &b->marks[idx + 1], (b->num_marks - idx - 1) * sizeof(Mark));
+    b->num_marks--;
+    buffer_save_marks(b);
 }
 
-static size_t es_utf8_fit_cols(const char *s, size_t slen, int max_cols, int *out_cols) {
-    size_t i = 0;
-    int cols = 0;
-    while (i < slen) {
-        size_t clen = 1;
-        unsigned int cp = es_utf8_cp_at(s + i, slen - i, &clen);
-        if (clen == 0) break;
-        int cw = es_cp_width(cp);
-        if (cw < 0) cw = 0;
-        if (cols + cw > max_cols) {
+static void buffer_clear_marks(Buffer *b) {
+    if (!b) return;
+    b->num_marks = 0;
+    buffer_save_marks(b);
+}
+
+static void mc_add_mark(Buffer *b, size_t row, size_t col) {
+    if (!b) return;
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        if (b->mc_marks[i].row == row && b->mc_marks[i].col == col) {
+            set_status(false, "MC mark already at line %zu:%zu", row + 1, col + 1);
+            return;
+        }
+    }
+    if (b->num_mc_marks == b->cap_mc_marks) {
+        size_t ncap = b->cap_mc_marks ? b->cap_mc_marks * 2 : 16;
+        Mark *nm = realloc(b->mc_marks, ncap * sizeof(Mark));
+        if (!nm) die("realloc");
+        b->mc_marks = nm;
+        b->cap_mc_marks = ncap;
+    }
+    b->mc_marks[b->num_mc_marks].row = row;
+    b->mc_marks[b->num_mc_marks].col = col;
+    b->mc_marks[b->num_mc_marks].created_at = (int64_t)time(NULL);
+    b->mc_marks[b->num_mc_marks].vis_row = row;
+    b->mc_marks[b->num_mc_marks].vis_col = col;
+    b->num_mc_marks++;
+    set_status(false, "MC mark added at line %zu:%zu (%zu total)", row + 1, col + 1, b->num_mc_marks);
+}
+
+static void mc_clear_marks(Buffer *b) {
+    if (!b) return;
+    b->num_mc_marks = 0;
+    if (E.cur_win && E.cur_win->buf == b) {
+        E.mc_active = false;
+    }
+}
+
+static bool is_mark_line(const Buffer *b, size_t row) {
+    if (!b) return false;
+    for (size_t i = 0; i < b->num_marks; i++) {
+        if (b->marks[i].row == row) return true;
+    }
+    return false;
+}
+
+static bool is_mc_cursor_at(const Buffer *b, size_t row, size_t col) {
+    if (!E.mc_active || !b) return false;
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        if (b->mc_marks[i].row == row && b->mc_marks[i].col == col) return true;
+    }
+    return false;
+}
+
+static bool is_mc_mark_at(const Buffer *b, size_t row, size_t col) {
+    if (E.mc_active || !b) return false;
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        if (b->mc_marks[i].row == row && b->mc_marks[i].col == col) return true;
+    }
+    return false;
+}
+
+static size_t max_col_for_mode(const Line *l, EditorMode mode);
+
+static void mc_clamp_and_dedup(Buffer *b, EditorMode mode) {
+    if (!b || b->num_lines == 0) return;
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        if (b->mc_marks[i].row >= b->num_lines) b->mc_marks[i].row = b->num_lines - 1;
+        Line *l = &b->lines[b->mc_marks[i].row];
+        size_t mc = max_col_for_mode(l, mode);
+        if (b->mc_marks[i].col > mc) b->mc_marks[i].col = mc;
+        if (b->mc_marks[i].col > 0 && b->mc_marks[i].col < l->len &&
+            (((unsigned char)l->data[b->mc_marks[i].col] & 0xC0) == 0x80)) {
+            b->mc_marks[i].col = utf8_prev(l->data, b->mc_marks[i].col);
+        }
+    }
+    size_t out = 0;
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        bool dup = false;
+        for (size_t j = 0; j < out; j++) {
+            if (b->mc_marks[j].row == b->mc_marks[i].row &&
+                b->mc_marks[j].col == b->mc_marks[i].col) {
+                dup = true;
+                break;
+            }
+        }
+        if (!dup) b->mc_marks[out++] = b->mc_marks[i];
+    }
+    b->num_mc_marks = out;
+    if (b->num_mc_marks == 0) E.mc_active = false;
+}
+
+static size_t *mc_sorted_indices_desc(const Buffer *b) {
+    if (!b || b->num_mc_marks == 0) return NULL;
+    size_t *idx = malloc(b->num_mc_marks * sizeof(size_t));
+    if (!idx) die("malloc");
+    for (size_t i = 0; i < b->num_mc_marks; i++) idx[i] = i;
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        for (size_t j = i + 1; j < b->num_mc_marks; j++) {
+            const Mark *mi = &b->mc_marks[idx[i]];
+            const Mark *mj = &b->mc_marks[idx[j]];
+            if (mj->row > mi->row || (mj->row == mi->row && mj->col > mi->col)) {
+                size_t t = idx[i];
+                idx[i] = idx[j];
+                idx[j] = t;
+            }
+        }
+    }
+    return idx;
+}
+
+static void clamp_cursor(WinNode *w, EditorMode mode);
+static void mc_sync_primary(WinNode *w) {
+    if (!w || !w->buf || w->buf->num_mc_marks == 0) return;
+    w->row = w->buf->mc_marks[0].row;
+    w->col = w->buf->mc_marks[0].col;
+    w->pref_col = w->col;
+    clamp_cursor(w, E.mode);
+}
+
+static void mc_toggle(WinNode *w) {
+    if (!w || !w->buf) return;
+    if (E.mc_active) {
+        mc_clear_marks(w->buf);
+        set_status(false, "Multicursor OFF (marks cleared)");
+        return;
+    }
+    if (w->buf->num_mc_marks == 0) {
+        set_status(true, "No marks (press Space a to add marks)");
+        return;
+    }
+    mc_clamp_and_dedup(w->buf, E.mode);
+    if (w->buf->num_mc_marks == 0) {
+        set_status(true, "No marks (press Space a to add marks)");
+        return;
+    }
+    E.mc_active = true;
+    mc_sync_primary(w);
+    set_status(false, "Multicursor ON (%zu cursor%s)",
+               w->buf->num_mc_marks, w->buf->num_mc_marks == 1 ? "" : "s");
+}
+
+static void mc_insert_bytes(Buffer *b, const char *s, size_t slen) {
+    if (!b || b->num_mc_marks == 0 || slen == 0) return;
+    size_t *idx = mc_sorted_indices_desc(b);
+    for (size_t k = 0; k < b->num_mc_marks; k++) {
+        size_t mi = idx[k];
+        size_t r = b->mc_marks[mi].row;
+        size_t c = b->mc_marks[mi].col;
+        if (r >= b->num_lines) continue;
+        Line *l = &b->lines[r];
+        if (c > l->len) c = l->len;
+        line_insert_bytes(l, c, s, slen);
+        b->mc_marks[mi].col = c + slen;
+        for (size_t p = 0; p < k; p++) {
+            size_t pi = idx[p];
+            if (b->mc_marks[pi].row == r && b->mc_marks[pi].col > c) {
+                b->mc_marks[pi].col += slen;
+            }
+        }
+    }
+    free(idx);
+    b->dirty = true;
+    b->edit_seq++;
+}
+
+static void mc_insert_newline(Buffer *b) {
+    if (!b || b->num_mc_marks == 0) return;
+    size_t *idx = mc_sorted_indices_desc(b);
+    for (size_t k = 0; k < b->num_mc_marks; k++) {
+        size_t mi = idx[k];
+        size_t r = b->mc_marks[mi].row;
+        size_t c = b->mc_marks[mi].col;
+        if (r >= b->num_lines) continue;
+        Line *l = &b->lines[r];
+        if (c > l->len) c = l->len;
+        size_t tail_len = l->len - c;
+        char *tail = tail_len ? strdup(l->data + c) : strdup("");
+        l->len = c;
+        l->data[c] = '\0';
+        buffer_insert_line(b, r + 1, tail, tail_len);
+        free(tail);
+        for (size_t p = 0; p < k; p++) {
+            size_t pi = idx[p];
+            if (b->mc_marks[pi].row > r) {
+                b->mc_marks[pi].row++;
+            } else if (b->mc_marks[pi].row == r && b->mc_marks[pi].col > c) {
+                b->mc_marks[pi].row = r + 1;
+                b->mc_marks[pi].col -= c;
+            }
+        }
+        b->mc_marks[mi].row = r + 1;
+        b->mc_marks[mi].col = 0;
+    }
+    free(idx);
+    b->dirty = true;
+    b->edit_seq++;
+}
+
+static void mc_backspace(Buffer *b) {
+    if (!b || b->num_mc_marks == 0) return;
+    size_t *idx = mc_sorted_indices_desc(b);
+    bool changed = false;
+    for (size_t k = 0; k < b->num_mc_marks; k++) {
+        size_t mi = idx[k];
+        size_t r = b->mc_marks[mi].row;
+        size_t c = b->mc_marks[mi].col;
+        if (r >= b->num_lines) continue;
+        if (c > 0) {
+            Line *l = &b->lines[r];
+            if (c > l->len) c = l->len;
+            size_t prev = utf8_prev(l->data, c);
+            size_t del_len = c - prev;
+            line_delete_range(l, prev, del_len);
+            b->mc_marks[mi].col = prev;
+            for (size_t p = 0; p < k; p++) {
+                size_t pi = idx[p];
+                if (b->mc_marks[pi].row == r && b->mc_marks[pi].col > prev) {
+                    if (b->mc_marks[pi].col >= prev + del_len) b->mc_marks[pi].col -= del_len;
+                    else b->mc_marks[pi].col = prev;
+                }
+            }
+            changed = true;
+        } else if (r > 0) {
+            Line *prev_l = &b->lines[r - 1];
+            Line *cur_l = &b->lines[r];
+            size_t new_col = prev_l->len;
+            if (cur_l->len > 0) {
+                line_insert_bytes(prev_l, prev_l->len, cur_l->data, cur_l->len);
+            }
+            for (size_t p = 0; p < k; p++) {
+                size_t pi = idx[p];
+                if (b->mc_marks[pi].row == r) {
+                    b->mc_marks[pi].row = r - 1;
+                    b->mc_marks[pi].col += new_col;
+                } else if (b->mc_marks[pi].row > r) {
+                    b->mc_marks[pi].row--;
+                }
+            }
+            buffer_delete_line(b, r);
+            b->mc_marks[mi].row = r - 1;
+            b->mc_marks[mi].col = new_col;
+            changed = true;
+        }
+    }
+    free(idx);
+    if (changed) {
+        b->dirty = true;
+        b->edit_seq++;
+    }
+    mc_clamp_and_dedup(b, MODE_INSERT);
+}
+
+static void mc_delete_forward(Buffer *b) {
+    if (!b || b->num_mc_marks == 0) return;
+    size_t *idx = mc_sorted_indices_desc(b);
+    bool changed = false;
+    for (size_t k = 0; k < b->num_mc_marks; k++) {
+        size_t mi = idx[k];
+        size_t r = b->mc_marks[mi].row;
+        size_t c = b->mc_marks[mi].col;
+        if (r >= b->num_lines) continue;
+        Line *l = &b->lines[r];
+        if (c < l->len) {
+            size_t nc = utf8_next(l->data, l->len, c);
+            size_t del_len = nc - c;
+            line_delete_range(l, c, del_len);
+            for (size_t p = 0; p < k; p++) {
+                size_t pi = idx[p];
+                if (b->mc_marks[pi].row == r && b->mc_marks[pi].col > c) {
+                    if (b->mc_marks[pi].col >= c + del_len) b->mc_marks[pi].col -= del_len;
+                    else b->mc_marks[pi].col = c;
+                }
+            }
+            changed = true;
+        } else if (r + 1 < b->num_lines) {
+            Line *nl = &b->lines[r + 1];
+            size_t old_len = l->len;
+            if (nl->len > 0) line_insert_bytes(l, old_len, nl->data, nl->len);
+            for (size_t p = 0; p < k; p++) {
+                size_t pi = idx[p];
+                if (b->mc_marks[pi].row == r + 1) {
+                    b->mc_marks[pi].row = r;
+                    b->mc_marks[pi].col += old_len;
+                } else if (b->mc_marks[pi].row > r + 1) {
+                    b->mc_marks[pi].row--;
+                }
+            }
+            buffer_delete_line(b, r + 1);
+            changed = true;
+        }
+    }
+    free(idx);
+    if (changed) {
+        b->dirty = true;
+        b->edit_seq++;
+    }
+    mc_clamp_and_dedup(b, E.mode);
+}
+
+static void mc_delete_word_back(Buffer *b) {
+    if (!b || b->num_mc_marks == 0) return;
+    size_t *idx = mc_sorted_indices_desc(b);
+    bool changed = false;
+    for (size_t k = 0; k < b->num_mc_marks; k++) {
+        size_t mi = idx[k];
+        size_t r = b->mc_marks[mi].row;
+        size_t c = b->mc_marks[mi].col;
+        if (r >= b->num_lines) continue;
+        Line *l = &b->lines[r];
+        if (c == 0) {
+            if (r > 0) {
+                Line *prev_l = &b->lines[r - 1];
+                size_t new_col = prev_l->len;
+                if (l->len > 0) line_insert_bytes(prev_l, prev_l->len, l->data, l->len);
+                for (size_t p = 0; p < k; p++) {
+                    size_t pi = idx[p];
+                    if (b->mc_marks[pi].row == r) {
+                        b->mc_marks[pi].row = r - 1;
+                        b->mc_marks[pi].col += new_col;
+                    } else if (b->mc_marks[pi].row > r) {
+                        b->mc_marks[pi].row--;
+                    }
+                }
+                buffer_delete_line(b, r);
+                b->mc_marks[mi].row = r - 1;
+                b->mc_marks[mi].col = new_col;
+                changed = true;
+            }
+            continue;
+        }
+        if (c > l->len) c = l->len;
+        size_t p_pos = utf8_prev(l->data, c);
+        while (p_pos > 0 && isspace((unsigned char)l->data[p_pos])) {
+            p_pos = utf8_prev(l->data, p_pos);
+        }
+        if (!isspace((unsigned char)l->data[p_pos])) {
+            bool wc = is_word_char((unsigned char)l->data[p_pos]);
+            while (p_pos > 0) {
+                size_t pp = utf8_prev(l->data, p_pos);
+                unsigned char ch = (unsigned char)l->data[pp];
+                if (isspace(ch) || is_word_char(ch) != wc) break;
+                p_pos = pp;
+            }
+        }
+        size_t del_len = c - p_pos;
+        line_delete_range(l, p_pos, del_len);
+        b->mc_marks[mi].col = p_pos;
+        for (size_t p = 0; p < k; p++) {
+            size_t pi = idx[p];
+            if (b->mc_marks[pi].row == r && b->mc_marks[pi].col > p_pos) {
+                if (b->mc_marks[pi].col >= p_pos + del_len) b->mc_marks[pi].col -= del_len;
+                else b->mc_marks[pi].col = p_pos;
+            }
+        }
+        changed = true;
+    }
+    free(idx);
+    if (changed) {
+        b->dirty = true;
+        b->edit_seq++;
+    }
+    mc_clamp_and_dedup(b, E.mode);
+}
+
+static void mc_delete_word_forward(Buffer *b) {
+    if (!b || b->num_mc_marks == 0) return;
+    size_t *idx = mc_sorted_indices_desc(b);
+    bool changed = false;
+    for (size_t k = 0; k < b->num_mc_marks; k++) {
+        size_t mi = idx[k];
+        size_t r = b->mc_marks[mi].row;
+        size_t c = b->mc_marks[mi].col;
+        if (r >= b->num_lines) continue;
+        Line *l = &b->lines[r];
+        if (c >= l->len) {
+            if (r + 1 < b->num_lines) {
+                Line *nl = &b->lines[r + 1];
+                size_t old_len = l->len;
+                if (nl->len > 0) line_insert_bytes(l, old_len, nl->data, nl->len);
+                for (size_t p = 0; p < k; p++) {
+                    size_t pi = idx[p];
+                    if (b->mc_marks[pi].row == r + 1) {
+                        b->mc_marks[pi].row = r;
+                        b->mc_marks[pi].col += old_len;
+                    } else if (b->mc_marks[pi].row > r + 1) {
+                        b->mc_marks[pi].row--;
+                    }
+                }
+                buffer_delete_line(b, r + 1);
+                changed = true;
+            }
+            continue;
+        }
+        size_t p_pos = c;
+        while (p_pos < l->len && isspace((unsigned char)l->data[p_pos])) {
+            p_pos = utf8_next(l->data, l->len, p_pos);
+        }
+        if (p_pos < l->len) {
+            bool wc = is_word_char((unsigned char)l->data[p_pos]);
+            while (p_pos < l->len) {
+                unsigned char ch = (unsigned char)l->data[p_pos];
+                if (isspace(ch) || is_word_char(ch) != wc) break;
+                p_pos = utf8_next(l->data, l->len, p_pos);
+            }
+        }
+        size_t del_len = p_pos - c;
+        if (del_len > 0) {
+            line_delete_range(l, c, del_len);
+            for (size_t p = 0; p < k; p++) {
+                size_t pi = idx[p];
+                if (b->mc_marks[pi].row == r && b->mc_marks[pi].col > c) {
+                    if (b->mc_marks[pi].col >= c + del_len) b->mc_marks[pi].col -= del_len;
+                    else b->mc_marks[pi].col = c;
+                }
+            }
+            changed = true;
+        }
+    }
+    free(idx);
+    if (changed) {
+        b->dirty = true;
+        b->edit_seq++;
+    }
+    mc_clamp_and_dedup(b, E.mode);
+}
+
+static void move_left(WinNode *w, EditorMode mode);
+static void move_right(WinNode *w, EditorMode mode);
+static void move_up(WinNode *w, EditorMode mode);
+static void move_down(WinNode *w, EditorMode mode);
+static void move_word_forward(WinNode *w, bool big_word, bool for_op);
+static void move_word_back(WinNode *w, bool big_word);
+static void move_word_end(WinNode *w, bool big_word);
+static void move_find_char(WinNode *w, int target, bool forward);
+static void move_paragraph(WinNode *w, bool forward);
+static bool toggle_case_at(Line *l, size_t *idx);
+static size_t compute_base_indent(const Line *l, size_t upto, char *out, size_t cap);
+static size_t compute_auto_indent(const Buffer *b, const Line *l, size_t upto, char *out, size_t cap);
+static void get_comment_syntax(const Buffer *b, const char **prefix, const char **suffix);
+static size_t trim_len_ws(const char *s, size_t len);
+static void sync_yank_from_clipboard(void);
+static void set_yank(const char *data, size_t len, bool is_line);
+
+static void mc_move_step(WinNode *tmp, int kind, int arg, EditorMode mode, bool for_op) {
+    Buffer *b = tmp->buf;
+    switch (kind) {
+        case 'h': move_left(tmp, mode); break;
+        case 'l': move_right(tmp, mode); break;
+        case 'k': move_up(tmp, mode); break;
+        case 'j': move_down(tmp, mode); break;
+        case 'w': move_word_forward(tmp, false, for_op); break;
+        case 'W': move_word_forward(tmp, true, for_op); break;
+        case 'b': move_word_back(tmp, false); break;
+        case 'B': move_word_back(tmp, true); break;
+        case 'e': move_word_end(tmp, false); break;
+        case 'E': move_word_end(tmp, true); break;
+        case '0': tmp->col = 0; tmp->pref_col = 0; break;
+        case '$':
+            tmp->col = max_col_for_mode(&b->lines[tmp->row], mode);
+            tmp->pref_col = tmp->col;
+            break;
+        case '^': {
+            Line *l = &b->lines[tmp->row];
+            size_t c = 0;
+            while (c < l->len && isspace((unsigned char)l->data[c])) c++;
+            if (c >= l->len && l->len > 0 && mode != MODE_INSERT) c = utf8_prev(l->data, l->len);
+            tmp->col = c;
+            tmp->pref_col = c;
             break;
         }
-        cols += cw;
-        i += clen;
+        case 'f': move_find_char(tmp, arg, true); break;
+        case 'F': move_find_char(tmp, arg, false); break;
+        case '}': move_paragraph(tmp, true); break;
+        case '{': move_paragraph(tmp, false); break;
+        case 'g':
+            tmp->row = (arg >= 1) ? (size_t)(arg - 1) : 0;
+            if (tmp->row >= b->num_lines) tmp->row = b->num_lines - 1;
+            tmp->col = 0;
+            tmp->pref_col = 0;
+            clamp_cursor(tmp, mode);
+            break;
+        case 'G':
+            tmp->row = (arg >= 1) ? (size_t)(arg - 1) : (b->num_lines - 1);
+            if (tmp->row >= b->num_lines) tmp->row = b->num_lines - 1;
+            tmp->col = 0;
+            tmp->pref_col = 0;
+            clamp_cursor(tmp, mode);
+            break;
     }
-    if (out_cols) *out_cols = cols;
+}
+
+static void mc_move_all_ex(Buffer *b, int kind, int arg, int count, EditorMode mode) {
+    if (!b || b->num_mc_marks == 0) return;
+    if (count < 1) count = 1;
+    WinNode tmp;
+    memset(&tmp, 0, sizeof(tmp));
+    tmp.buf = b;
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        tmp.row = b->mc_marks[i].row;
+        tmp.col = b->mc_marks[i].col;
+        tmp.pref_col = tmp.col;
+        clamp_cursor(&tmp, mode);
+        if (kind == 'g' || kind == 'G' || kind == '0' || kind == '^' || kind == '$') {
+            mc_move_step(&tmp, kind, arg, mode, false);
+        } else {
+            for (int rep = 0; rep < count; rep++) {
+                mc_move_step(&tmp, kind, arg, mode, false);
+            }
+        }
+        b->mc_marks[i].row = tmp.row;
+        b->mc_marks[i].col = tmp.col;
+    }
+    mc_clamp_and_dedup(b, mode);
+}
+
+static void mc_move_all(Buffer *b, int kind, EditorMode mode) {
+    mc_move_all_ex(b, kind, 0, 1, mode);
+}
+
+static size_t *mc_unique_rows_desc(const Buffer *b, size_t *out_cnt) {
+    *out_cnt = 0;
+    if (!b || b->num_mc_marks == 0) return NULL;
+    size_t *rows = malloc(b->num_mc_marks * sizeof(size_t));
+    if (!rows) die("malloc");
+    size_t n = 0;
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        size_t r = b->mc_marks[i].row;
+        if (r >= b->num_lines) r = b->num_lines - 1;
+        bool seen = false;
+        for (size_t j = 0; j < n; j++) {
+            if (rows[j] == r) { seen = true; break; }
+        }
+        if (!seen) rows[n++] = r;
+    }
+    for (size_t i = 0; i < n; i++) {
+        for (size_t j = i + 1; j < n; j++) {
+            if (rows[j] > rows[i]) {
+                size_t t = rows[i];
+                rows[i] = rows[j];
+                rows[j] = t;
+            }
+        }
+    }
+    *out_cnt = n;
+    return rows;
+}
+
+static void mc_open_line(Buffer *b, bool below, bool auto_ind, bool enter_insert) {
+    if (!b || b->num_mc_marks == 0) return;
+    size_t *idx = mc_sorted_indices_desc(b);
+    for (size_t k = 0; k < b->num_mc_marks; k++) {
+        size_t mi = idx[k];
+        size_t r = b->mc_marks[mi].row;
+        if (r >= b->num_lines) continue;
+        char ind[256];
+        size_t ilen = 0;
+        if (auto_ind) {
+            if (below) ilen = compute_auto_indent(b, &b->lines[r], b->lines[r].len, ind, sizeof(ind));
+            else ilen = compute_base_indent(&b->lines[r], b->lines[r].len, ind, sizeof(ind));
+        } else {
+            ind[0] = '\0';
+        }
+        size_t ins_at = below ? (r + 1) : r;
+        buffer_insert_line(b, ins_at, ind, ilen);
+        for (size_t p = 0; p < k; p++) {
+            size_t pi = idx[p];
+            if (b->mc_marks[pi].row >= ins_at) b->mc_marks[pi].row++;
+        }
+        b->mc_marks[mi].row = ins_at;
+        b->mc_marks[mi].col = ilen;
+    }
+    free(idx);
+    b->dirty = true;
+    b->edit_seq++;
+    if (enter_insert) E.mode = MODE_INSERT;
+    mc_clamp_and_dedup(b, E.mode);
+}
+
+static void mc_toggle_case(Buffer *b, int count) {
+    if (!b || b->num_mc_marks == 0) return;
+    if (count < 1) count = 1;
+    bool any = false;
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        size_t r = b->mc_marks[i].row;
+        if (r >= b->num_lines) continue;
+        Line *l = &b->lines[r];
+        size_t pos = b->mc_marks[i].col;
+        for (int c = 0; c < count && pos < l->len; c++) {
+            if (toggle_case_at(l, &pos)) any = true;
+        }
+        b->mc_marks[i].col = pos;
+    }
+    if (any) {
+        b->dirty = true;
+        b->edit_seq++;
+    }
+    mc_clamp_and_dedup(b, MODE_NORMAL);
+}
+
+static void mc_clear_line_content(Buffer *b, bool enter_insert) {
+    if (!b || b->num_mc_marks == 0) return;
+    size_t n = 0;
+    size_t *rows = mc_unique_rows_desc(b, &n);
+    bool changed = false;
+    for (size_t i = 0; i < n; i++) {
+        size_t r = rows[i];
+        Line *l = &b->lines[r];
+        size_t ilen = 0;
+        if (enter_insert) {
+            while (ilen < l->len && (l->data[ilen] == ' ' || l->data[ilen] == '\t')) ilen++;
+        }
+        if (l->len > ilen) {
+            l->len = ilen;
+            l->data[ilen] = '\0';
+            changed = true;
+        }
+    }
+    free(rows);
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        size_t r = b->mc_marks[i].row;
+        size_t ilen = 0;
+        if (enter_insert && r < b->num_lines) {
+            Line *l = &b->lines[r];
+            while (ilen < l->len && (l->data[ilen] == ' ' || l->data[ilen] == '\t')) ilen++;
+        }
+        b->mc_marks[i].col = ilen;
+    }
+    if (changed) {
+        b->dirty = true;
+        b->edit_seq++;
+    }
+    if (enter_insert) E.mode = MODE_INSERT;
+    mc_clamp_and_dedup(b, E.mode);
+}
+
+static void mc_indent_lines(Buffer *b, bool indent, int count) {
+    if (!b || b->num_mc_marks == 0) return;
+    if (count < 1) count = 1;
+    size_t n = 0;
+    size_t *rows = mc_unique_rows_desc(b, &n);
+    bool changed = false;
+    for (int rep = 0; rep < count; rep++) {
+        for (size_t i = 0; i < n; i++) {
+            size_t r = rows[i];
+            Line *l = &b->lines[r];
+            if (indent) {
+                if (l->len == 0 && n > 1) continue;
+                line_insert_bytes(l, 0, "    ", TAB_WIDTH);
+                for (size_t m = 0; m < b->num_mc_marks; m++) {
+                    if (b->mc_marks[m].row == r) b->mc_marks[m].col += TAB_WIDTH;
+                }
+                changed = true;
+            } else {
+                size_t rem = 0;
+                if (l->len > 0 && l->data[0] == '\t') rem = 1;
+                else {
+                    while (rem < TAB_WIDTH && rem < l->len && l->data[rem] == ' ') rem++;
+                }
+                if (rem > 0) {
+                    line_delete_range(l, 0, rem);
+                    for (size_t m = 0; m < b->num_mc_marks; m++) {
+                        if (b->mc_marks[m].row == r) {
+                            b->mc_marks[m].col = (b->mc_marks[m].col >= rem) ? (b->mc_marks[m].col - rem) : 0;
+                        }
+                    }
+                    changed = true;
+                }
+            }
+        }
+    }
+    free(rows);
+    if (changed) {
+        b->dirty = true;
+        b->edit_seq++;
+    }
+    mc_clamp_and_dedup(b, E.mode);
+}
+
+static void mc_toggle_comment(Buffer *b) {
+    if (!b || b->num_mc_marks == 0) return;
+    size_t n = 0;
+    size_t *rows = mc_unique_rows_desc(b, &n);
+    const char *pref = "// ";
+    const char *suff = "";
+    get_comment_syntax(b, &pref, &suff);
+    size_t pref_len = strlen(pref);
+    size_t suff_len = strlen(suff);
+    size_t pref_trim = trim_len_ws(pref, pref_len);
+    const char *suff_trim = suff;
+    while (*suff_trim == ' ' || *suff_trim == '\t') suff_trim++;
+    size_t suff_trim_len = strlen(suff_trim);
+
+    bool any_nonblank = false;
+    bool all_commented = true;
+    for (size_t i = 0; i < n; i++) {
+        Line *l = &b->lines[rows[i]];
+        size_t ind = 0;
+        while (ind < l->len && (l->data[ind] == ' ' || l->data[ind] == '\t')) ind++;
+        if (ind == l->len) continue;
+        any_nonblank = true;
+        if (l->len - ind < pref_trim || memcmp(l->data + ind, pref_trim ? pref : "", pref_trim) != 0) {
+            all_commented = false;
+        } else if (suff_trim_len > 0) {
+            size_t tlen = trim_len_ws(l->data, l->len);
+            if (tlen < ind + pref_trim + suff_trim_len ||
+                memcmp(l->data + tlen - suff_trim_len, suff_trim, suff_trim_len) != 0) {
+                all_commented = false;
+            }
+        }
+    }
+    if (!any_nonblank) all_commented = false;
+
+    for (size_t i = 0; i < n; i++) {
+        size_t r = rows[i];
+        Line *l = &b->lines[r];
+        size_t ind = 0;
+        while (ind < l->len && (l->data[ind] == ' ' || l->data[ind] == '\t')) ind++;
+        if (all_commented) {
+            if (ind == l->len) continue;
+            size_t rem = 0;
+            if (l->len - ind >= pref_len && memcmp(l->data + ind, pref, pref_len) == 0) rem = pref_len;
+            else if (l->len - ind >= pref_trim && memcmp(l->data + ind, pref_trim ? pref : "", pref_trim) == 0) rem = pref_trim;
+            if (rem > 0) {
+                line_delete_range(l, ind, rem);
+                for (size_t m = 0; m < b->num_mc_marks; m++) {
+                    if (b->mc_marks[m].row == r && b->mc_marks[m].col > ind) {
+                        b->mc_marks[m].col = (b->mc_marks[m].col >= ind + rem) ? (b->mc_marks[m].col - rem) : ind;
+                    }
+                }
+            }
+            if (suff_trim_len > 0) {
+                size_t tlen = trim_len_ws(l->data, l->len);
+                if (tlen >= suff_len && memcmp(l->data + tlen - suff_len, suff, suff_len) == 0) {
+                    line_delete_range(l, tlen - suff_len, suff_len);
+                } else if (tlen >= suff_trim_len && memcmp(l->data + tlen - suff_trim_len, suff_trim, suff_trim_len) == 0) {
+                    line_delete_range(l, tlen - suff_trim_len, suff_trim_len);
+                }
+            }
+        } else {
+            if (any_nonblank && ind == l->len) continue;
+            line_insert_bytes(l, ind, pref, pref_len);
+            for (size_t m = 0; m < b->num_mc_marks; m++) {
+                if (b->mc_marks[m].row == r && b->mc_marks[m].col >= ind) {
+                    b->mc_marks[m].col += pref_len;
+                }
+            }
+            if (suff_len > 0) line_insert_bytes(l, l->len, suff, suff_len);
+        }
+    }
+    free(rows);
+    b->dirty = true;
+    b->edit_seq++;
+    mc_clamp_and_dedup(b, E.mode);
+}
+
+static void mc_paste(Buffer *b, bool before, int count) {
+    sync_yank_from_clipboard();
+    if (!E.yank_buf || !b || b->num_mc_marks == 0) return;
+    if (count < 1) count = 1;
+    if (E.yank_is_line) {
+        size_t n = 0;
+        size_t *rows = mc_unique_rows_desc(b, &n);
+        for (size_t i = 0; i < n; i++) {
+            size_t r = rows[i];
+            size_t ins_at = before ? r : (r + 1);
+            size_t inserted = 0;
+            for (int rep = 0; rep < count; rep++) {
+                const char *p = E.yank_buf;
+                while (1) {
+                    const char *nl = strchr(p, '\n');
+                    size_t len = nl ? (size_t)(nl - p) : strlen(p);
+                    buffer_insert_line(b, ins_at + inserted, p, len);
+                    inserted++;
+                    if (!nl) break;
+                    p = nl + 1;
+                }
+            }
+            for (size_t m = 0; m < b->num_mc_marks; m++) {
+                if (b->mc_marks[m].row >= ins_at) b->mc_marks[m].row += inserted;
+            }
+        }
+        free(rows);
+        b->dirty = true;
+        b->edit_seq++;
+        mc_clamp_and_dedup(b, MODE_NORMAL);
+    } else {
+        size_t *idx = mc_sorted_indices_desc(b);
+        size_t ylen = strlen(E.yank_buf);
+        for (size_t k = 0; k < b->num_mc_marks; k++) {
+            size_t mi = idx[k];
+            size_t r = b->mc_marks[mi].row;
+            if (r >= b->num_lines) continue;
+            Line *l = &b->lines[r];
+            size_t ins_col = b->mc_marks[mi].col;
+            if (!before && l->len > 0 && ins_col < l->len) {
+                ins_col = utf8_next(l->data, l->len, ins_col);
+            }
+            size_t added = 0;
+            if (!strchr(E.yank_buf, '\n')) {
+                for (int rep = 0; rep < count; rep++) {
+                    line_insert_bytes(l, ins_col + added, E.yank_buf, ylen);
+                    added += ylen;
+                }
+                for (size_t p = 0; p < k; p++) {
+                    size_t pi = idx[p];
+                    if (b->mc_marks[pi].row == r && b->mc_marks[pi].col >= ins_col) {
+                        b->mc_marks[pi].col += added;
+                    }
+                }
+                b->mc_marks[mi].col = (ins_col + added > 0) ? utf8_prev(l->data, ins_col + added) : 0;
+            } else {
+                const char *p = E.yank_buf;
+                size_t cur_r = r;
+                size_t cur_c = ins_col;
+                for (int rep = 0; rep < count; rep++) {
+                    p = E.yank_buf;
+                    const char *nl = strchr(p, '\n');
+                    if (!nl) {
+                        line_insert_bytes(&b->lines[cur_r], cur_c, p, strlen(p));
+                        cur_c += strlen(p);
+                    } else {
+                        Line *cur = &b->lines[cur_r];
+                        size_t tail_len = cur->len - cur_c;
+                        char *tail = tail_len ? strdup(cur->data + cur_c) : strdup("");
+                        cur->len = cur_c;
+                        cur->data[cur_c] = '\0';
+                        line_insert_bytes(cur, cur_c, p, (size_t)(nl - p));
+                        p = nl + 1;
+                        size_t extra_lines = 0;
+                        while ((nl = strchr(p, '\n')) != NULL) {
+                            cur_r++;
+                            buffer_insert_line(b, cur_r, p, (size_t)(nl - p));
+                            extra_lines++;
+                            p = nl + 1;
+                        }
+                        cur_r++;
+                        size_t last_len = strlen(p);
+                        buffer_insert_line(b, cur_r, p, last_len);
+                        extra_lines++;
+                        if (tail_len > 0) line_insert_bytes(&b->lines[cur_r], last_len, tail, tail_len);
+                        free(tail);
+                        for (size_t q = 0; q < k; q++) {
+                            size_t qi = idx[q];
+                            if (b->mc_marks[qi].row > r) b->mc_marks[qi].row += extra_lines;
+                        }
+                        cur_c = last_len;
+                    }
+                }
+                b->mc_marks[mi].row = cur_r;
+                b->mc_marks[mi].col = (cur_c > 0) ? utf8_prev(b->lines[cur_r].data, cur_c) : 0;
+            }
+        }
+        free(idx);
+        b->dirty = true;
+        b->edit_seq++;
+        mc_clamp_and_dedup(b, MODE_NORMAL);
+    }
+}
+
+static void mc_linewise_op(Buffer *b, int op, int eff_count) {
+    if (!b || b->num_mc_marks == 0) return;
+    if (eff_count < 1) eff_count = 1;
+    bool *marked = calloc(b->num_lines, sizeof(bool));
+    if (!marked) die("calloc");
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        size_t sr = b->mc_marks[i].row;
+        if (sr >= b->num_lines) sr = b->num_lines - 1;
+        size_t er = sr + (size_t)eff_count - 1;
+        if (er >= b->num_lines) er = b->num_lines - 1;
+        for (size_t r = sr; r <= er; r++) marked[r] = true;
+    }
+    if (op == 'y') {
+        ABuf ab = {0};
+        size_t cnt = 0;
+        for (size_t r = 0; r < b->num_lines; r++) {
+            if (!marked[r]) continue;
+            if (cnt > 0) ab_append(&ab, "\n", 1);
+            if (b->lines[r].len > 0) ab_append(&ab, b->lines[r].data, b->lines[r].len);
+            cnt++;
+        }
+        set_yank(ab.buf ? ab.buf : "", ab.len, true);
+        free(ab.buf);
+        set_status(false, "%zu line%s yanked", cnt, cnt == 1 ? "" : "s");
+    } else if (op == 'd') {
+        for (size_t r = b->num_lines; r > 0; r--) {
+            size_t idx = r - 1;
+            if (!marked[idx]) continue;
+            if (b->num_lines == 1) {
+                b->lines[0].len = 0;
+                b->lines[0].data[0] = '\0';
+                for (size_t m = 0; m < b->num_mc_marks; m++) {
+                    b->mc_marks[m].row = 0;
+                    b->mc_marks[m].col = 0;
+                }
+            } else {
+                buffer_delete_line(b, idx);
+                for (size_t m = 0; m < b->num_mc_marks; m++) {
+                    if (b->mc_marks[m].row > idx) b->mc_marks[m].row--;
+                    else if (b->mc_marks[m].row >= b->num_lines) b->mc_marks[m].row = b->num_lines - 1;
+                    b->mc_marks[m].col = 0;
+                }
+            }
+        }
+        b->dirty = true;
+        b->edit_seq++;
+        mc_clamp_and_dedup(b, E.mode);
+    } else if (op == 'c') {
+        bool *keep = calloc(b->num_lines, sizeof(bool));
+        if (!keep) die("calloc");
+        for (size_t r = 0; r < b->num_lines; r++) {
+            if (marked[r] && (r == 0 || !marked[r - 1])) keep[r] = true;
+        }
+        for (size_t r = b->num_lines; r > 0; r--) {
+            size_t idx = r - 1;
+            if (!marked[idx]) continue;
+            if (keep[idx]) {
+                Line *l = &b->lines[idx];
+                size_t ilen = 0;
+                while (ilen < l->len && (l->data[ilen] == ' ' || l->data[ilen] == '\t')) ilen++;
+                l->len = ilen;
+                l->data[ilen] = '\0';
+                for (size_t m = 0; m < b->num_mc_marks; m++) {
+                    if (b->mc_marks[m].row == idx) b->mc_marks[m].col = ilen;
+                }
+            } else if (b->num_lines > 1) {
+                buffer_delete_line(b, idx);
+                for (size_t m = 0; m < b->num_mc_marks; m++) {
+                    if (b->mc_marks[m].row > idx) b->mc_marks[m].row--;
+                    else if (b->mc_marks[m].row == idx && b->mc_marks[m].row > 0) b->mc_marks[m].row--;
+                    if (b->mc_marks[m].row >= b->num_lines) b->mc_marks[m].row = b->num_lines - 1;
+                }
+            }
+        }
+        for (size_t m = 0; m < b->num_mc_marks; m++) {
+            if (b->mc_marks[m].row < b->num_lines) {
+                Line *l = &b->lines[b->mc_marks[m].row];
+                size_t ilen = 0;
+                while (ilen < l->len && (l->data[ilen] == ' ' || l->data[ilen] == '\t')) ilen++;
+                b->mc_marks[m].col = ilen;
+            }
+        }
+        free(keep);
+        b->dirty = true;
+        b->edit_seq++;
+        E.mode = MODE_INSERT;
+        mc_clamp_and_dedup(b, E.mode);
+    }
+    free(marked);
+}
+
+static void mc_charwise_op_motion(Buffer *b, int op, int kind, int arg, int eff_count, bool inclusive) {
+    if (!b || b->num_mc_marks == 0) return;
+    if (eff_count < 1) eff_count = 1;
+    size_t *idx = mc_sorted_indices_desc(b);
+    ABuf yank_ab = {0};
+    bool changed = false;
+    WinNode tmp;
+    memset(&tmp, 0, sizeof(tmp));
+    tmp.buf = b;
+
+    for (size_t k = 0; k < b->num_mc_marks; k++) {
+        size_t mi = idx[k];
+        size_t sr = b->mc_marks[mi].row;
+        size_t sc = b->mc_marks[mi].col;
+        if (sr >= b->num_lines) continue;
+        tmp.row = sr;
+        tmp.col = sc;
+        tmp.pref_col = sc;
+        clamp_cursor(&tmp, MODE_NORMAL);
+        sr = tmp.row;
+        sc = tmp.col;
+        if (kind == '0' || kind == '^' || kind == '$') {
+            mc_move_step(&tmp, kind, arg, MODE_NORMAL, true);
+        } else {
+            for (int rep = 0; rep < eff_count; rep++) {
+                bool op_last = (rep == eff_count - 1);
+                mc_move_step(&tmp, kind, arg, MODE_NORMAL, op_last);
+            }
+        }
+        size_t er = tmp.row, ec = tmp.col;
+        if (sr == er && sc == ec && !inclusive) continue;
+        size_t r1, c1, r2, c2;
+        bool inc = inclusive;
+        if (sr < er || (sr == er && sc <= ec)) {
+            r1 = sr; c1 = sc; r2 = er; c2 = ec;
+        } else {
+            r1 = er; c1 = ec; r2 = sr; c2 = sc;
+            inc = false;
+        }
+        if (op == 'y') {
+            ABuf seg = {0};
+            if (r1 == r2) {
+                Line *l = &b->lines[r1];
+                size_t end = inc ? utf8_next(l->data, l->len, c2) : c2;
+                if (end > l->len) end = l->len;
+                if (end > c1) ab_append(&seg, l->data + c1, end - c1);
+            } else {
+                if (c1 < b->lines[r1].len) ab_append(&seg, b->lines[r1].data + c1, b->lines[r1].len - c1);
+                ab_append(&seg, "\n", 1);
+                for (size_t r = r1 + 1; r < r2; r++) {
+                    if (b->lines[r].len > 0) ab_append(&seg, b->lines[r].data, b->lines[r].len);
+                    ab_append(&seg, "\n", 1);
+                }
+                size_t end = inc ? utf8_next(b->lines[r2].data, b->lines[r2].len, c2) : c2;
+                if (end > b->lines[r2].len) end = b->lines[r2].len;
+                if (end > 0) ab_append(&seg, b->lines[r2].data, end);
+            }
+            if (yank_ab.len > 0) {
+                char *merged = malloc(seg.len + 1 + yank_ab.len + 1);
+                if (merged) {
+                    if (seg.len > 0) memcpy(merged, seg.buf, seg.len);
+                    merged[seg.len] = '\n';
+                    memcpy(merged + seg.len + 1, yank_ab.buf, yank_ab.len);
+                    merged[seg.len + 1 + yank_ab.len] = '\0';
+                    free(yank_ab.buf);
+                    yank_ab.buf = merged;
+                    yank_ab.len = seg.len + 1 + yank_ab.len;
+                    yank_ab.cap = yank_ab.len + 1;
+                }
+            } else if (seg.len > 0) {
+                ab_append(&yank_ab, seg.buf, seg.len);
+            }
+            free(seg.buf);
+        } else if (op == 'd' || op == 'c') {
+            if (r1 == r2) {
+                Line *l = &b->lines[r1];
+                size_t end = inc ? utf8_next(l->data, l->len, c2) : c2;
+                if (end > l->len) end = l->len;
+                if (end > c1) {
+                    size_t del_len = end - c1;
+                    line_delete_range(l, c1, del_len);
+                    for (size_t p = 0; p < k; p++) {
+                        size_t pi = idx[p];
+                        if (b->mc_marks[pi].row == r1 && b->mc_marks[pi].col > c1) {
+                            if (b->mc_marks[pi].col >= c1 + del_len) b->mc_marks[pi].col -= del_len;
+                            else b->mc_marks[pi].col = c1;
+                        }
+                    }
+                    changed = true;
+                }
+            } else {
+                Line *first = &b->lines[r1];
+                Line *last = &b->lines[r2];
+                size_t tail_start = inc ? utf8_next(last->data, last->len, c2) : c2;
+                if (tail_start > last->len) tail_start = last->len;
+                first->len = c1;
+                first->data[c1] = '\0';
+                if (tail_start < last->len) {
+                    line_insert_bytes(first, first->len, last->data + tail_start, last->len - tail_start);
+                }
+                size_t del_lines = r2 - r1;
+                for (size_t p = 0; p < k; p++) {
+                    size_t pi = idx[p];
+                    if (b->mc_marks[pi].row > r2) {
+                        b->mc_marks[pi].row -= del_lines;
+                    } else if (b->mc_marks[pi].row == r2) {
+                        b->mc_marks[pi].row = r1;
+                        if (b->mc_marks[pi].col >= tail_start) b->mc_marks[pi].col = c1 + (b->mc_marks[pi].col - tail_start);
+                        else b->mc_marks[pi].col = c1;
+                    } else if (b->mc_marks[pi].row > r1) {
+                        b->mc_marks[pi].row = r1;
+                        b->mc_marks[pi].col = c1;
+                    }
+                }
+                for (size_t r = r1 + 1; r <= r2; r++) buffer_delete_line(b, r1 + 1);
+                changed = true;
+            }
+            b->mc_marks[mi].row = r1;
+            b->mc_marks[mi].col = c1;
+        }
+    }
+    free(idx);
+    if (op == 'y') {
+        set_yank(yank_ab.buf ? yank_ab.buf : "", yank_ab.len, false);
+    } else if (changed) {
+        b->dirty = true;
+        b->edit_seq++;
+    }
+    free(yank_ab.buf);
+    if (op == 'c') E.mode = MODE_INSERT;
+    mc_clamp_and_dedup(b, E.mode);
+}
+
+static void mc_add_mark_silent(Buffer *b, size_t row, size_t col) {
+    if (!b || b->num_lines == 0) return;
+    if (row >= b->num_lines) row = b->num_lines - 1;
+    Line *l = &b->lines[row];
+    if (col > l->len) col = l->len;
+    if (col > 0 && col < l->len && (((unsigned char)l->data[col] & 0xC0) == 0x80)) {
+        col = utf8_prev(l->data, col);
+    }
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        if (b->mc_marks[i].row == row && b->mc_marks[i].col == col) return;
+    }
+    if (b->num_mc_marks == b->cap_mc_marks) {
+        size_t ncap = b->cap_mc_marks ? b->cap_mc_marks * 2 : 16;
+        Mark *nm = realloc(b->mc_marks, ncap * sizeof(Mark));
+        if (!nm) die("realloc");
+        b->mc_marks = nm;
+        b->cap_mc_marks = ncap;
+    }
+    b->mc_marks[b->num_mc_marks].row = row;
+    b->mc_marks[b->num_mc_marks].col = col;
+    b->mc_marks[b->num_mc_marks].created_at = (int64_t)time(NULL);
+    b->mc_marks[b->num_mc_marks].vis_row = row;
+    b->mc_marks[b->num_mc_marks].vis_col = col;
+    b->num_mc_marks++;
+}
+
+static size_t line_vcol_insert_pos(const Line *l, size_t target_vcol, size_t *out_vc);
+static void line_vcol_span(const Line *l, size_t svc, size_t evc, size_t *out_start, size_t *out_end);
+static size_t line_byte_to_vcol(const Line *l, size_t byte_col);
+static void visual_line_bounds(size_t *start_r, size_t *end_r);
+static void visual_char_bounds(size_t *sr, size_t *sc, size_t *er, size_t *ec);
+static void visual_block_bounds(size_t *sr, size_t *er, size_t *svc, size_t *evc);
+
+static void mc_add_marks_from_visual(WinNode *w, bool enable_mc) {
+    if (!w || !w->buf) return;
+    Buffer *b = w->buf;
+    size_t added = 0;
+    size_t before_cnt = b->num_mc_marks;
+    if (E.mode == MODE_VISUAL_BLOCK) {
+        size_t sr = 0, er = 0, svc = 0, evc = 0;
+        visual_block_bounds(&sr, &er, &svc, &evc);
+        if (er >= b->num_lines) er = b->num_lines - 1;
+        for (size_t r = sr; r <= er; r++) {
+            size_t col = line_vcol_insert_pos(&b->lines[r], svc, NULL);
+            if (col > b->lines[r].len) col = b->lines[r].len;
+            mc_add_mark_silent(b, r, col);
+        }
+    } else if (E.mode == MODE_VISUAL_LINE) {
+        size_t sr = 0, er = 0;
+        visual_line_bounds(&sr, &er);
+        if (er >= b->num_lines) er = b->num_lines - 1;
+        for (size_t r = sr; r <= er; r++) {
+            mc_add_mark_silent(b, r, 0);
+        }
+    } else if (E.mode == MODE_VISUAL) {
+        size_t sr = 0, sc = 0, er = 0, ec = 0;
+        visual_char_bounds(&sr, &sc, &er, &ec);
+        if (er >= b->num_lines) er = b->num_lines - 1;
+        for (size_t r = sr; r <= er; r++) {
+            size_t col = (r == sr) ? sc : 0;
+            mc_add_mark_silent(b, r, col);
+        }
+    }
+    added = (b->num_mc_marks >= before_cnt) ? (b->num_mc_marks - before_cnt) : 0;
+    E.mode = MODE_NORMAL;
+    if (enable_mc && b->num_mc_marks > 0) {
+        mc_clamp_and_dedup(b, MODE_NORMAL);
+        E.mc_active = true;
+        mc_sync_primary(w);
+        set_status(false, "Multicursor ON (%zu cursor%s)",
+                   b->num_mc_marks, b->num_mc_marks == 1 ? "" : "s");
+    } else {
+        set_status(false, "Added %zu mark%s (%zu total)",
+                   added, added == 1 ? "" : "s", b->num_mc_marks);
+    }
+}
+
+static void mc_snapshot_vis_anchors(Buffer *b) {
+    if (!b) return;
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        b->mc_marks[i].vis_row = b->mc_marks[i].row;
+        b->mc_marks[i].vis_col = b->mc_marks[i].col;
+    }
+}
+
+static void mc_mark_char_bounds(const Mark *m, size_t *sr, size_t *sc, size_t *er, size_t *ec) {
+    if (m->vis_row < m->row || (m->vis_row == m->row && m->vis_col <= m->col)) {
+        *sr = m->vis_row; *sc = m->vis_col; *er = m->row; *ec = m->col;
+    } else {
+        *sr = m->row; *sc = m->col; *er = m->vis_row; *ec = m->vis_col;
+    }
+}
+
+static void mc_mark_block_bounds(const Buffer *b, const Mark *m,
+                                 size_t *sr, size_t *er, size_t *svc, size_t *evc) {
+    size_t r1 = m->vis_row, r2 = m->row;
+    if (r1 >= b->num_lines) r1 = b->num_lines - 1;
+    if (r2 >= b->num_lines) r2 = b->num_lines - 1;
+    *sr = (r1 <= r2) ? r1 : r2;
+    *er = (r1 <= r2) ? r2 : r1;
+    size_t vc1 = line_byte_to_vcol(&b->lines[r1], m->vis_col);
+    size_t vc2 = line_byte_to_vcol(&b->lines[r2], m->col);
+    if (vc1 <= vc2) { *svc = vc1; *evc = vc2; }
+    else { *svc = vc2; *evc = vc1; }
+}
+
+static void mc_visual_rows_op(Buffer *b, int op) {
+    if (!b || b->num_mc_marks == 0) return;
+    bool *marked = calloc(b->num_lines, sizeof(bool));
+    if (!marked) die("calloc");
+    for (size_t i = 0; i < b->num_mc_marks; i++) {
+        size_t r1 = b->mc_marks[i].vis_row, r2 = b->mc_marks[i].row;
+        if (r1 >= b->num_lines) r1 = b->num_lines - 1;
+        if (r2 >= b->num_lines) r2 = b->num_lines - 1;
+        if (r1 > r2) { size_t t = r1; r1 = r2; r2 = t; }
+        for (size_t r = r1; r <= r2; r++) marked[r] = true;
+    }
+    if (op == '>') {
+        for (size_t r = 0; r < b->num_lines; r++) {
+            if (!marked[r] || b->lines[r].len == 0) continue;
+            line_insert_bytes(&b->lines[r], 0, "    ", TAB_WIDTH);
+            for (size_t m = 0; m < b->num_mc_marks; m++) {
+                if (b->mc_marks[m].row == r) b->mc_marks[m].col += TAB_WIDTH;
+                if (b->mc_marks[m].vis_row == r) b->mc_marks[m].vis_col += TAB_WIDTH;
+            }
+        }
+        b->dirty = true; b->edit_seq++;
+    } else if (op == '<') {
+        for (size_t r = 0; r < b->num_lines; r++) {
+            if (!marked[r]) continue;
+            Line *l = &b->lines[r];
+            size_t rem = 0;
+            if (l->len > 0 && l->data[0] == '\t') rem = 1;
+            else {
+                while (rem < TAB_WIDTH && rem < l->len && l->data[rem] == ' ') rem++;
+            }
+            if (rem > 0) {
+                line_delete_range(l, 0, rem);
+                for (size_t m = 0; m < b->num_mc_marks; m++) {
+                    if (b->mc_marks[m].row == r) b->mc_marks[m].col = (b->mc_marks[m].col >= rem) ? (b->mc_marks[m].col - rem) : 0;
+                    if (b->mc_marks[m].vis_row == r) b->mc_marks[m].vis_col = (b->mc_marks[m].vis_col >= rem) ? (b->mc_marks[m].vis_col - rem) : 0;
+                }
+            }
+        }
+        b->dirty = true; b->edit_seq++;
+    } else if (op == 'C') { /* gc comment toggle */
+        const char *pref = "// ", *suff = "";
+        get_comment_syntax(b, &pref, &suff);
+        size_t pref_len = strlen(pref), suff_len = strlen(suff);
+        size_t pref_trim = trim_len_ws(pref, pref_len);
+        const char *suff_trim = suff;
+        while (*suff_trim == ' ' || *suff_trim == '\t') suff_trim++;
+        size_t suff_trim_len = strlen(suff_trim);
+        bool any_nonblank = false, all_commented = true;
+        for (size_t r = 0; r < b->num_lines; r++) {
+            if (!marked[r]) continue;
+            Line *l = &b->lines[r];
+            size_t ind = 0;
+            while (ind < l->len && (l->data[ind] == ' ' || l->data[ind] == '\t')) ind++;
+            if (ind == l->len) continue;
+            any_nonblank = true;
+            if (l->len - ind < pref_trim || memcmp(l->data + ind, pref_trim ? pref : "", pref_trim) != 0) all_commented = false;
+        }
+        if (!any_nonblank) all_commented = false;
+        for (size_t r = 0; r < b->num_lines; r++) {
+            if (!marked[r]) continue;
+            Line *l = &b->lines[r];
+            size_t ind = 0;
+            while (ind < l->len && (l->data[ind] == ' ' || l->data[ind] == '\t')) ind++;
+            if (all_commented) {
+                if (ind == l->len) continue;
+                size_t rem = 0;
+                if (l->len - ind >= pref_len && memcmp(l->data + ind, pref, pref_len) == 0) rem = pref_len;
+                else if (l->len - ind >= pref_trim && memcmp(l->data + ind, pref_trim ? pref : "", pref_trim) == 0) rem = pref_trim;
+                if (rem > 0) line_delete_range(l, ind, rem);
+                if (suff_trim_len > 0) {
+                    size_t tlen = trim_len_ws(l->data, l->len);
+                    if (tlen >= suff_len && memcmp(l->data + tlen - suff_len, suff, suff_len) == 0) line_delete_range(l, tlen - suff_len, suff_len);
+                }
+            } else {
+                if (any_nonblank && ind == l->len) continue;
+                line_insert_bytes(l, ind, pref, pref_len);
+                if (suff_len > 0) line_insert_bytes(l, l->len, suff, suff_len);
+            }
+        }
+        b->dirty = true; b->edit_seq++;
+        E.mode = MODE_NORMAL;
+        mc_clamp_and_dedup(b, MODE_NORMAL);
+    }
+    free(marked);
+}
+
+static void mc_visual_op(Buffer *b, int op) {
+    if (!b || b->num_mc_marks == 0) return;
+    if (op == '>' || op == '<' || op == 'C') {
+        mc_visual_rows_op(b, op);
+        return;
+    }
+    EditorMode vmode = E.mode;
+    if (vmode == MODE_VISUAL_LINE) {
+        bool *marked = calloc(b->num_lines, sizeof(bool));
+        if (!marked) die("calloc");
+        for (size_t i = 0; i < b->num_mc_marks; i++) {
+            size_t r1 = b->mc_marks[i].vis_row, r2 = b->mc_marks[i].row;
+            if (r1 >= b->num_lines) r1 = b->num_lines - 1;
+            if (r2 >= b->num_lines) r2 = b->num_lines - 1;
+            if (r1 > r2) { size_t t = r1; r1 = r2; r2 = t; }
+            for (size_t r = r1; r <= r2; r++) marked[r] = true;
+        }
+        if (op == 'y') {
+            ABuf ab = {0};
+            size_t cnt = 0;
+            for (size_t r = 0; r < b->num_lines; r++) {
+                if (!marked[r]) continue;
+                if (cnt > 0) ab_append(&ab, "\n", 1);
+                if (b->lines[r].len > 0) ab_append(&ab, b->lines[r].data, b->lines[r].len);
+                cnt++;
+            }
+            set_yank(ab.buf ? ab.buf : "", ab.len, true);
+            free(ab.buf);
+            set_status(false, "%zu line%s yanked", cnt, cnt == 1 ? "" : "s");
+            E.mode = MODE_NORMAL;
+        } else if (op == 'z') {
+            bool any = false;
+            for (size_t r = 0; r < b->num_lines; r++) {
+                if (!marked[r]) continue;
+                size_t c = 0;
+                while (c < b->lines[r].len) {
+                    if (toggle_case_at(&b->lines[r], &c)) any = true;
+                }
+            }
+            if (any) { b->dirty = true; b->edit_seq++; }
+            E.mode = MODE_NORMAL;
+        } else if (op == 'd') {
+            for (size_t r = b->num_lines; r > 0; r--) {
+                size_t idx = r - 1;
+                if (!marked[idx]) continue;
+                if (b->num_lines == 1) {
+                    b->lines[0].len = 0;
+                    b->lines[0].data[0] = '\0';
+                    for (size_t m = 0; m < b->num_mc_marks; m++) { b->mc_marks[m].row = 0; b->mc_marks[m].col = 0; }
+                } else {
+                    buffer_delete_line(b, idx);
+                    for (size_t m = 0; m < b->num_mc_marks; m++) {
+                        if (b->mc_marks[m].row > idx) b->mc_marks[m].row--;
+                        else if (b->mc_marks[m].row >= b->num_lines) b->mc_marks[m].row = b->num_lines - 1;
+                        b->mc_marks[m].col = 0;
+                    }
+                }
+            }
+            b->dirty = true; b->edit_seq++;
+            E.mode = MODE_NORMAL;
+        } else if (op == 'c') {
+            bool *keep = calloc(b->num_lines, sizeof(bool));
+            if (!keep) die("calloc");
+            for (size_t r = 0; r < b->num_lines; r++) {
+                if (marked[r] && (r == 0 || !marked[r - 1])) keep[r] = true;
+            }
+            for (size_t r = b->num_lines; r > 0; r--) {
+                size_t idx = r - 1;
+                if (!marked[idx]) continue;
+                if (keep[idx]) {
+                    Line *l = &b->lines[idx];
+                    size_t ilen = 0;
+                    while (ilen < l->len && (l->data[ilen] == ' ' || l->data[ilen] == '\t')) ilen++;
+                    l->len = ilen;
+                    l->data[ilen] = '\0';
+                    for (size_t m = 0; m < b->num_mc_marks; m++) {
+                        if (b->mc_marks[m].row == idx) b->mc_marks[m].col = ilen;
+                    }
+                } else if (b->num_lines > 1) {
+                    buffer_delete_line(b, idx);
+                    for (size_t m = 0; m < b->num_mc_marks; m++) {
+                        if (b->mc_marks[m].row > idx) b->mc_marks[m].row--;
+                        else if (b->mc_marks[m].row == idx && b->mc_marks[m].row > 0) b->mc_marks[m].row--;
+                        if (b->mc_marks[m].row >= b->num_lines) b->mc_marks[m].row = b->num_lines - 1;
+                    }
+                }
+            }
+            for (size_t m = 0; m < b->num_mc_marks; m++) {
+                if (b->mc_marks[m].row < b->num_lines) {
+                    Line *l = &b->lines[b->mc_marks[m].row];
+                    size_t ilen = 0;
+                    while (ilen < l->len && (l->data[ilen] == ' ' || l->data[ilen] == '\t')) ilen++;
+                    b->mc_marks[m].col = ilen;
+                }
+            }
+            free(keep);
+            b->dirty = true; b->edit_seq++;
+            E.mode = MODE_INSERT;
+        }
+        free(marked);
+        mc_clamp_and_dedup(b, E.mode);
+        return;
+    }
+
+    size_t *idx = mc_sorted_indices_desc(b);
+    ABuf yank_ab = {0};
+    bool changed = false;
+
+    for (size_t k = 0; k < b->num_mc_marks; k++) {
+        size_t mi = idx[k];
+        if (vmode == MODE_VISUAL_BLOCK) {
+            size_t sr = 0, er = 0, svc = 0, evc = 0;
+            mc_mark_block_bounds(b, &b->mc_marks[mi], &sr, &er, &svc, &evc);
+            for (size_t r = er + 1; r > sr; r--) {
+                size_t rr = r - 1;
+                Line *l = &b->lines[rr];
+                size_t bs = 0, be = 0;
+                line_vcol_span(l, svc, evc, &bs, &be);
+                if (op == 'y') {
+                    if (be > bs) {
+                        if (yank_ab.len > 0) ab_append(&yank_ab, "\n", 1);
+                        ab_append(&yank_ab, l->data + bs, be - bs);
+                    }
+                } else if (op == 'z') {
+                    size_t c = bs;
+                    while (c < be && c < l->len) {
+                        if (toggle_case_at(l, &c)) changed = true;
+                    }
+                } else if (op == 'd' || op == 'c') {
+                    if (be > bs) {
+                        size_t del_len = be - bs;
+                        line_delete_range(l, bs, del_len);
+                        for (size_t p = 0; p < k; p++) {
+                            size_t pi = idx[p];
+                            if (b->mc_marks[pi].row == rr && b->mc_marks[pi].col > bs) {
+                                if (b->mc_marks[pi].col >= bs + del_len) b->mc_marks[pi].col -= del_len;
+                                else b->mc_marks[pi].col = bs;
+                            }
+                        }
+                        changed = true;
+                    }
+                }
+            }
+            if (op == 'd' || op == 'c') {
+                size_t bs = 0, be = 0;
+                line_vcol_span(&b->lines[sr], svc, evc, &bs, &be);
+                b->mc_marks[mi].row = sr;
+                b->mc_marks[mi].col = bs;
+            }
+        } else { /* MODE_VISUAL */
+            size_t sr = 0, sc = 0, er = 0, ec = 0;
+            mc_mark_char_bounds(&b->mc_marks[mi], &sr, &sc, &er, &ec);
+            if (sr >= b->num_lines) continue;
+            if (er >= b->num_lines) er = b->num_lines - 1;
+            if (op == 'y') {
+                ABuf seg = {0};
+                if (sr == er) {
+                    Line *l = &b->lines[sr];
+                    size_t end = utf8_next(l->data, l->len, ec);
+                    if (end > l->len) end = l->len;
+                    if (end > sc) ab_append(&seg, l->data + sc, end - sc);
+                } else {
+                    if (sc < b->lines[sr].len) ab_append(&seg, b->lines[sr].data + sc, b->lines[sr].len - sc);
+                    ab_append(&seg, "\n", 1);
+                    for (size_t r = sr + 1; r < er; r++) {
+                        if (b->lines[r].len > 0) ab_append(&seg, b->lines[r].data, b->lines[r].len);
+                        ab_append(&seg, "\n", 1);
+                    }
+                    size_t end = utf8_next(b->lines[er].data, b->lines[er].len, ec);
+                    if (end > b->lines[er].len) end = b->lines[er].len;
+                    if (end > 0) ab_append(&seg, b->lines[er].data, end);
+                }
+                if (yank_ab.len > 0) {
+                    char *merged = malloc(seg.len + 1 + yank_ab.len + 1);
+                    if (merged) {
+                        if (seg.len > 0) memcpy(merged, seg.buf, seg.len);
+                        merged[seg.len] = '\n';
+                        memcpy(merged + seg.len + 1, yank_ab.buf, yank_ab.len);
+                        merged[seg.len + 1 + yank_ab.len] = '\0';
+                        free(yank_ab.buf);
+                        yank_ab.buf = merged;
+                        yank_ab.len = seg.len + 1 + yank_ab.len;
+                        yank_ab.cap = yank_ab.len + 1;
+                    }
+                } else if (seg.len > 0) {
+                    ab_append(&yank_ab, seg.buf, seg.len);
+                }
+                free(seg.buf);
+            } else if (op == 'z') {
+                for (size_t r = sr; r <= er; r++) {
+                    Line *l = &b->lines[r];
+                    if (l->len == 0) continue;
+                    size_t c = (r == sr) ? sc : 0;
+                    size_t end_c = (r == er) ? ec : (l->len - 1);
+                    while (c < l->len && c <= end_c) {
+                        if (toggle_case_at(l, &c)) changed = true;
+                    }
+                }
+            } else if (op == 'd' || op == 'c') {
+                if (sr == er) {
+                    Line *l = &b->lines[sr];
+                    size_t end = utf8_next(l->data, l->len, ec);
+                    if (end > l->len) end = l->len;
+                    if (end > sc) {
+                        size_t del_len = end - sc;
+                        line_delete_range(l, sc, del_len);
+                        for (size_t p = 0; p < k; p++) {
+                            size_t pi = idx[p];
+                            if (b->mc_marks[pi].row == sr && b->mc_marks[pi].col > sc) {
+                                if (b->mc_marks[pi].col >= sc + del_len) b->mc_marks[pi].col -= del_len;
+                                else b->mc_marks[pi].col = sc;
+                            }
+                        }
+                        changed = true;
+                    }
+                } else {
+                    Line *first = &b->lines[sr];
+                    Line *last = &b->lines[er];
+                    size_t tail_start = utf8_next(last->data, last->len, ec);
+                    if (tail_start > last->len) tail_start = last->len;
+                    first->len = sc;
+                    first->data[sc] = '\0';
+                    if (tail_start < last->len) line_insert_bytes(first, first->len, last->data + tail_start, last->len - tail_start);
+                    size_t del_lines = er - sr;
+                    for (size_t p = 0; p < k; p++) {
+                        size_t pi = idx[p];
+                        if (b->mc_marks[pi].row > er) b->mc_marks[pi].row -= del_lines;
+                        else if (b->mc_marks[pi].row == er) {
+                            b->mc_marks[pi].row = sr;
+                            if (b->mc_marks[pi].col >= tail_start) b->mc_marks[pi].col = sc + (b->mc_marks[pi].col - tail_start);
+                            else b->mc_marks[pi].col = sc;
+                        } else if (b->mc_marks[pi].row > sr) {
+                            b->mc_marks[pi].row = sr;
+                            b->mc_marks[pi].col = sc;
+                        }
+                    }
+                    for (size_t r = sr + 1; r <= er; r++) buffer_delete_line(b, sr + 1);
+                    changed = true;
+                }
+                b->mc_marks[mi].row = sr;
+                b->mc_marks[mi].col = sc;
+            }
+        }
+    }
+    free(idx);
+    if (op == 'y') set_yank(yank_ab.buf ? yank_ab.buf : "", yank_ab.len, false);
+    else if (changed) { b->dirty = true; b->edit_seq++; }
+    free(yank_ab.buf);
+    E.mode = (op == 'c') ? MODE_INSERT : MODE_NORMAL;
+    mc_clamp_and_dedup(b, E.mode);
+}
+
+static bool undo_write_state(FILE *fp, const UndoState *st) {
+    uint64_t r = (uint64_t)st->row;
+    uint64_t c = (uint64_t)st->col;
+    uint8_t d = st->dirty ? 1 : 0;
+    uint32_t nl = (uint32_t)st->num_lines;
+    if (fwrite(&r, sizeof(r), 1, fp) != 1 ||
+        fwrite(&c, sizeof(c), 1, fp) != 1 ||
+        fwrite(&d, sizeof(d), 1, fp) != 1 ||
+        fwrite(&nl, sizeof(nl), 1, fp) != 1) {
+        return false;
+    }
+    for (size_t i = 0; i < st->num_lines; i++) {
+        uint32_t len = (uint32_t)st->lines[i].len;
+        if (fwrite(&len, sizeof(len), 1, fp) != 1) return false;
+        if (len > 0 && fwrite(st->blob + st->lines[i].off, 1, len, fp) != len) return false;
+    }
+    return true;
+}
+
+static bool undo_read_state(FILE *fp, UndoState *st, uint64_t disk_hash) {
+    memset(st, 0, sizeof(*st));
+    uint64_t r = 0, c = 0;
+    uint8_t d = 0;
+    uint32_t nl = 0;
+    if (fread(&r, sizeof(r), 1, fp) != 1 ||
+        fread(&c, sizeof(c), 1, fp) != 1 ||
+        fread(&d, sizeof(d), 1, fp) != 1 ||
+        fread(&nl, sizeof(nl), 1, fp) != 1) {
+        return false;
+    }
+    if (nl == 0 || nl > 10000000U) return false;
+    st->lines = calloc((size_t)nl, sizeof(UndoLine));
+    if (!st->lines) return false;
+    st->num_lines = nl;
+    size_t blob_cap = (size_t)nl * 32;
+    st->blob = malloc(blob_cap);
+    if (!st->blob) {
+        undo_state_free(st);
+        return false;
+    }
+    size_t off = 0;
+    for (uint32_t i = 0; i < nl; i++) {
+        uint32_t len = 0;
+        if (fread(&len, sizeof(len), 1, fp) != 1 || len > 100000000U) {
+            undo_state_free(st);
+            return false;
+        }
+        if (off + (size_t)len + 1 > blob_cap) {
+            size_t nc = blob_cap * 2;
+            while (nc < off + (size_t)len + 1) nc *= 2;
+            char *nb = realloc(st->blob, nc);
+            if (!nb) {
+                undo_state_free(st);
+                return false;
+            }
+            st->blob = nb;
+            blob_cap = nc;
+        }
+        st->lines[i].off = off;
+        st->lines[i].len = len;
+        if (len > 0 && fread(st->blob + off, 1, len, fp) != len) {
+            undo_state_free(st);
+            return false;
+        }
+        st->blob[off + len] = '\0';
+        off += (size_t)len + 1;
+    }
+    st->blob_len = off;
+    if (off > 0 && off < blob_cap) {
+        char *shrunk = realloc(st->blob, off);
+        if (shrunk) st->blob = shrunk;
+    }
+    st->row = (size_t)r;
+    st->col = (size_t)c;
+    st->dirty = (hash_undo_state(st) != disk_hash);
+    return true;
+}
+
+static void buffer_save_undo(const Buffer *b) {
+    if (!b || b->read_only || b->dirty) return;
+    char path[PATH_MAX];
+    if (!buffer_get_undo_path(b, path, sizeof(path))) return;
+
+    if (b->undo_top == 0 && b->redo_top == 0) {
+        unlink(path);
+        return;
+    }
+
+    char tmp_path[PATH_MAX + 16];
+    snprintf(tmp_path, sizeof(tmp_path), "%s.tmp", path);
+    FILE *fp = fopen(tmp_path, "wb");
+    if (!fp) return;
+
+    const char magic[8] = {'E','T','E','U','N','D','O','1'};
+    uint64_t fhash = hash_lines(b->lines, b->num_lines);
+    uint32_t utop = (uint32_t)b->undo_top;
+    uint32_t rtop = (uint32_t)b->redo_top;
+
+    bool ok = (fwrite(magic, 1, 8, fp) == 8 &&
+               fwrite(&fhash, sizeof(fhash), 1, fp) == 1 &&
+               fwrite(&utop, sizeof(utop), 1, fp) == 1 &&
+               fwrite(&rtop, sizeof(rtop), 1, fp) == 1);
+    for (size_t i = 0; ok && i < b->undo_top; i++) {
+        ok = undo_write_state(fp, &b->undo_stack[i]);
+    }
+    for (size_t i = 0; ok && i < b->redo_top; i++) {
+        ok = undo_write_state(fp, &b->redo_stack[i]);
+    }
+    if (fclose(fp) != 0) ok = false;
+    if (ok) rename(tmp_path, path);
+    else unlink(tmp_path);
+}
+
+static void buffer_load_undo(Buffer *b) {
+    if (!b || b->read_only) return;
+    char path[PATH_MAX];
+    if (!buffer_get_undo_path(b, path, sizeof(path))) return;
+    FILE *fp = fopen(path, "rb");
+    if (!fp) return;
+
+    char magic[8];
+    uint64_t fhash = 0;
+    uint32_t utop = 0, rtop = 0;
+    if (fread(magic, 1, 8, fp) != 8 || memcmp(magic, "ETEUNDO1", 8) != 0 ||
+        fread(&fhash, sizeof(fhash), 1, fp) != 1 ||
+        fread(&utop, sizeof(utop), 1, fp) != 1 ||
+        fread(&rtop, sizeof(rtop), 1, fp) != 1) {
+        fclose(fp);
+        return;
+    }
+
+    uint64_t cur_hash = hash_lines(b->lines, b->num_lines);
+    if (fhash != cur_hash || utop > MAX_UNDO || rtop > MAX_UNDO) {
+        fclose(fp);
+        return;
+    }
+
+    for (size_t i = 0; i < b->undo_top; i++) undo_state_free(&b->undo_stack[i]);
+    b->undo_top = 0;
+    undo_clear_redo(b);
+
+    for (uint32_t i = 0; i < utop; i++) {
+        if (!undo_read_state(fp, &b->undo_stack[b->undo_top], cur_hash)) {
+            for (size_t j = 0; j < b->undo_top; j++) undo_state_free(&b->undo_stack[j]);
+            b->undo_top = 0;
+            fclose(fp);
+            return;
+        }
+        b->undo_top++;
+    }
+    for (uint32_t i = 0; i < rtop; i++) {
+        if (!undo_read_state(fp, &b->redo_stack[b->redo_top], cur_hash)) {
+            for (size_t j = 0; j < b->undo_top; j++) undo_state_free(&b->undo_stack[j]);
+            b->undo_top = 0;
+            undo_clear_redo(b);
+            fclose(fp);
+            return;
+        }
+        b->redo_top++;
+    }
+    fclose(fp);
+}
+
+static void get_file_dir(const char *filename, char *out, size_t cap) {
+    out[0] = '\0';
+    if (filename && filename[0]) {
+        char tmp[PATH_MAX * 2];
+        char abs_p[PATH_MAX];
+        if (realpath(filename, abs_p)) {
+            snprintf(tmp, sizeof(tmp), "%s", abs_p);
+        } else if (filename[0] == '/') {
+            snprintf(tmp, sizeof(tmp), "%s", filename);
+        } else {
+            char cwd[PATH_MAX];
+            if (getcwd(cwd, sizeof(cwd))) {
+                snprintf(tmp, sizeof(tmp), "%s/%s", cwd, filename);
+            } else {
+                snprintf(tmp, sizeof(tmp), "%s", filename);
+            }
+        }
+        char *slash = strrchr(tmp, '/');
+        if (slash) {
+            if (slash == tmp) snprintf(out, cap, "/");
+            else {
+                *slash = '\0';
+                snprintf(out, cap, "%.*s", (int)(cap - 1), tmp);
+            }
+            return;
+        }
+    }
+    if (!getcwd(out, cap)) snprintf(out, cap, ".");
+}
+
+static void buffer_init_git_head(Buffer *b) {
+    b->git_branch[0] = '\0';
+    b->git_in_repo = false;
+    if (b->git_head_tmp[0]) {
+        unlink(b->git_head_tmp);
+        b->git_head_tmp[0] = '\0';
+    }
+    if (!b->filename || !b->filename[0]) return;
+
+    char dir[PATH_MAX];
+    get_file_dir(b->filename, dir, sizeof(dir));
+    char cmd[PATH_MAX * 3];
+    snprintf(cmd, sizeof(cmd), "git -C '%s' rev-parse --abbrev-ref HEAD 2>/dev/null", dir);
+    FILE *fp = popen(cmd, "r");
+    if (fp) {
+        if (fgets(b->git_branch, sizeof(b->git_branch), fp)) {
+            size_t bl = strlen(b->git_branch);
+            while (bl > 0 && (b->git_branch[bl - 1] == '\n' || b->git_branch[bl - 1] == '\r')) {
+                b->git_branch[--bl] = '\0';
+            }
+        }
+        pclose(fp);
+    }
+    if (!b->git_branch[0]) return;
+
+    char abs_file[PATH_MAX];
+    if (!realpath(b->filename, abs_file)) return;
+    snprintf(cmd, sizeof(cmd), "git -C '%s' ls-files --full-name -- '%s' 2>/dev/null", dir, abs_file);
+    char rel_path[PATH_MAX] = {0};
+    fp = popen(cmd, "r");
+    if (fp) {
+        if (fgets(rel_path, sizeof(rel_path), fp)) {
+            size_t rl = strlen(rel_path);
+            while (rl > 0 && (rel_path[rl - 1] == '\n' || rel_path[rl - 1] == '\r')) {
+                rel_path[--rl] = '\0';
+            }
+        }
+        pclose(fp);
+    }
+    if (!rel_path[0]) return;
+
+    snprintf(b->git_head_tmp, sizeof(b->git_head_tmp), "/tmp/ete_head_%d_%p.tmp", (int)getpid(), (void *)b);
+    snprintf(cmd, sizeof(cmd), "git -C '%s' show HEAD:'%s' > '%s' 2>/dev/null", dir, rel_path, b->git_head_tmp);
+    if (system(cmd) == 0) {
+        b->git_in_repo = true;
+    } else {
+        unlink(b->git_head_tmp);
+        b->git_head_tmp[0] = '\0';
+    }
+}
+
+static void buffer_update_git(Buffer *b) {
+    if (b->num_lines > b->git_marks_cap) {
+        size_t ncap = b->num_lines + 64;
+        char *nm = realloc(b->git_marks, ncap);
+        if (!nm) return;
+        b->git_marks = nm;
+        b->git_marks_cap = ncap;
+    }
+    if (b->git_marks) memset(b->git_marks, 0, b->git_marks_cap);
+    b->git_seq = b->edit_seq;
+
+    if (!b->git_in_repo || !b->git_head_tmp[0]) return;
+
+    char cur_tmp[128];
+    snprintf(cur_tmp, sizeof(cur_tmp), "/tmp/ete_cur_%d.tmp", (int)getpid());
+    FILE *cfp = fopen(cur_tmp, "wb");
+    if (!cfp) return;
+    for (size_t i = 0; i < b->num_lines; i++) {
+        if (b->lines[i].len > 0) fwrite(b->lines[i].data, 1, b->lines[i].len, cfp);
+        fputc('\n', cfp);
+    }
+    fclose(cfp);
+
+    char cmd[512];
+    snprintf(cmd, sizeof(cmd), "diff -U0 '%s' '%s' 2>/dev/null", b->git_head_tmp, cur_tmp);
+    FILE *fp = popen(cmd, "r");
+    if (fp) {
+        char line[512];
+        while (fgets(line, sizeof(line), fp)) {
+            if (strncmp(line, "@@ ", 3) == 0) {
+                long old_s = 0, old_c = 1, new_s = 0, new_c = 1;
+                const char *minus = strchr(line, '-');
+                const char *plus = strchr(line, '+');
+                if (minus && plus) {
+                    if (sscanf(minus, "-%ld,%ld", &old_s, &old_c) < 2) {
+                        sscanf(minus, "-%ld", &old_s);
+                        old_c = 1;
+                    }
+                    if (sscanf(plus, "+%ld,%ld", &new_s, &new_c) < 2) {
+                        sscanf(plus, "+%ld", &new_s);
+                        new_c = 1;
+                    }
+                    if (old_c == 0 && new_c > 0) {
+                        for (long k = 0; k < new_c; k++) {
+                            long idx = new_s - 1 + k;
+                            if (idx >= 0 && (size_t)idx < b->num_lines) b->git_marks[idx] = '+';
+                        }
+                    } else if (old_c > 0 && new_c == 0) {
+                        long idx = (new_s > 0) ? (new_s - 1) : 0;
+                        if (idx >= 0 && (size_t)idx < b->num_lines) b->git_marks[idx] = '-';
+                    } else if (old_c > 0 && new_c > 0) {
+                        for (long k = 0; k < new_c; k++) {
+                            long idx = new_s - 1 + k;
+                            if (idx >= 0 && (size_t)idx < b->num_lines) b->git_marks[idx] = '~';
+                        }
+                    }
+                }
+            }
+        }
+        pclose(fp);
+    }
+    unlink(cur_tmp);
+}
+
+static bool is_unsupported_binary_file(const char *filename) {
+    if (!filename || !filename[0]) return false;
+    const char *dot = strrchr(filename, '.');
+    if (dot) {
+        static const char *exts[] = {
+            ".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".ico", ".tiff",
+            ".pdf", ".zip", ".tar", ".gz", ".bz2", ".xz", ".7z", ".rar",
+            ".o", ".a", ".so", ".dylib", ".dll", ".exe", ".bin", ".elf",
+            ".class", ".pyc", ".mp3", ".mp4", ".mkv", ".avi", ".wav",
+            ".flac", ".ogg", ".ttf", ".otf", ".woff", ".woff2", ".db", ".sqlite",
+            NULL
+        };
+        for (int i = 0; exts[i]; i++) {
+            if (strcasecmp(dot, exts[i]) == 0) return true;
+        }
+    }
+    FILE *fp = fopen(filename, "rb");
+    if (!fp) return false;
+    unsigned char buf[4096];
+    size_t n = fread(buf, 1, sizeof(buf), fp);
+    fclose(fp);
+    if (n == 0) return false;
+    size_t ctrl = 0;
+    for (size_t i = 0; i < n; i++) {
+        unsigned char c = buf[i];
+        if (c == 0) return true;
+        if ((c < 0x20 && c != '\t' && c != '\n' && c != '\r') || c == 0x7f) {
+            ctrl++;
+        }
+    }
+    return (ctrl * 100 / n) > 15;
+}
+
+static void buffer_load_file(Buffer *b, const char *filename) {
+    free(b->filename);
+    b->filename = strdup(filename);
+    b->read_only = false;
+    if (is_unsupported_binary_file(filename)) {
+        for (size_t i = 0; i < b->num_lines; i++) free(b->lines[i].data);
+        b->num_lines = 0;
+        char msg[PATH_MAX + 64];
+        snprintf(msg, sizeof(msg), "[Unsupported binary file: %s]", filename);
+        buffer_insert_line(b, 0, msg, strlen(msg));
+        for (size_t i = 0; i < b->undo_top; i++) undo_state_free(&b->undo_stack[i]);
+        b->undo_top = 0;
+        undo_clear_redo(b);
+        b->dirty = false;
+        b->read_only = true;
+        set_status(true, "Unsupported binary file: %s", filename);
+        return;
+    }
+    FILE *fp = fopen(filename, "rb");
+    if (!fp) {
+        if (errno == ENOENT) {
+            set_status(false, "\"%s\" [New File]", filename);
+            b->dirty = false;
+            return;
+        }
+        set_status(true, "Cannot open \"%s\": %s", filename, strerror(errno));
+        return;
+    }
+
+    for (size_t i = 0; i < b->num_lines; i++) free(b->lines[i].data);
+    b->num_lines = 0;
+
+    char *line = NULL;
+    size_t linecap = 0;
+    ssize_t linelen;
+    while ((linelen = getline(&line, &linecap, fp)) != -1) {
+        while (linelen > 0 && (line[linelen - 1] == '\n' || line[linelen - 1] == '\r')) {
+            linelen--;
+        }
+        buffer_insert_line(b, b->num_lines, line, (size_t)linelen);
+    }
+    free(line);
+    fclose(fp);
+
+    if (b->num_lines == 0) {
+        buffer_insert_line(b, 0, "", 0);
+    }
+    for (size_t i = 0; i < b->undo_top; i++) undo_state_free(&b->undo_stack[i]);
+    b->undo_top = 0;
+    undo_clear_redo(b);
+    b->dirty = false;
+    buffer_load_undo(b);
+    buffer_ensure_trailing_empty_line(b);
+    buffer_load_marks(b);
+    buffer_init_git_head(b);
+    buffer_update_git(b);
+    set_status(false, "\"%s\" %zuL", filename, b->num_lines);
+}
+
+static bool buffer_save_file(Buffer *b, const char *filename) {
+    if (b->read_only && (!filename || !filename[0])) {
+        set_status(true, "Read-only binary placeholder; cannot overwrite");
+        return false;
+    }
+    if (filename && filename[0]) {
+        free(b->filename);
+        b->filename = strdup(filename);
+    }
+    if (!b->filename || !b->filename[0]) {
+        set_status(true, "E32: No file name");
+        return false;
+    }
+    FILE *fp = fopen(b->filename, "wb");
+    if (!fp) {
+        set_status(true, "E212: Can't open \"%s\" for writing: %s", b->filename, strerror(errno));
+        return false;
+    }
+    size_t total_bytes = 0;
+    for (size_t i = 0; i < b->num_lines; i++) {
+        if (b->lines[i].len > 0) {
+            fwrite(b->lines[i].data, 1, b->lines[i].len, fp);
+            total_bytes += b->lines[i].len;
+        }
+        fputc('\n', fp);
+        total_bytes++;
+    }
+    if (fclose(fp) != 0) {
+        set_status(true, "Write error on \"%s\"", b->filename);
+        return false;
+    }
+    b->dirty = false;
+    buffer_save_undo(b);
+    buffer_save_marks(b);
+    buffer_init_git_head(b);
+    buffer_update_git(b);
+    set_status(false, "\"%s\" %zuL, %zuB written", b->filename, b->num_lines, total_bytes);
+    return true;
+}
+
+static WinNode *win_create_leaf(Buffer *buf) {
+    WinNode *w = calloc(1, sizeof(WinNode));
+    if (!w) die("calloc");
+    w->type = SPLIT_LEAF;
+    w->buf = buf;
+    return w;
+}
+
+static void win_compute_layout(WinNode *node, int top, int left, int height, int width) {
+    if (!node) return;
+    node->top = top;
+    node->left = left;
+    node->height = height;
+    node->width = width;
+    if (node->type == SPLIT_LEAF) return;
+
+    if (node->type == SPLIT_H) {
+        int h1 = height / 2;
+        int h2 = height - h1;
+        if (h1 < 2) h1 = 2;
+        if (h2 < 2) h2 = 2;
+        win_compute_layout(node->first, top, left, h1, width);
+        win_compute_layout(node->second, top + h1, left, h2, width);
+    } else if (node->type == SPLIT_V) {
+        int w1 = (width - 1) / 2;
+        int w2 = width - 1 - w1;
+        if (w1 < 4) w1 = 4;
+        if (w2 < 4) w2 = 4;
+        win_compute_layout(node->first, top, left, height, w1);
+        win_compute_layout(node->second, top, left + w1 + 1, height, w2);
+    }
+}
+
+static void win_collect_leaves(WinNode *node, WinNode **out, size_t *count, size_t max_out) {
+    if (!node || *count >= max_out) return;
+    if (node->type == SPLIT_LEAF) {
+        out[(*count)++] = node;
+    } else {
+        win_collect_leaves(node->first, out, count, max_out);
+        win_collect_leaves(node->second, out, count, max_out);
+    }
+}
+
+static WinNode *win_first_leaf(WinNode *node) {
+    while (node && node->type != SPLIT_LEAF) {
+        node = node->first;
+    }
+    return node;
+}
+
+static void resolve_path_from_cur_file(const char *raw_path, char *out, size_t cap) {
+    if (!out || cap == 0) return;
+    if (raw_path && raw_path[0] == '~' && (raw_path[1] == '/' || raw_path[1] == '\0')) {
+        const char *home = getenv("HOME");
+        if (home && home[0]) snprintf(out, cap, "%s%s", home, raw_path + 1);
+        else snprintf(out, cap, "%s", raw_path);
+        return;
+    }
+    if (raw_path && raw_path[0] == '/') {
+        snprintf(out, cap, "%s", raw_path);
+        return;
+    }
+    char base_dir[PATH_MAX];
+    base_dir[0] = '\0';
+    if (E.cur_win && E.cur_win->buf && E.cur_win->buf->filename && E.cur_win->buf->filename[0]) {
+        const char *fn = E.cur_win->buf->filename;
+        const char *sl = strrchr(fn, '/');
+        if (sl) {
+            if (sl == fn) {
+                snprintf(base_dir, sizeof(base_dir), "/");
+            } else {
+                size_t dlen = (size_t)(sl - fn);
+                if (dlen >= sizeof(base_dir)) dlen = sizeof(base_dir) - 1;
+                memcpy(base_dir, fn, dlen);
+                base_dir[dlen] = '\0';
+            }
+        }
+    }
+    if (!base_dir[0]) {
+        if (!raw_path || !raw_path[0]) snprintf(out, cap, ".");
+        else snprintf(out, cap, "%s", raw_path);
+        return;
+    }
+    if (!raw_path || !raw_path[0]) {
+        snprintf(out, cap, "%s", base_dir);
+    } else if (strcmp(base_dir, "/") == 0) {
+        snprintf(out, cap, "/%s", raw_path);
+    } else {
+        snprintf(out, cap, "%s/%s", base_dir, raw_path);
+    }
+}
+
+static void lsp_ensure_for_buffer(Buffer *b);
+static void win_split(SplitType st, const char *filename) {
+    WinNode *target = E.cur_win;
+    Buffer *nbuf = target->buf;
+    if (filename && filename[0]) {
+        char rpath[PATH_MAX];
+        resolve_path_from_cur_file(filename, rpath, sizeof(rpath));
+        char rp[PATH_MAX];
+        const char *loadp = realpath(rpath, rp) ? rp : rpath;
+        nbuf = buffer_create();
+        buffer_load_file(nbuf, loadp);
+    }
+    WinNode *w1 = win_create_leaf(target->buf);
+    w1->row = target->row;
+    w1->col = target->col;
+    w1->pref_col = target->pref_col;
+    w1->row_off = target->row_off;
+    w1->col_off = target->col_off;
+
+    WinNode *w2 = win_create_leaf(nbuf);
+    if (!filename || !filename[0]) {
+        w2->row = target->row;
+        w2->col = target->col;
+        w2->pref_col = target->pref_col;
+        w2->row_off = target->row_off;
+        w2->col_off = target->col_off;
+    }
+
+    target->type = st;
+    target->buf = NULL;
+    target->first = w1;
+    target->second = w2;
+    w1->parent = target;
+    w2->parent = target;
+    E.cur_win = w2;
+    if (filename && filename[0]) lsp_ensure_for_buffer(nbuf);
+}
+
+static void tab_switch(int idx) {
+    if (idx < 0 || idx >= E.num_tabs || idx == E.cur_tab) return;
+    if (E.cur_tab >= 0 && E.cur_tab < E.num_tabs) {
+        E.tabs[E.cur_tab].root = E.root;
+        E.tabs[E.cur_tab].cur_win = E.cur_win;
+    }
+    E.cur_tab = idx;
+    E.root = E.tabs[idx].root;
+    E.cur_win = E.tabs[idx].cur_win;
+    if (E.cur_win && E.cur_win->buf) {
+        if (E.cur_win->buf->num_mc_marks == 0) E.mc_active = false;
+        lsp_ensure_for_buffer(E.cur_win->buf);
+    }
+}
+
+static void tab_create(void) {
+    if (E.num_tabs >= MAX_TABS) {
+        set_status(true, "Max tabs reached");
+        return;
+    }
+    if (E.cur_tab >= 0 && E.cur_tab < E.num_tabs) {
+        E.tabs[E.cur_tab].root = E.root;
+        E.tabs[E.cur_tab].cur_win = E.cur_win;
+    }
+    WinNode *cur = E.cur_win;
+    Buffer *nb = (cur && cur->buf) ? cur->buf : buffer_create();
+    WinNode *nw = win_create_leaf(nb);
+    if (cur) {
+        nw->row = cur->row;
+        nw->col = cur->col;
+        nw->pref_col = cur->pref_col;
+        nw->row_off = cur->row_off;
+        nw->col_off = cur->col_off;
+        nw->sub_row_off = cur->sub_row_off;
+    }
+    int idx = E.num_tabs++;
+    E.tabs[idx].root = nw;
+    E.tabs[idx].cur_win = nw;
+    E.cur_tab = idx;
+    E.root = nw;
+    E.cur_win = nw;
+}
+
+static void tab_next(void) {
+    if (E.num_tabs > 1) tab_switch((E.cur_tab + 1) % E.num_tabs);
+}
+
+static void tab_prev(void) {
+    if (E.num_tabs > 1) tab_switch((E.cur_tab + E.num_tabs - 1) % E.num_tabs);
+}
+
+static void render_tabline(ABuf *ab, int ed_left, int ed_cols) {
+    if (E.num_tabs <= 1 || ed_cols < 4) return;
+    ab_printf(ab, "\x1b[1;%dH", ed_left + 1);
+    int used = 0;
+    for (int i = 0; i < E.num_tabs && used < ed_cols; i++) {
+        WinNode *tw = (i == E.cur_tab) ? E.cur_win : E.tabs[i].cur_win;
+        const char *fname = (tw && tw->buf && tw->buf->filename && tw->buf->filename[0]) ? tw->buf->filename : "[No Name]";
+        const char *sl = strrchr(fname, '/');
+        const char *base = sl ? sl + 1 : fname;
+        bool dirty = (tw && tw->buf && tw->buf->dirty);
+        char lbl[96];
+        snprintf(lbl, sizeof(lbl), " %d:%s%s ", i + 1, base, dirty ? "+" : "");
+        int llen = (int)strlen(lbl);
+        if (used + llen > ed_cols) llen = ed_cols - used;
+        if (llen <= 0) break;
+        if (i == E.cur_tab) ab_str(ab, "\x1b[48;5;212;38;5;232;1m");
+        else ab_str(ab, "\x1b[48;5;236;38;5;250m");
+        ab_append(ab, lbl, (size_t)llen);
+        used += llen;
+    }
+    ab_str(ab, "\x1b[48;5;235m");
+    if ((ed_cols) > (used)) ab_append_spaces(ab, (size_t)((ed_cols) - (used)));
+    ab_str(ab, "\x1b[0m");
+}
+
+static void win_close_current(bool force) {
+    if (E.cur_win == E.root) {
+        if (!force && E.cur_win->buf->dirty) {
+            set_status(true, "E37: No write since last change (add ! to override)");
+            return;
+        }
+        if (E.num_tabs > 1) {
+            free(E.root);
+            for (int i = E.cur_tab; i + 1 < E.num_tabs; i++) {
+                E.tabs[i] = E.tabs[i + 1];
+            }
+            E.num_tabs--;
+            if (E.cur_tab >= E.num_tabs) E.cur_tab = E.num_tabs - 1;
+            E.root = E.tabs[E.cur_tab].root;
+            E.cur_win = E.tabs[E.cur_tab].cur_win;
+            gc_unused_buffers();
+            if (E.cur_win && E.cur_win->buf) lsp_ensure_for_buffer(E.cur_win->buf);
+            return;
+        }
+        E.should_quit = true;
+        return;
+    }
+    WinNode *parent = E.cur_win->parent;
+    WinNode *sibling = (parent->first == E.cur_win) ? parent->second : parent->first;
+    WinNode *grandparent = parent->parent;
+
+    sibling->parent = grandparent;
+    if (!grandparent) {
+        E.root = sibling;
+    } else if (grandparent->first == parent) {
+        grandparent->first = sibling;
+    } else {
+        grandparent->second = sibling;
+    }
+
+    free(E.cur_win);
+    free(parent);
+    E.cur_win = win_first_leaf(sibling);
+}
+
+static void win_cycle_next(void) {
+    WinNode *leaves[64];
+    size_t count = 0;
+    win_collect_leaves(E.root, leaves, &count, 64);
+    for (size_t i = 0; i < count; i++) {
+        if (leaves[i] == E.cur_win) {
+            E.cur_win = leaves[(i + 1) % count];
+            return;
+        }
+    }
+}
+
+static void win_move_dir(char dir) {
+    WinNode *leaves[64];
+    size_t count = 0;
+    win_collect_leaves(E.root, leaves, &count, 64);
+    if (count <= 1) return;
+
+    WinNode *cur = E.cur_win;
+    int cx = cur->left + cur->width / 2;
+    int cy = cur->top + cur->height / 2;
+    WinNode *best = NULL;
+    int best_dist = 1000000;
+
+    for (size_t i = 0; i < count; i++) {
+        WinNode *w = leaves[i];
+        if (w == cur) continue;
+        int wx = w->left + w->width / 2;
+        int wy = w->top + w->height / 2;
+        bool ok = false;
+        if (dir == 'h' && w->left + w->width <= cur->left) ok = true;
+        if (dir == 'l' && w->left >= cur->left + cur->width) ok = true;
+        if (dir == 'k' && w->top + w->height <= cur->top) ok = true;
+        if (dir == 'j' && w->top >= cur->top + cur->height) ok = true;
+        if (ok) {
+            int d = abs(wx - cx) + abs(wy - cy);
+            if (d < best_dist) {
+                best_dist = d;
+                best = w;
+            }
+        }
+    }
+    if (best) E.cur_win = best;
+}
+
+static size_t max_col_for_mode(const Line *l, EditorMode mode) {
+    if (l->len == 0) return 0;
+    if (mode == MODE_INSERT) return l->len;
+    return utf8_prev(l->data, l->len);
+}
+
+static void clamp_cursor(WinNode *w, EditorMode mode) {
+    Buffer *b = w->buf;
+    if (w->row >= b->num_lines) w->row = b->num_lines - 1;
+    Line *l = &b->lines[w->row];
+    size_t mc = max_col_for_mode(l, mode);
+    if (w->col > mc) w->col = mc;
+
+    if (w->col > 0 && w->col < l->len && (((unsigned char)l->data[w->col] & 0xC0) == 0x80)) {
+        w->col = utf8_prev(l->data, w->col);
+    }
+}
+
+static void move_left(WinNode *w, EditorMode mode) {
+    if (w->col > 0) {
+        w->col = utf8_prev(w->buf->lines[w->row].data, w->col);
+    } else if (w->row > 0) {
+        w->row--;
+        w->col = max_col_for_mode(&w->buf->lines[w->row], mode);
+    }
+    w->pref_col = w->col;
+}
+
+static void move_right(WinNode *w, EditorMode mode) {
+    Line *l = &w->buf->lines[w->row];
+    size_t mc = max_col_for_mode(l, mode);
+    if (w->col < mc) {
+        w->col = utf8_next(l->data, l->len, w->col);
+        if (w->col > mc) w->col = mc;
+    } else if (w->row + 1 < w->buf->num_lines) {
+        w->row++;
+        w->col = 0;
+    }
+    w->pref_col = w->col;
+}
+
+static void move_up(WinNode *w, EditorMode mode) {
+    if (w->row > 0) {
+        w->row--;
+        w->col = w->pref_col;
+        clamp_cursor(w, mode);
+    } else {
+        w->col = 0;
+        w->pref_col = 0;
+    }
+}
+
+static void move_down(WinNode *w, EditorMode mode) {
+    if (w->row + 1 < w->buf->num_lines) {
+        w->row++;
+        w->col = w->pref_col;
+        clamp_cursor(w, mode);
+    } else {
+        w->col = max_col_for_mode(&w->buf->lines[w->row], mode);
+        w->pref_col = w->col;
+    }
+}
+
+static void move_word_forward(WinNode *w, bool big_word, bool for_op) {
+    Buffer *b = w->buf;
+    size_t r = w->row;
+    size_t c = w->col;
+    Line *l = &b->lines[r];
+
+    if (c < l->len) {
+        if (isspace((unsigned char)l->data[c])) {
+            while (c < l->len && isspace((unsigned char)l->data[c])) {
+                c = utf8_next(l->data, l->len, c);
+            }
+        } else {
+            bool first_is_word = is_word_char((unsigned char)l->data[c]);
+            while (c < l->len) {
+                unsigned char ch = (unsigned char)l->data[c];
+                if (isspace(ch)) break;
+                if (!big_word && is_word_char(ch) != first_is_word) break;
+                c = utf8_next(l->data, l->len, c);
+            }
+            while (c < l->len && isspace((unsigned char)l->data[c])) {
+                c = utf8_next(l->data, l->len, c);
+            }
+        }
+        if (c < l->len) {
+            w->row = r;
+            w->col = c;
+            w->pref_col = c;
+            return;
+        }
+        if (for_op) {
+            w->row = r;
+            w->col = l->len;
+            w->pref_col = l->len;
+            return;
+        }
+    }
+
+    if (r + 1 < b->num_lines) {
+        r++;
+        c = 0;
+        l = &b->lines[r];
+        while (c < l->len && isspace((unsigned char)l->data[c])) {
+            c = utf8_next(l->data, l->len, c);
+        }
+        w->row = r;
+        w->col = c;
+        w->pref_col = c;
+    } else {
+        w->row = r;
+        w->col = max_col_for_mode(l, E.mode);
+        w->pref_col = w->col;
+    }
+}
+
+static void move_word_end(WinNode *w, bool big_word) {
+    Buffer *b = w->buf;
+    size_t r = w->row;
+    size_t c = w->col;
+    Line *l = &b->lines[r];
+
+    if (c < l->len) {
+        c = utf8_next(l->data, l->len, c);
+    }
+    if (c >= l->len) {
+        if (r + 1 >= b->num_lines) {
+            w->col = max_col_for_mode(l, E.mode);
+            w->pref_col = w->col;
+            return;
+        }
+        r++;
+        c = 0;
+        l = &b->lines[r];
+    }
+
+    while (1) {
+        while (c < l->len && isspace((unsigned char)l->data[c])) {
+            c = utf8_next(l->data, l->len, c);
+        }
+        if (c < l->len) break;
+        if (r + 1 >= b->num_lines) {
+            w->row = r;
+            w->col = max_col_for_mode(l, E.mode);
+            w->pref_col = w->col;
+            return;
+        }
+        r++;
+        c = 0;
+        l = &b->lines[r];
+    }
+
+    bool first_is_word = is_word_char((unsigned char)l->data[c]);
+    while (1) {
+        size_t nc = utf8_next(l->data, l->len, c);
+        if (nc >= l->len) break;
+        unsigned char ch = (unsigned char)l->data[nc];
+        if (isspace(ch)) break;
+        if (!big_word && is_word_char(ch) != first_is_word) break;
+        c = nc;
+    }
+
+    w->row = r;
+    w->col = c;
+    w->pref_col = c;
+}
+
+static void move_word_back(WinNode *w, bool big_word) {
+    Buffer *b = w->buf;
+    size_t r = w->row;
+    size_t c = w->col;
+    Line *l = &b->lines[r];
+
+    if (c > 0) {
+        c = utf8_prev(l->data, c);
+    } else {
+        if (r == 0) {
+            w->pref_col = 0;
+            return;
+        }
+        r--;
+        l = &b->lines[r];
+        c = (l->len > 0) ? utf8_prev(l->data, l->len) : 0;
+    }
+
+    while (1) {
+        while (l->len > 0 && isspace((unsigned char)l->data[c])) {
+            if (c == 0) break;
+            c = utf8_prev(l->data, c);
+        }
+        if (l->len > 0 && !isspace((unsigned char)l->data[c])) break;
+        if (r == 0) {
+            w->row = 0;
+            w->col = 0;
+            w->pref_col = 0;
+            return;
+        }
+        r--;
+        l = &b->lines[r];
+        c = (l->len > 0) ? utf8_prev(l->data, l->len) : 0;
+    }
+
+    bool target_is_word = is_word_char((unsigned char)l->data[c]);
+    while (c > 0) {
+        size_t pc = utf8_prev(l->data, c);
+        unsigned char ch = (unsigned char)l->data[pc];
+        if (isspace(ch)) break;
+        if (!big_word && is_word_char(ch) != target_is_word) break;
+        c = pc;
+    }
+
+    w->row = r;
+    w->col = c;
+    w->pref_col = c;
+}
+
+static void move_find_char(WinNode *w, int target, bool forward) {
+    Line *l = &w->buf->lines[w->row];
+    if (l->len == 0) return;
+    if (forward) {
+        size_t c = utf8_next(l->data, l->len, w->col);
+        while (c < l->len) {
+            if ((unsigned char)l->data[c] == (unsigned char)target) {
+                w->col = c;
+                w->pref_col = c;
+                return;
+            }
+            c = utf8_next(l->data, l->len, c);
+        }
+    } else {
+        size_t c = w->col;
+        while (c > 0) {
+            c = utf8_prev(l->data, c);
+            if ((unsigned char)l->data[c] == (unsigned char)target) {
+                w->col = c;
+                w->pref_col = c;
+                return;
+            }
+        }
+    }
+}
+
+static void visual_line_bounds(size_t *start_r, size_t *end_r) {
+    if (E.vis_row <= E.cur_win->row) {
+        *start_r = E.vis_row;
+        *end_r = E.cur_win->row;
+    } else {
+        *start_r = E.cur_win->row;
+        *end_r = E.vis_row;
+    }
+}
+
+static size_t line_byte_to_vcol(const Line *l, size_t byte_col);
+
+static void visual_char_bounds(size_t *sr, size_t *sc, size_t *er, size_t *ec) {
+    size_t r1 = E.vis_row, c1 = E.vis_col;
+    size_t r2 = E.cur_win->row, c2 = E.cur_win->col;
+    if (r1 < r2 || (r1 == r2 && c1 <= c2)) {
+        *sr = r1; *sc = c1; *er = r2; *ec = c2;
+    } else {
+        *sr = r2; *sc = c2; *er = r1; *ec = c1;
+    }
+}
+
+static void visual_block_bounds(size_t *sr, size_t *er, size_t *svc, size_t *evc) {
+    Buffer *b = E.cur_win->buf;
+    size_t r1 = E.vis_row, r2 = E.cur_win->row;
+    *sr = (r1 <= r2) ? r1 : r2;
+    *er = (r1 <= r2) ? r2 : r1;
+    size_t vc1 = line_byte_to_vcol(&b->lines[r1], E.vis_col);
+    size_t vc2 = line_byte_to_vcol(&b->lines[r2], E.cur_win->col);
+    if (vc1 <= vc2) {
+        *svc = vc1; *evc = vc2;
+    } else {
+        *svc = vc2; *evc = vc1;
+    }
+}
+
+static void line_vcol_span(const Line *l, size_t svc, size_t evc, size_t *out_start, size_t *out_end) {
+    if (svc > evc) { size_t t = svc; svc = evc; evc = t; }
+    size_t vc = 0;
+    size_t bs = l->len;
+    size_t be = l->len;
+    bool started = false;
+    for (size_t i = 0; i < l->len; ) {
+        size_t next_i = utf8_next(l->data, l->len, i);
+        size_t adv = (l->data[i] == '\t') ? (TAB_WIDTH - (vc % TAB_WIDTH)) : 1;
+        size_t vc_end = vc + adv - 1;
+        if (vc_end >= svc && vc <= evc) {
+            if (!started) {
+                bs = i;
+                started = true;
+            }
+            be = next_i;
+        }
+        if (vc > evc) break;
+        vc += adv;
+        i = next_i;
+    }
+    if (!started) {
+        bs = l->len;
+        be = l->len;
+    }
+    *out_start = bs;
+    *out_end = be;
+}
+
+static size_t line_vcol_insert_pos(const Line *l, size_t target_vcol, size_t *out_vc) {
+    size_t vc = 0;
+    size_t i = 0;
+    while (i < l->len && vc < target_vcol) {
+        size_t next_i = utf8_next(l->data, l->len, i);
+        size_t adv = (l->data[i] == '\t') ? (TAB_WIDTH - (vc % TAB_WIDTH)) : 1;
+        vc += adv;
+        i = next_i;
+    }
+    if (out_vc) *out_vc = vc;
     return i;
 }
 
-static void draw_tab_pager(const char *prompt, const char *rprompt, const char *buf, size_t len, size_t pos,
-                           char **matches, int mcount, int sel) {
-    refresh_line(prompt, rprompt, buf, len, pos, 0);
-    int plen = visible_len(prompt);
-    int cols_term = term_cols();
-    if (cols_term < 10) cols_term = 10;
-    int max_w = 0;
-    for (int i = 0; i < mcount; i++) {
-        int mw = es_utf8_vis_prefix(matches[i], strlen(matches[i]));
-        if (mw > max_w) {
-            max_w = mw;
-        }
-    }
-    int col_w = max_w + 2;
-    if (col_w < 8) {
-        col_w = 8;
-    }
-    if (col_w > cols_term - 1) {
-        col_w = cols_term - 1;
-    }
-    int ncols = (cols_term - 1) / col_w;
-    if (ncols < 1) {
-        ncols = 1;
-    }
-    int total_rows = (mcount + ncols - 1) / ncols;
-    int vis_rows = total_rows < ES_MAX_TAB_ROWS ? total_rows : ES_MAX_TAB_ROWS;
-    int sel_row = sel / ncols;
-    int start_row = 0;
-    if (sel_row >= vis_rows) {
-        start_row = sel_row - vis_rows + 1;
-    }
+static void visual_move_lines(int delta) {
+    Buffer *b = E.cur_win->buf;
+    size_t sr, er;
+    visual_line_bounds(&sr, &er);
 
-    size_t frame_cap = (size_t)vis_rows * (size_t)(cols_term * 4 + 64) + 512;
-    if (frame_cap < 4096) frame_cap = 4096;
-    char *frame = es_ensure_buf(&g_es.render_out, &g_es.render_out_cap, frame_cap);
-    if (!frame) return;
-    frame_cap = g_es.render_out_cap;
-    size_t n = 0;
-    int down_to_end = g_prev_end_row - g_prev_cursor_row;
-    if (down_to_end > 0) {
-        n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dB", down_to_end);
+    if (delta > 0) {
+        if (er + 1 >= b->num_lines) return;
+        Line moved = b->lines[er + 1];
+        memmove(&b->lines[sr + 1], &b->lines[sr], (er - sr + 1) * sizeof(Line));
+        b->lines[sr] = moved;
+        E.vis_row++;
+        E.cur_win->row++;
+        b->dirty = true; b->edit_seq++;
+    } else if (delta < 0) {
+        if (sr == 0) return;
+        Line moved = b->lines[sr - 1];
+        memmove(&b->lines[sr - 1], &b->lines[sr], (er - sr + 1) * sizeof(Line));
+        b->lines[er] = moved;
+        E.vis_row--;
+        E.cur_win->row--;
+        b->dirty = true; b->edit_seq++;
     }
-    n += (size_t)snprintf(frame + n, frame_cap - n, "\r\n\x1b[J");
-    for (int r = 0; r < vis_rows && n + 256 < frame_cap; r++) {
-        int row = start_row + r;
-        int row_used = 0;
-        if (r > 0) {
-            n += (size_t)snprintf(frame + n, frame_cap - n, "\r\n");
-        }
-        for (int c = 0; c < ncols && n + 256 < frame_cap; c++) {
-            int idx = row * ncols + c;
-            if (idx >= mcount) {
-                break;
-            }
-            const char *m = matches[idx];
-            size_t mlen = strlen(m);
-            int max_draw = cols_term - 1 - row_used;
-            if (max_draw <= 0) {
-                break;
-            }
-            int cell_max = col_w < max_draw ? col_w : max_draw;
-            int draw_cols = 0;
-            size_t draw_bytes = es_utf8_fit_cols(m, mlen, cell_max, &draw_cols);
-            int pad = col_w - draw_cols;
-            if (pad < 0) pad = 0;
-            if (draw_cols + pad > max_draw) pad = max_draw - draw_cols;
-            if (idx == sel) {
-                n += (size_t)snprintf(frame + n, frame_cap - n, "%s%.*s%s%*s",
-                                      ES_COL_TAB_SEL, (int)draw_bytes, m, ES_COL_RESET, pad, "");
-            } else {
-                n += (size_t)snprintf(frame + n, frame_cap - n, "%s%.*s%s%*s",
-                                      ES_COL_TAB_ITEM, (int)draw_bytes, m, ES_COL_RESET, pad, "");
-            }
-            row_used += draw_cols + pad;
-        }
-    }
-    int up_rows = vis_rows + down_to_end;
-    int cur_vis = es_utf8_vis_prefix(buf, pos);
-    int cur_col = ((plen + cur_vis) % cols_term) + 1;
-    n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dA\r\x1b[%dG", up_rows, cur_col);
-    ssize_t w = write(STDOUT_FILENO, frame, n);
-    (void)w;
+    clamp_cursor(E.cur_win, E.mode);
 }
 
-static void clear_tab_pager(void) {
-    int step = (g_prev_end_row - g_prev_cursor_row) + 1;
-    char seq[64];
-    int sn = snprintf(seq, sizeof(seq), "\x1b[%dB\r\x1b[J\x1b[%dA", step, step);
-    if (sn > 0) {
-        ssize_t w = write(STDOUT_FILENO, seq, (size_t)sn);
-        (void)w;
+static bool is_blank_line(const Line *l) {
+    for (size_t i = 0; i < l->len; i++) {
+        if (!isspace((unsigned char)l->data[i])) return false;
     }
+    return true;
 }
 
-static int handle_tab(const char *prompt, const char *rprompt, char *buf, size_t buf_sz, size_t *len, size_t *pos, int reverse) {
-    size_t start = *pos;
-    while (start > 0 && buf[start - 1] != ' ' && buf[start - 1] != '\t' && !is_operator_char(buf[start - 1])) {
-        start--;
-    }
-    size_t wlen = *pos - start;
-    char prefix[ES_MAX_PATH];
-    if (wlen >= sizeof(prefix)) {
-        return 0;
-    }
-    memcpy(prefix, buf + start, wlen);
-    prefix[wlen] = '\0';
-
-    int is_cmd = 1;
-    size_t cmd_start = 0;
-    while (cmd_start < start && (buf[cmd_start] == ' ' || buf[cmd_start] == '\t')) {
-        cmd_start++;
-    }
-    for (size_t i = cmd_start; i < start; i++) {
-        if (buf[i] != ' ' && buf[i] != '\t') {
-            is_cmd = 0;
-            break;
-        }
-    }
-    int only_dirs = 0;
-    int arg_mode = ES_ARG_FILES;
-    char first_cmd[ES_MAX_NAME];
-    first_cmd[0] = '\0';
-    if (!is_cmd) {
-        size_t fi = 0;
-        while (cmd_start + fi < start && buf[cmd_start + fi] != ' ' && buf[cmd_start + fi] != '\t' && fi + 1 < sizeof(first_cmd)) {
-            first_cmd[fi] = buf[cmd_start + fi];
-            fi++;
-        }
-        first_cmd[fi] = '\0';
-        int arg_idx = es_count_arg_index(buf, cmd_start + fi, start);
-        arg_mode = es_cmd_arg_mode(first_cmd, arg_idx);
-        if (arg_mode == ES_ARG_DIRS) {
-            only_dirs = 1;
-        }
-    }
-
-    char *matches[ES_MAX_MATCHES];
-    int mcount = 0;
-
-    if (is_cmd && !strchr(prefix, '/')) {
-        for (int i = 0; k_builtins[i] && mcount < ES_MAX_MATCHES; i++) {
-            if (es_smart_prefix(k_builtins[i], prefix, wlen)) {
-                add_unique_match(matches, &mcount, k_builtins[i]);
-            }
-        }
-        for (int i = 0; i < g_es.alias_count && mcount < ES_MAX_MATCHES; i++) {
-            if (es_smart_prefix(g_es.aliases[i].name, prefix, wlen)) {
-                add_unique_match(matches, &mcount, g_es.aliases[i].name);
-            }
-        }
-        for (int i = 0; i < g_es.func_count && mcount < ES_MAX_MATCHES; i++) {
-            if (es_smart_prefix(g_es.funcs[i].name, prefix, wlen)) {
-                add_unique_match(matches, &mcount, g_es.funcs[i].name);
-            }
-        }
-        if (wlen > 0) {
-            const char *path = getenv("PATH");
-            if (path) {
-                char dir[ES_MAX_PATH];
-                const char *p = path;
-                while (*p && mcount < ES_MAX_MATCHES) {
-                    const char *colon = strchr(p, ':');
-                    size_t dlen = colon ? (size_t)(colon - p) : strlen(p);
-                    if (dlen > 0 && dlen < sizeof(dir)) {
-                        memcpy(dir, p, dlen);
-                        dir[dlen] = '\0';
-                        DIR *d = opendir(dir);
-                        if (d) {
-                            struct dirent *de;
-                            while ((de = readdir(d)) && mcount < ES_MAX_MATCHES) {
-                                if (de->d_name[0] != '.' && es_smart_prefix(de->d_name, prefix, wlen)) {
-                                    size_t nlen = strlen(de->d_name);
-                                    char full[ES_MAX_PATH];
-                                    struct stat st;
-                                    if (dlen + nlen + 2 <= sizeof(full)) {
-                                        memcpy(full, dir, dlen);
-                                        full[dlen] = '/';
-                                        memcpy(full + dlen + 1, de->d_name, nlen + 1);
-                                        if (stat(full, &st) == 0 && !S_ISDIR(st.st_mode) && access(full, X_OK) == 0) {
-                                            add_unique_match(matches, &mcount, de->d_name);
-                                        }
-                                    }
-                                }
-                            }
-                            closedir(d);
-                        }
-                    }
-                    if (!colon) break;
-                    p = colon + 1;
-                }
-            }
-        }
-    } else if (arg_mode == ES_ARG_NONE) {
-        return 0;
-    } else if (arg_mode == ES_ARG_SUBCMD && !strchr(prefix, '/')) {
-        const char *const *subs = es_cmd_subcmds(first_cmd);
-        if (subs) {
-            for (int i = 0; subs[i] && mcount < ES_MAX_MATCHES; i++) {
-                if (wlen == 0 || es_match_rank(subs[i], prefix, wlen) > 0) {
-                    add_unique_match(matches, &mcount, subs[i]);
-                }
-            }
-        }
-    } else {
-        char dpath[ES_MAX_PATH] = ".";
-        char disp_dir[ES_MAX_PATH] = "";
-        const char *base = prefix;
-        const char *slash = strrchr(prefix, '/');
-        if (slash) {
-            size_t dlen = (size_t)(slash - prefix);
-            if (dlen == 0) {
-                strcpy(dpath, "/");
-                strcpy(disp_dir, "/");
-            } else {
-                memcpy(disp_dir, prefix, dlen);
-                disp_dir[dlen] = '\0';
-                if (disp_dir[0] == '~' && (disp_dir[1] == '\0' || disp_dir[1] == '/')) {
-                    const char *home = getenv("HOME");
-                    if (home) {
-                        snprintf(dpath, sizeof(dpath), "%s%s", home, disp_dir + 1);
-                    } else {
-                        snprintf(dpath, sizeof(dpath), "%s", disp_dir);
-                    }
-                } else {
-                    snprintf(dpath, sizeof(dpath), "%s", disp_dir);
-                }
-            }
-            base = slash + 1;
-        }
-        size_t blen = strlen(base);
-        DIR *d = opendir(dpath);
-        if (d) {
-            struct dirent *de;
-            while ((de = readdir(d)) && mcount < ES_MAX_MATCHES) {
-                if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) {
-                    continue;
-                }
-                if (blen == 0 && de->d_name[0] == '.') {
-                    continue;
-                }
-                if (es_utf8_ci_prefix(de->d_name, base, blen)) {
-                    char full[ES_MAX_PATH];
-                    char esc[ES_MAX_PATH / 2];
-                    struct stat st;
-                    int is_dir = 0;
-                    snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
-                    if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) {
-                        is_dir = 1;
-                    }
-                    if (only_dirs && !is_dir) {
-                        continue;
-                    }
-                    es_escape_path_word(de->d_name, esc, sizeof(esc));
-                    char entry[ES_MAX_PATH];
-                    if (slash) {
-                        if (strcmp(disp_dir, "/") == 0) {
-                            snprintf(entry, sizeof(entry), "/%s%s", esc, is_dir ? "/" : "");
-                        } else {
-                            snprintf(entry, sizeof(entry), "%s/%s%s", disp_dir, esc, is_dir ? "/" : "");
-                        }
-                    } else {
-                        snprintf(entry, sizeof(entry), "%s%s", esc, is_dir ? "/" : "");
-                    }
-                    add_unique_match(matches, &mcount, entry);
-                }
-            }
-            closedir(d);
-        }
-        if (!is_cmd && blen > 0 && mcount == 0) {
-            for (int i = g_es.history_count - 1; i >= 0 && mcount < ES_MAX_MATCHES; i--) {
-                const char *h = g_es.history[i];
-                if (es_smart_prefix(h, buf, *pos) && strlen(h) > *pos && es_history_entry_valid_here(h)) {
-                    const char *hw = h + start;
-                    char cand[ES_MAX_PATH];
-                    size_t ci = 0;
-                    while (hw[ci] && hw[ci] != ' ' && hw[ci] != '\t' && !is_operator_char(hw[ci]) && ci + 1 < sizeof(cand)) {
-                        cand[ci] = hw[ci];
-                        ci++;
-                    }
-                    cand[ci] = '\0';
-                    if (ci > wlen) {
-                        add_unique_match(matches, &mcount, cand);
-                    }
-                }
-            }
-        }
-        if (blen > 0 && mcount == 0) {
-            DIR *d2 = opendir(dpath);
-            if (d2) {
-                struct dirent *de;
-                while ((de = readdir(d2)) && mcount < ES_MAX_MATCHES) {
-                    if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) {
-                        continue;
-                    }
-                    if (es_match_rank(de->d_name, base, blen) > 0) {
-                        char full[ES_MAX_PATH];
-                        char esc[ES_MAX_PATH / 2];
-                        struct stat st;
-                        int is_dir = 0;
-                        snprintf(full, sizeof(full), "%s/%s", dpath, de->d_name);
-                        if (stat(full, &st) == 0 && S_ISDIR(st.st_mode)) {
-                            is_dir = 1;
-                        }
-                        if (only_dirs && !is_dir) {
-                            continue;
-                        }
-                        es_escape_path_word(de->d_name, esc, sizeof(esc));
-                        char entry[ES_MAX_PATH];
-                        if (slash) {
-                            if (strcmp(disp_dir, "/") == 0) {
-                                snprintf(entry, sizeof(entry), "/%s%s", esc, is_dir ? "/" : "");
-                            } else {
-                                snprintf(entry, sizeof(entry), "%s/%s%s", disp_dir, esc, is_dir ? "/" : "");
-                            }
-                        } else {
-                            snprintf(entry, sizeof(entry), "%s%s", esc, is_dir ? "/" : "");
-                        }
-                        add_unique_match(matches, &mcount, entry);
-                    }
-                }
-                closedir(d2);
-            }
-        }
-        if (only_dirs && !slash && blen > 0 && mcount < ES_MAX_MATCHES) {
-            char cwd[ES_MAX_PATH] = "";
-            if (!getcwd(cwd, sizeof(cwd))) {
-                cwd[0] = '\0';
-            }
-            for (int i = 0; i < g_es.dir_count && mcount < ES_MAX_MATCHES; i++) {
-                es_dir_entry *e = &g_es.dirs[i];
-                if (strcmp(e->path, cwd) == 0) {
-                    continue;
-                }
-                const char *dbase = es_path_basename(e->path);
-                if (!*dbase || !es_smart_prefix(dbase, base, blen)) {
-                    continue;
-                }
-                struct stat st;
-                if (stat(e->path, &st) != 0 || !S_ISDIR(st.st_mode)) {
-                    continue;
-                }
-                char entry[ES_MAX_PATH];
-                snprintf(entry, sizeof(entry), "%s/", dbase);
-                add_unique_match(matches, &mcount, entry);
-            }
-        }
-    }
-
-    if (mcount == 0) {
-        return 0;
-    }
-    if (mcount == 1) {
-        replace_word_in_buf(buf, buf_sz, len, pos, start, matches[0]);
-        free(matches[0]);
-        return 0;
-    }
-
-    qsort(matches, (size_t)mcount, sizeof(char *), cmp_str_ptr);
-
-    size_t common = strlen(matches[0]);
-    for (int i = 1; i < mcount; i++) {
-        size_t j = 0;
-        while (j < common && matches[0][j] == matches[i][j]) {
-            j++;
-        }
-        common = j;
-    }
-    if (common > wlen) {
-        char part[ES_MAX_PATH];
-        memcpy(part, matches[0], common);
-        part[common] = '\0';
-        replace_word_in_buf(buf, buf_sz, len, pos, start, part);
-    }
-
-    char orig_buf[ES_MAX_LINE];
-    snprintf(orig_buf, sizeof(orig_buf), "%s", buf);
-    size_t orig_len = *len;
-    size_t orig_pos = *pos;
-
-    int sel = reverse ? (mcount - 1) : 0;
-    int pending_key = 0;
-    int cols_term = term_cols();
-    int max_len = 0;
-    for (int i = 0; i < mcount; i++) {
-        int ml = es_utf8_vis_prefix(matches[i], strlen(matches[i]));
-        if (ml > max_len) {
-            max_len = ml;
-        }
-    }
-    int col_w = max_len + 2;
-    if (col_w < 8) col_w = 8;
-    if (col_w > cols_term - 1) col_w = cols_term - 1;
-    int ncols = (cols_term - 1) / col_w;
-    if (ncols < 1) ncols = 1;
-
-    replace_word_in_buf(buf, buf_sz, len, pos, start, matches[sel]);
-    draw_tab_pager(prompt, rprompt, buf, *len, *pos, matches, mcount, sel);
-
-    while (1) {
-        int key = read_key();
-        if (key == ES_KEY_TAB || key == ES_KEY_ARROW_RIGHT || key == ES_KEY_CTRL_F) {
-            sel = (sel + 1) % mcount;
-        } else if (key == ES_KEY_SHIFT_TAB || key == ES_KEY_ARROW_LEFT || key == ES_KEY_CTRL_B) {
-            sel = (sel - 1 + mcount) % mcount;
-        } else if (key == ES_KEY_ARROW_DOWN || key == ES_KEY_CTRL_N) {
-            if (sel + ncols < mcount) {
-                sel += ncols;
-            } else {
-                sel = sel % ncols;
-            }
-        } else if (key == ES_KEY_ARROW_UP || key == ES_KEY_CTRL_P) {
-            if (sel - ncols >= 0) {
-                sel -= ncols;
-            } else {
-                int col = sel % ncols;
-                int last = col;
-                while (last + ncols < mcount) {
-                    last += ncols;
-                }
-                sel = last;
-            }
-        } else if (key == ES_KEY_ENTER_CR || key == ES_KEY_ENTER_LF) {
-            clear_tab_pager();
-            break;
-        } else if (key == ES_KEY_ESC || key == ES_KEY_CTRL_C) {
-            snprintf(buf, buf_sz, "%s", orig_buf);
-            *len = orig_len;
-            *pos = orig_pos;
-            clear_tab_pager();
-            break;
-        } else {
-            clear_tab_pager();
-            pending_key = key;
-            break;
-        }
-        replace_word_in_buf(buf, buf_sz, len, pos, start, matches[sel]);
-        draw_tab_pager(prompt, rprompt, buf, *len, *pos, matches, mcount, sel);
-    }
-
-    for (int i = 0; i < mcount; i++) {
-        free(matches[i]);
-    }
-    return pending_key;
-}
-
-static int es_read_line(const char *prompt, const char *rprompt, char *buf, size_t buf_sz) {
-    if (enable_raw() == -1) {
-        printf("%s", prompt);
-        fflush(stdout);
-        if (!fgets(buf, (int)buf_sz, stdin)) {
-            return -1;
-        }
-        size_t l = strlen(buf);
-        while (l > 0 && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) {
-            buf[--l] = '\0';
-        }
-        return (int)l;
-    }
-
-    size_t len = 0;
-    size_t pos = 0;
-    int hist_idx = g_es.history_count;
-    int in_paste = 0;
-    char saved_line[ES_MAX_LINE] = "";
-    buf[0] = '\0';
-
-    char cur_prompt[ES_MAX_PATH];
-    char cur_rprompt[ES_MAX_PATH];
-    snprintf(cur_prompt, sizeof(cur_prompt), "%s", prompt ? prompt : "");
-    snprintf(cur_rprompt, sizeof(cur_rprompt), "%s", rprompt ? rprompt : "");
-
-    g_prev_cursor_row = 0;
-    g_prev_end_row = 0;
-    g_prev_cols = term_cols();
-    g_winch = 0;
-    refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
-
-    while (1) {
-        if (g_winch || term_cols() != g_prev_cols) {
-            g_winch = 0;
-            refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
-        }
-        if (g_unget_byte < 0) {
-            struct pollfd pfds[2];
-            nfds_t nfds = 1;
-            pfds[0].fd = STDIN_FILENO;
-            pfds[0].events = POLLIN;
-            if (g_probe_res_fd >= 0) {
-                pfds[1].fd = g_probe_res_fd;
-                pfds[1].events = POLLIN;
-                nfds = 2;
-            }
-            int pr = poll(pfds, nfds, ES_CONFIG_POLL_MS);
-            if (pr < 0) {
-                if (errno == EINTR) {
-                    if (g_winch || term_cols() != g_prev_cols) {
-                        g_winch = 0;
-                        refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
-                    }
-                    continue;
-                }
-                disable_raw();
-                return -1;
-            }
-            if (pr == 0) {
-                if (g_winch || term_cols() != g_prev_cols) {
-                    g_winch = 0;
-                    refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
-                } else if (!in_paste && es_maybe_reload_config()) {
-                    es_build_prompt(cur_prompt, sizeof(cur_prompt));
-                    es_build_rprompt(cur_rprompt, sizeof(cur_rprompt));
-                    refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
-                }
-                continue;
-            }
-            if (nfds == 2) {
-                if (pfds[1].revents & (POLLHUP | POLLERR | POLLNVAL)) {
-                    es_probe_stop();
-                } else if ((pfds[1].revents & POLLIN) && es_probe_drain()) {
-                    refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
-                }
-            }
-            if (!(pfds[0].revents & (POLLIN | POLLHUP | POLLERR))) {
-                continue;
-            }
-        }
-        int key = read_key();
-        if (key < 0) {
-            disable_raw();
-            return -1;
-        }
-        if (key == ES_KEY_PASTE_START) {
-            in_paste = 1;
-            continue;
-        }
-        if (key == ES_KEY_PASTE_END) {
-            in_paste = 0;
-            refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
-            continue;
-        }
-        if (in_paste) {
-            if (key == ES_KEY_ENTER_CR || key == ES_KEY_ENTER_LF) {
-                continue;
-            }
-            if (key >= 32 && key < 256 && len + 1 < buf_sz) {
-                char s[2] = { (char)key, '\0' };
-                insert_str(buf, buf_sz, &len, &pos, s);
-            }
-            continue;
-        }
-
-        {
-            const char *bound = es_find_bind(key);
-            if (bound) {
-                if (bound[0] != '\0') {
-                    char *bound_cmd = strdup(bound);
-                    if (g_prev_cursor_row > 0) {
-                        char mv[32];
-                        int mn = snprintf(mv, sizeof(mv), "\x1b[%dA", g_prev_cursor_row);
-                        if (mn > 0) {
-                            ssize_t mw = write(STDOUT_FILENO, mv, (size_t)mn);
-                            (void)mw;
-                        }
-                    }
-                    ssize_t w = write(STDOUT_FILENO, "\r", 1);
-                    (void)w;
-                    disable_raw();
-                    int saved_status = g_es.last_status;
-                    if (bound_cmd) {
-                        es_exec_line(bound_cmd);
-                        free(bound_cmd);
-                    } else {
-                        es_exec_line(bound);
-                    }
-                    g_es.last_status = saved_status;
-                    g_prev_cursor_row = 0;
-                    g_prev_end_row = 0;
-                    enable_raw();
-                    es_build_prompt(cur_prompt, sizeof(cur_prompt));
-                    es_build_rprompt(cur_rprompt, sizeof(cur_rprompt));
-                }
-                refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
-                continue;
-            }
-        }
-
-        switch (key) {
-            case ES_KEY_ENTER_CR:
-            case ES_KEY_ENTER_LF: {
-                refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 0);
-                if (g_prev_end_row > g_prev_cursor_row) {
-                    char mv[32];
-                    int mn = snprintf(mv, sizeof(mv), "\x1b[%dB", g_prev_end_row - g_prev_cursor_row);
-                    if (mn > 0) {
-                        ssize_t mw = write(STDOUT_FILENO, mv, (size_t)mn);
-                        (void)mw;
-                    }
-                }
-                g_prev_cursor_row = 0;
-                g_prev_end_row = 0;
-                ssize_t w = write(STDOUT_FILENO, "\r\n", 2);
-                (void)w;
-                disable_raw();
-                buf[len] = '\0';
-                return (int)len;
-            }
-            case ES_KEY_CTRL_A:
-            case ES_KEY_HOME:
-                pos = 0;
-                break;
-            case ES_KEY_CTRL_E:
-            case ES_KEY_END:
-                pos = len;
-                break;
-            case ES_KEY_CTRL_B:
-            case ES_KEY_ARROW_LEFT:
-                pos = es_utf8_prev(buf, pos);
-                break;
-            case ES_KEY_CTRL_LEFT:
-                while (pos > 0 && (buf[pos - 1] == ' ' || buf[pos - 1] == '\t' || buf[pos - 1] == '/')) {
-                    pos--;
-                }
-                while (pos > 0 && buf[pos - 1] != ' ' && buf[pos - 1] != '\t' && buf[pos - 1] != '/') {
-                    pos--;
-                }
-                break;
-            case ES_KEY_CTRL_RIGHT:
-                if (pos < len) {
-                    while (pos < len && buf[pos] != ' ' && buf[pos] != '\t' && buf[pos] != '/') {
-                        pos = es_utf8_next(buf, len, pos);
-                    }
-                    while (pos < len && (buf[pos] == ' ' || buf[pos] == '\t' || buf[pos] == '/')) {
-                        pos = es_utf8_next(buf, len, pos);
-                    }
-                } else {
-                    char sug[ES_MAX_SUGGEST];
-                    char rep[ES_MAX_LINE];
-                    size_t rep_start = len;
-                    if (find_suggestion_ex(buf, len, sug, sizeof(sug), rep, sizeof(rep), &rep_start) && sug[0] != '\0') {
-                        if (rep[0] != '\0' && rep_start <= len) {
-                            size_t rlen = strlen(rep);
-                            size_t pref = len - rep_start;
-                            size_t take = pref <= rlen ? pref : rlen;
-                            while (take < rlen && rep[take] != ' ' && rep[take] != '\t' && rep[take] != '/') {
-                                take = es_utf8_next(rep, rlen, take);
-                            }
-                            while (take < rlen && (rep[take] == ' ' || rep[take] == '\t' || rep[take] == '/')) {
-                                take = es_utf8_next(rep, rlen, take);
-                            }
-                            if (take <= pref) take = rlen;
-                            if (take < sizeof(rep)) {
-                                rep[take] = '\0';
-                            }
-                            buf[rep_start] = '\0';
-                            len = rep_start;
-                            pos = rep_start;
-                            insert_str(buf, buf_sz, &len, &pos, rep);
-                        } else {
-                            size_t slen = strlen(sug);
-                            size_t take = 0;
-                            while (take < slen && sug[take] != ' ' && sug[take] != '\t' && sug[take] != '/') {
-                                take = es_utf8_next(sug, slen, take);
-                            }
-                            while (take < slen && (sug[take] == ' ' || sug[take] == '\t' || sug[take] == '/')) {
-                                take = es_utf8_next(sug, slen, take);
-                            }
-                            if (take == 0) take = slen;
-                            if (take < sizeof(sug)) {
-                                sug[take] = '\0';
-                            }
-                            insert_str(buf, buf_sz, &len, &pos, sug);
-                        }
-                    }
-                }
-                break;
-            case ES_KEY_CTRL_F:
-            case ES_KEY_ARROW_RIGHT:
-                if (pos < len) {
-                    pos = es_utf8_next(buf, len, pos);
-                } else {
-                    char sug[ES_MAX_SUGGEST];
-                    char rep[ES_MAX_LINE];
-                    size_t rep_start = len;
-                    if (find_suggestion_ex(buf, len, sug, sizeof(sug), rep, sizeof(rep), &rep_start) && sug[0] != '\0') {
-                        if (rep[0] != '\0' && rep_start <= len) {
-                            buf[rep_start] = '\0';
-                            len = rep_start;
-                            pos = rep_start;
-                            insert_str(buf, buf_sz, &len, &pos, rep);
-                        } else {
-                            insert_str(buf, buf_sz, &len, &pos, sug);
-                        }
-                    }
-                }
-                break;
-            case ES_KEY_CTRL_R:
-                if (g_prev_cursor_row > 0) {
-                    char mv[32];
-                    int mn = snprintf(mv, sizeof(mv), "\x1b[%dA", g_prev_cursor_row);
-                    if (mn > 0) {
-                        ssize_t mw = write(STDOUT_FILENO, mv, (size_t)mn);
-                        (void)mw;
-                    }
-                }
-                if (run_history_menu(cur_prompt, cur_rprompt, buf, buf_sz)) {
-                    len = strlen(buf);
-                    pos = len;
-                }
-                g_prev_cursor_row = 0;
-                g_prev_end_row = 0;
-                break;
-            case ES_KEY_CTRL_V: {
-                char clip[ES_MAX_LINE];
-                if (get_clipboard(clip, sizeof(clip))) {
-                    insert_str(buf, buf_sz, &len, &pos, clip);
-                } else {
-                    unsigned char lit = 0;
-                    if (read_byte_raw(&lit) == 1 && lit != 0) {
-                        char s[2] = { (char)lit, '\0' };
-                        insert_str(buf, buf_sz, &len, &pos, s);
-                    }
-                }
-                break;
-            }
-            case ES_KEY_CTRL_C:
-                g_es.last_status = 130;
-                buf[0] = '\0';
-                len = 0;
-                pos = 0;
-                hist_idx = g_es.history_count;
-                saved_line[0] = '\0';
-                break;
-            case ES_KEY_CTRL_D:
-                if (len == 0) {
-                    ssize_t w = write(STDOUT_FILENO, "\r\n", 2);
-                    (void)w;
-                    disable_raw();
-                    return -1;
-                }
-                if (pos < len) {
-                    size_t nxt = es_utf8_next(buf, len, pos);
-                    size_t dlen = nxt - pos;
-                    memmove(buf + pos, buf + nxt, len - nxt + 1);
-                    len -= dlen;
-                }
-                break;
-            case ES_KEY_BACKSPACE:
-                if (pos > 0) {
-                    size_t prev = es_utf8_prev(buf, pos);
-                    size_t dlen = pos - prev;
-                    memmove(buf + prev, buf + pos, len - pos + 1);
-                    pos = prev;
-                    len -= dlen;
-                }
-                break;
-            case ES_KEY_CTRL_BACKSPACE:
-            case ES_KEY_CTRL_H: {
-                size_t old = pos;
-                while (pos > 0 && (buf[pos - 1] == ' ' || buf[pos - 1] == '\t')) {
-                    pos--;
-                }
-                while (pos > 0 && buf[pos - 1] != ' ' && buf[pos - 1] != '\t') {
-                    pos--;
-                }
-                memmove(buf + pos, buf + old, len - old + 1);
-                len -= (old - pos);
-                break;
-            }
-            case ES_KEY_DELETE:
-                if (pos < len) {
-                    size_t nxt = es_utf8_next(buf, len, pos);
-                    size_t dlen = nxt - pos;
-                    memmove(buf + pos, buf + nxt, len - nxt + 1);
-                    len -= dlen;
-                }
-                break;
-            case ES_KEY_CTRL_U:
-                if (pos > 0) {
-                    memmove(buf, buf + pos, len - pos + 1);
-                    len -= pos;
-                    pos = 0;
-                }
-                break;
-            case ES_KEY_CTRL_K:
-                buf[pos] = '\0';
-                len = pos;
-                break;
-            case ES_KEY_CTRL_W: {
-                size_t old = pos;
-                while (pos > 0 && !is_word_ch((unsigned char)buf[pos - 1])) {
-                    pos--;
-                }
-                while (pos > 0 && is_word_ch((unsigned char)buf[pos - 1])) {
-                    pos--;
-                }
-                memmove(buf + pos, buf + old, len - old + 1);
-                len -= (old - pos);
-                break;
-            }
-            case ES_KEY_CTRL_L: {
-                g_prev_cursor_row = 0;
-                g_prev_end_row = 0;
-                ssize_t w = write(STDOUT_FILENO, "\x1b[2J\x1b[H", 7);
-                (void)w;
-                break;
-            }
-            case ES_KEY_ARROW_UP:
-            case ES_KEY_CTRL_P:
-                if (hist_idx > 0) {
-                    if (hist_idx == g_es.history_count) {
-                        snprintf(saved_line, sizeof(saved_line), "%s", buf);
-                    }
-                    hist_idx--;
-                    strncpy(buf, g_es.history[hist_idx], buf_sz - 1);
-                    buf[buf_sz - 1] = '\0';
-                    len = strlen(buf);
-                    pos = len;
-                }
-                break;
-            case ES_KEY_ARROW_DOWN:
-            case ES_KEY_CTRL_N:
-                if (hist_idx < g_es.history_count) {
-                    hist_idx++;
-                    snprintf(buf, buf_sz, "%s", hist_idx == g_es.history_count ? saved_line : g_es.history[hist_idx]);
-                    buf[buf_sz - 1] = '\0';
-                    len = strlen(buf);
-                    pos = len;
-                }
-                break;
-            case ES_KEY_TAB:
-            case ES_KEY_SHIFT_TAB: {
-                int pk = handle_tab(prompt, rprompt, buf, buf_sz, &len, &pos, key == ES_KEY_SHIFT_TAB);
-                if (pk >= 32 && pk < 256) {
-                    char s[2] = { (char)pk, '\0' };
-                    insert_str(buf, buf_sz, &len, &pos, s);
-                } else if (pk == ES_KEY_BACKSPACE || pk == ES_KEY_CTRL_H) {
-                    if (pos > 0) {
-                        memmove(buf + pos - 1, buf + pos, len - pos + 1);
-                        pos--;
-                        len--;
-                    }
-                }
-                break;
-            }
-            default:
-                if (key >= 32 && key < 256) {
-                    size_t need = es_utf8_char_len((unsigned char)key);
-                    char s[5];
-                    s[0] = (char)key;
-                    size_t got = 1;
-                    while (got < need && got < 4) {
-                        unsigned char nb = 0;
-                        if (read_byte_raw(&nb) <= 0) break;
-                        s[got++] = (char)nb;
-                    }
-                    s[got] = '\0';
-                    insert_str(buf, buf_sz, &len, &pos, s);
-                }
-                break;
-        }
-        refresh_line(cur_prompt, cur_rprompt, buf, len, pos, 1);
-    }
-}
-
-static void buf_append_ch(char **buf, size_t *cap, size_t *len, char c) {
-    if (*len + 2 >= *cap) {
-        size_t ncap = *cap ? *cap * 2 : 64;
-        char *p = realloc(*buf, ncap);
-        if (!p) {
+static void move_paragraph(WinNode *w, bool forward) {
+    Buffer *b = w->buf;
+    size_t r = w->row;
+    if (forward) {
+        if (r + 1 >= b->num_lines) {
+            w->col = max_col_for_mode(&b->lines[r], E.mode);
+            w->pref_col = w->col;
             return;
         }
-        *buf = p;
-        *cap = ncap;
+        while (r + 1 < b->num_lines && is_blank_line(&b->lines[r])) r++;
+        while (r + 1 < b->num_lines && !is_blank_line(&b->lines[r])) r++;
+    } else {
+        if (r == 0) {
+            w->col = 0;
+            w->pref_col = 0;
+            return;
+        }
+        r--;
+        while (r > 0 && is_blank_line(&b->lines[r])) r--;
+        while (r > 0 && !is_blank_line(&b->lines[r - 1])) r--;
+        if (r > 0 && is_blank_line(&b->lines[r - 1])) r--;
     }
-    (*buf)[(*len)++] = c;
-    (*buf)[*len] = '\0';
+    w->row = r;
+    w->col = 0;
+    w->pref_col = 0;
+    clamp_cursor(w, E.mode);
 }
 
-static void buf_append_str(char **buf, size_t *cap, size_t *len, const char *s) {
-    if (!s || !*s) {
+static void wl_copy_text(const char *data, size_t len) {
+    int pfd[2];
+    if (pipe(pfd) != 0) return;
+    pid_t pid = fork();
+    if (pid < 0) {
+        close(pfd[0]);
+        close(pfd[1]);
         return;
     }
-    size_t slen = strlen(s);
-    if (*len + slen + 1 > *cap) {
-        size_t ncap = *cap ? *cap : 64;
-        while (ncap < *len + slen + 1) {
-            ncap *= 2;
+    if (pid == 0) {
+        close(pfd[1]);
+        dup2(pfd[0], STDIN_FILENO);
+        close(pfd[0]);
+        int devnull = open("/dev/null", O_WRONLY);
+        if (devnull >= 0) {
+            dup2(devnull, STDOUT_FILENO);
+            dup2(devnull, STDERR_FILENO);
+            close(devnull);
         }
-        char *p = realloc(*buf, ncap);
-        if (!p) {
-            return;
+        if (len == 0) {
+            execlp("wl-copy", "wl-copy", "--clear", (char *)NULL);
+        } else {
+            execlp("wl-copy", "wl-copy", (char *)NULL);
         }
-        *buf = p;
-        *cap = ncap;
+        _exit(127);
     }
-    memcpy(*buf + *len, s, slen);
-    *len += slen;
-    (*buf)[*len] = '\0';
+    close(pfd[0]);
+    size_t off = 0;
+    while (off < len) {
+        ssize_t w = write(pfd[1], data + off, len - off);
+        if (w > 0) {
+            off += (size_t)w;
+        } else if (w < 0 && errno == EINTR) {
+            continue;
+        } else {
+            break;
+        }
+    }
+    close(pfd[1]);
+    waitpid(pid, NULL, 0);
 }
 
-static char *run_cmd_subst(const char *cmd) {
+static char *wl_paste_text(size_t *out_len) {
+    *out_len = 0;
     int pfd[2];
-    if (pipe(pfd) != 0) {
-        return strdup("");
-    }
+    if (pipe(pfd) != 0) return NULL;
     pid_t pid = fork();
+    if (pid < 0) {
+        close(pfd[0]);
+        close(pfd[1]);
+        return NULL;
+    }
     if (pid == 0) {
         close(pfd[0]);
         dup2(pfd[1], STDOUT_FILENO);
         close(pfd[1]);
-        g_es.interactive = 0;
-        g_es.reloading_config = 0;
-        int rc = es_exec_line(cmd);
-        fflush(stdout);
-        _exit(rc);
+        int devnull_in = open("/dev/null", O_RDONLY);
+        if (devnull_in >= 0) {
+            dup2(devnull_in, STDIN_FILENO);
+            close(devnull_in);
+        }
+        int devnull_err = open("/dev/null", O_WRONLY);
+        if (devnull_err >= 0) {
+            dup2(devnull_err, STDERR_FILENO);
+            close(devnull_err);
+        }
+        execlp("wl-paste", "wl-paste", "--no-newline", (char *)NULL);
+        _exit(127);
     }
     close(pfd[1]);
-    size_t cap = ES_READ_BUF;
-    size_t len = 0;
-    char *out = malloc(cap);
-    out[0] = '\0';
-    char tmp[1024];
+    ABuf ab = {0};
+    char tmp[4096];
     ssize_t n;
-    while ((n = read(pfd[0], tmp, sizeof(tmp))) > 0) {
-        for (ssize_t i = 0; i < n; i++) {
-            buf_append_ch(&out, &cap, &len, tmp[i]);
+    while ((n = read(pfd[0], tmp, sizeof(tmp))) != 0) {
+        if (n > 0) {
+            ab_append(&ab, tmp, (size_t)n);
+        } else if (errno != EINTR) {
+            break;
         }
     }
     close(pfd[0]);
     int status = 0;
-    es_waitpid_retry(pid, &status, 0);
-    while (len > 0 && (out[len - 1] == '\n' || out[len - 1] == '\r')) {
-        out[--len] = '\0';
-    }
-    return out;
-}
-
-static char *es_expand_word(const char *word) {
-    size_t cap = strlen(word) + 64;
-    size_t len = 0;
-    char *out = malloc(cap);
-    out[0] = '\0';
-    int in_sq = 0;
-    int in_dq = 0;
-    size_t i = 0;
-
-    if (word[0] == '~' && (word[1] == '\0' || word[1] == '/')) {
-        const char *home = getenv("HOME");
-        if (home) {
-            buf_append_str(&out, &cap, &len, home);
-            i = 1;
-        }
-    }
-
-    while (word[i]) {
-        char c = word[i];
-        if (c == '\'' && !in_dq) {
-            in_sq = !in_sq;
-            i++;
-            continue;
-        }
-        if (c == '"' && !in_sq) {
-            in_dq = !in_dq;
-            i++;
-            continue;
-        }
-        if (c == '\\' && !in_sq && word[i + 1]) {
-            if (in_dq) {
-                char nxt = word[i + 1];
-                if (nxt == '"' || nxt == '\\' || nxt == '$' || nxt == '`') {
-                    buf_append_ch(&out, &cap, &len, nxt);
-                    i += 2;
-                    continue;
-                }
-            } else {
-                buf_append_ch(&out, &cap, &len, word[i + 1]);
-                i += 2;
-                continue;
-            }
-        }
-        if (c == '(' && !in_sq && !in_dq) {
-            int depth = 1;
-            size_t start = i + 1;
-            size_t j = start;
-            while (word[j] && depth > 0) {
-                if (word[j] == '(') depth++;
-                else if (word[j] == ')') depth--;
-                if (depth > 0) j++;
-            }
-            char *sub = strndup(word + start, j - start);
-            char *res = run_cmd_subst(sub);
-            buf_append_str(&out, &cap, &len, res);
-            free(sub);
-            free(res);
-            i = word[j] ? j + 1 : j;
-            continue;
-        }
-        if (c == '`' && !in_sq) {
-            size_t start = i + 1;
-            size_t j = start;
-            size_t scap = 64, slen = 0;
-            char *sub = malloc(scap);
-            if (sub) {
-                sub[0] = '\0';
-                while (word[j] && word[j] != '`') {
-                    if (word[j] == '\\' && (word[j + 1] == '`' || word[j + 1] == '\\' || word[j + 1] == '$')) {
-                        buf_append_ch(&sub, &scap, &slen, word[j + 1]);
-                        j += 2;
-                        continue;
-                    }
-                    buf_append_ch(&sub, &scap, &slen, word[j++]);
-                }
-                char *res = run_cmd_subst(sub);
-                buf_append_str(&out, &cap, &len, res);
-                free(res);
-                free(sub);
-            } else {
-                while (word[j] && word[j] != '`') j++;
-            }
-            i = word[j] ? j + 1 : j;
-            continue;
-        }
-        if (c == '$' && !in_sq && !in_dq && word[i + 1] == '\'') {
-            i += 2;
-            while (word[i] && word[i] != '\'') {
-                if (word[i] == '\\' && word[i + 1]) {
-                    char e = word[i + 1];
-                    i += 2;
-                    if (e == 'n') buf_append_ch(&out, &cap, &len, '\n');
-                    else if (e == 'r') buf_append_ch(&out, &cap, &len, '\r');
-                    else if (e == 't') buf_append_ch(&out, &cap, &len, '\t');
-                    else if (e == 'a') buf_append_ch(&out, &cap, &len, '\a');
-                    else if (e == 'b') buf_append_ch(&out, &cap, &len, '\b');
-                    else if (e == 'f') buf_append_ch(&out, &cap, &len, '\f');
-                    else if (e == 'v') buf_append_ch(&out, &cap, &len, '\v');
-                    else if (e == 'e' || e == 'E') buf_append_ch(&out, &cap, &len, 0x1b);
-                    else if (e == '\\' || e == '\'' || e == '"' || e == '?') buf_append_ch(&out, &cap, &len, e);
-                    else if (e == 'x' && isxdigit((unsigned char)word[i])) {
-                        int v = 0;
-                        for (int k = 0; k < 2 && isxdigit((unsigned char)word[i]); k++, i++) {
-                            char h = word[i];
-                            v = v * 16 + (isdigit((unsigned char)h) ? h - '0' : (tolower((unsigned char)h) - 'a' + 10));
-                        }
-                        buf_append_ch(&out, &cap, &len, (char)v);
-                    } else if (e >= '0' && e <= '7') {
-                        int v = e - '0';
-                        for (int k = 0; k < 2 && word[i] >= '0' && word[i] <= '7'; k++, i++) {
-                            v = v * 8 + (word[i] - '0');
-                        }
-                        buf_append_ch(&out, &cap, &len, (char)v);
-                    } else {
-                        buf_append_ch(&out, &cap, &len, '\\');
-                        buf_append_ch(&out, &cap, &len, e);
-                    }
-                    continue;
-                }
-                buf_append_ch(&out, &cap, &len, word[i++]);
-            }
-            if (word[i] == '\'') i++;
-            continue;
-        }
-        if (c == '$' && !in_sq) {
-            if (word[i + 1] == '(' && word[i + 2] == '(') {
-                int depth = 2;
-                size_t start = i + 3;
-                size_t j = start;
-                while (word[j] && depth > 0) {
-                    if (word[j] == '(') depth++;
-                    else if (word[j] == ')') depth--;
-                    if (depth > 0) j++;
-                }
-                size_t elen = j - start;
-                if (elen > 0 && word[j] == ')' && j > start && word[j - 1] == ')') {
-                    elen--;
-                }
-                char *expr = strndup(word + start, elen);
-                if (expr) {
-                    char *exp_expr = strchr(expr, '$') ? es_expand_word(expr) : NULL;
-                    long long val = es_arith_eval(exp_expr ? exp_expr : expr);
-                    char num[64];
-                    snprintf(num, sizeof(num), "%lld", val);
-                    buf_append_str(&out, &cap, &len, num);
-                    free(exp_expr);
-                    free(expr);
-                }
-                i = word[j] ? j + 1 : j;
-                continue;
-            }
-            if (word[i + 1] == '(') {
-                int depth = 1;
-                size_t start = i + 2;
-                size_t j = start;
-                while (word[j] && depth > 0) {
-                    if (word[j] == '(') depth++;
-                    else if (word[j] == ')') depth--;
-                    if (depth > 0) j++;
-                }
-                char *sub = strndup(word + start, j - start);
-                char *res = run_cmd_subst(sub);
-                buf_append_str(&out, &cap, &len, res);
-                free(sub);
-                free(res);
-                i = word[j] ? j + 1 : j;
-                continue;
-            }
-            if (word[i + 1] == '?') {
-                char num[32];
-                snprintf(num, sizeof(num), "%d", g_es.last_status);
-                buf_append_str(&out, &cap, &len, num);
-                i += 2;
-                continue;
-            }
-            if (word[i + 1] == '$') {
-                char num[32];
-                snprintf(num, sizeof(num), "%d", (int)getpid());
-                buf_append_str(&out, &cap, &len, num);
-                i += 2;
-                continue;
-            }
-            if (word[i + 1] == '#') {
-                char *val = es_get_var("#");
-                buf_append_str(&out, &cap, &len, val ? val : "0");
-                i += 2;
-                continue;
-            }
-            if (word[i + 1] == '@' || word[i + 1] == '*') {
-                char k[2] = { word[i + 1], '\0' };
-                char *val = es_get_var(k);
-                if (!val) val = es_get_var("argv");
-                if (val) buf_append_str(&out, &cap, &len, val);
-                i += 2;
-                continue;
-            }
-            if (word[i + 1] == '{') {
-                size_t start = i + 2;
-                size_t j = start;
-                int bdepth = 1;
-                while (word[j] && bdepth > 0) {
-                    if (word[j] == '{') bdepth++;
-                    else if (word[j] == '}') bdepth--;
-                    if (bdepth > 0) j++;
-                }
-                size_t vlen = j - start;
-                char *inner = strndup(word + start, vlen);
-                if (inner) {
-                    if (inner[0] == '#' && inner[1] != '\0') {
-                        char *val = es_get_var(inner + 1);
-                        char num[32];
-                        snprintf(num, sizeof(num), "%zu", val ? strlen(val) : 0);
-                        buf_append_str(&out, &cap, &len, num);
-                    } else {
-                        char *op_p = inner;
-                        while (*op_p && (isalnum((unsigned char)*op_p) || *op_p == '_')) op_p++;
-                        if (*op_p == '\0') {
-                            if (strcmp(inner, "status") == 0) {
-                                char num[32];
-                                snprintf(num, sizeof(num), "%d", g_es.last_status);
-                                buf_append_str(&out, &cap, &len, num);
-                            } else {
-                                char *val = es_get_var(inner);
-                                if (val) buf_append_str(&out, &cap, &len, val);
-                            }
-                        } else if (op_p > inner) {
-                            char *vname = strndup(inner, (size_t)(op_p - inner));
-                            char *val = es_get_var(vname);
-                            int has_colon = (*op_p == ':');
-                            const char *rest = has_colon ? op_p + 1 : op_p;
-                            char op1 = rest[0];
-                            char op2 = rest[1];
-                            if (op1 == '-' || op1 == '=' || op1 == '+') {
-                                char *arg = es_expand_word(rest + 1);
-                                int is_empty_or_unset = has_colon ? (!val || !val[0]) : (val == NULL);
-                                if (op1 == '-') {
-                                    buf_append_str(&out, &cap, &len, is_empty_or_unset ? arg : val);
-                                } else if (op1 == '=') {
-                                    if (is_empty_or_unset) {
-                                        es_set_var(vname, arg, 0);
-                                        buf_append_str(&out, &cap, &len, arg);
-                                    } else {
-                                        buf_append_str(&out, &cap, &len, val);
-                                    }
-                                } else {
-                                    if (!is_empty_or_unset) {
-                                        buf_append_str(&out, &cap, &len, arg);
-                                    }
-                                }
-                                free(arg);
-                            } else if (!has_colon && (op1 == '#' || op1 == '%')) {
-                                int is_double = (op2 == op1);
-                                char *pat = es_expand_word(rest + (is_double ? 2 : 1));
-                                if (val) {
-                                    size_t vl = strlen(val);
-                                    if (op1 == '#') {
-                                        size_t cut = 0;
-                                        if (is_double) {
-                                            for (size_t k = vl; ; k--) {
-                                                char *pre = strndup(val, k);
-                                                int m = (fnmatch(pat, pre, 0) == 0);
-                                                free(pre);
-                                                if (m) { cut = k; break; }
-                                                if (k == 0) break;
-                                            }
-                                        } else {
-                                            for (size_t k = 0; k <= vl; k++) {
-                                                char *pre = strndup(val, k);
-                                                int m = (fnmatch(pat, pre, 0) == 0);
-                                                free(pre);
-                                                if (m) { cut = k; break; }
-                                            }
-                                        }
-                                        buf_append_str(&out, &cap, &len, val + cut);
-                                    } else {
-                                        size_t keep = vl;
-                                        if (is_double) {
-                                            for (size_t k = 0; k <= vl; k++) {
-                                                if (fnmatch(pat, val + k, 0) == 0) { keep = k; break; }
-                                            }
-                                        } else {
-                                            for (size_t k = vl; ; k--) {
-                                                if (fnmatch(pat, val + k, 0) == 0) { keep = k; break; }
-                                                if (k == 0) break;
-                                            }
-                                        }
-                                        char *res = strndup(val, keep);
-                                        buf_append_str(&out, &cap, &len, res);
-                                        free(res);
-                                    }
-                                }
-                                free(pat);
-                            } else if (val) {
-                                buf_append_str(&out, &cap, &len, val);
-                            }
-                            free(vname);
-                        }
-                    }
-                    free(inner);
-                }
-                i = word[j] ? j + 1 : j;
-                continue;
-            }
-            if (isalpha((unsigned char)word[i + 1]) || word[i + 1] == '_' || isdigit((unsigned char)word[i + 1])) {
-                size_t start = i + 1;
-                size_t j = start;
-                while (word[j] && (isalnum((unsigned char)word[j]) || word[j] == '_')) {
-                    j++;
-                }
-                size_t vlen = j - start;
-                char vbuf[ES_MAX_NAME];
-                char *vname = (vlen < sizeof(vbuf)) ? vbuf : malloc(vlen + 1);
-                if (vname) {
-                    memcpy(vname, word + start, vlen);
-                    vname[vlen] = '\0';
-                    if (strcmp(vname, "status") == 0) {
-                        char num[32];
-                        snprintf(num, sizeof(num), "%d", g_es.last_status);
-                        buf_append_str(&out, &cap, &len, num);
-                    } else {
-                        char *val = es_get_var(vname);
-                        if (val) {
-                            buf_append_str(&out, &cap, &len, val);
-                        }
-                    }
-                    if (vname != vbuf) free(vname);
-                }
-                i = j;
-                continue;
-            }
-        }
-        buf_append_ch(&out, &cap, &len, c);
-        i++;
-    }
-    return out;
-}
-
-static int tokenize(const char *line, es_token *toks, int max_toks) {
-    int count = 0;
-    const char *p = line;
-    while (*p && count < max_toks) {
-        while (*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n') {
-            p++;
-        }
-        if (!*p || *p == '#') {
-            break;
-        }
-        if (strncmp(p, "2>&1", 4) == 0 && (p[4] == '\0' || isspace((unsigned char)p[4]) || p[4] == ';' || p[4] == '|' || p[4] == '&')) {
-            toks[count++] = (es_token){ ES_TOK_REDIR_ERR2OUT, "2>&1" };
-            p += 4;
-            continue;
-        }
-        if (strncmp(p, "2>", 2) == 0) {
-            toks[count++] = (es_token){ ES_TOK_REDIR_ERR, "2>" };
-            p += 2;
-            continue;
-        }
-        if (strncmp(p, ">>", 2) == 0) {
-            toks[count++] = (es_token){ ES_TOK_REDIR_APP, ">>" };
-            p += 2;
-            continue;
-        }
-        if (strncmp(p, "&&", 2) == 0) {
-            toks[count++] = (es_token){ ES_TOK_AND, "&&" };
-            p += 2;
-            continue;
-        }
-        if (strncmp(p, "||", 2) == 0) {
-            toks[count++] = (es_token){ ES_TOK_OR, "||" };
-            p += 2;
-            continue;
-        }
-        if (*p == '|') { toks[count++] = (es_token){ ES_TOK_PIPE, "|" }; p++; continue; }
-        if (p[0] == ';' && p[1] == ';') { toks[count++] = (es_token){ ES_TOK_WORD, strdup(";;") }; p += 2; continue; }
-        if (*p == ';') { toks[count++] = (es_token){ ES_TOK_SEMI, ";" }; p++; continue; }
-        if (*p == '&') { toks[count++] = (es_token){ ES_TOK_BG, "&" }; p++; continue; }
-        if (strncmp(p, "<=", 2) == 0) { toks[count++] = (es_token){ ES_TOK_WORD, strdup("<=") }; p += 2; continue; }
-        if (strncmp(p, ">=", 2) == 0) { toks[count++] = (es_token){ ES_TOK_WORD, strdup(">=") }; p += 2; continue; }
-        if (*p == '<') { toks[count++] = (es_token){ ES_TOK_REDIR_IN, "<" }; p++; continue; }
-        if (*p == '>') { toks[count++] = (es_token){ ES_TOK_REDIR_OUT, ">" }; p++; continue; }
-
-        const char *start = p;
-        int in_sq = 0, in_dq = 0, paren_d = 0;
-        while (*p) {
-            if (*p == '\\' && !in_sq && *(p + 1)) { p += 2; continue; }
-            if (*p == '`' && !in_sq) {
-                p++;
-                while (*p && *p != '`') {
-                    if (*p == '\\' && *(p + 1)) p += 2;
-                    else p++;
-                }
-                if (*p == '`') p++;
-                continue;
-            }
-            if (*p == '\'' && !in_dq) { in_sq = !in_sq; p++; continue; }
-            if (*p == '"' && !in_sq) { in_dq = !in_dq; p++; continue; }
-            if (!in_sq && !in_dq) {
-                if (*p == '$' && *(p + 1) == '\'') {
-                    p += 2;
-                    while (*p && *p != '\'') {
-                        if (*p == '\\' && *(p + 1)) p += 2;
-                        else p++;
-                    }
-                    if (*p == '\'') p++;
-                    continue;
-                }
-                if (*p == '$' && *(p + 1) == '(') { paren_d++; p += 2; continue; }
-                if (*p == '(') { paren_d++; p++; continue; }
-                if (paren_d > 0) {
-                    if (*p == '(') paren_d++;
-                    else if (*p == ')') paren_d--;
-                    p++;
-                    continue;
-                }
-                if (isspace((unsigned char)*p) || *p == '|' || *p == ';' || *p == '<' || *p == '>') {
-                    break;
-                }
-                if (*p == '&') {
-                    if (p[1] == '&') {
-                        break;
-                    }
-                    int in_url = 0;
-                    for (const char *u = start; u + 2 < p; u++) {
-                        if (u[0] == ':' && u[1] == '/' && u[2] == '/') {
-                            in_url = 1;
-                            break;
-                        }
-                    }
-                    if (!in_url) {
-                        break;
-                    }
-                }
-            }
-            p++;
-        }
-        toks[count++] = (es_token){ ES_TOK_WORD, strndup(start, (size_t)(p - start)) };
-    }
-    return count;
-}
-
-static void free_tokens(es_token *toks, int count) {
-    for (int i = 0; i < count; i++) {
-        if (toks[i].type == ES_TOK_WORD) {
-            free(toks[i].text);
-        }
-    }
-}
-
-static int has_glob_chars(const char *s) {
-    int in_sq = 0, in_dq = 0;
-    for (const char *p = s; *p; p++) {
-        if (*p == '\\' && !in_sq && *(p + 1)) { p++; continue; }
-        if (*p == '\'' && !in_dq) { in_sq = !in_sq; continue; }
-        if (*p == '"' && !in_sq) { in_dq = !in_dq; continue; }
-        if (!in_sq && !in_dq && (*p == '*' || *p == '?' || *p == '[')) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static void free_cmd(es_cmd *cmd) {
-    for (int i = 0; i < cmd->argc; i++) {
-        free(cmd->argv[i]);
-    }
-    free(cmd->in_file);
-    free(cmd->out_file);
-    free(cmd->err_file);
-}
-
-static int apply_redirs(es_cmd *cmd) {
-    if (cmd->in_file) {
-        int fd = open(cmd->in_file, O_RDONLY);
-        if (fd < 0) {
-            fprintf(stderr, "%s: %s: %s\n", ES_NAME, cmd->in_file, strerror(errno));
-            return -1;
-        }
-        dup2(fd, STDIN_FILENO);
-        close(fd);
-    }
-    if (cmd->out_file) {
-        int fd = open(cmd->out_file, O_WRONLY | O_CREAT | (cmd->out_append ? O_APPEND : O_TRUNC), 0644);
-        if (fd < 0) {
-            fprintf(stderr, "%s: %s: %s\n", ES_NAME, cmd->out_file, strerror(errno));
-            return -1;
-        }
-        dup2(fd, STDOUT_FILENO);
-        close(fd);
-    }
-    if (cmd->err_file) {
-        int fd = open(cmd->err_file, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-        if (fd < 0) {
-            fprintf(stderr, "%s: %s: %s\n", ES_NAME, cmd->err_file, strerror(errno));
-            return -1;
-        }
-        dup2(fd, STDERR_FILENO);
-        close(fd);
-    }
-    if (cmd->err_to_out) {
-        dup2(STDOUT_FILENO, STDERR_FILENO);
-    }
-    return 0;
-}
-
-static int is_valid_var_name(const char *s) {
-    if (!s || (!isalpha((unsigned char)*s) && *s != '_')) {
-        return 0;
-    }
-    for (const char *p = s + 1; *p; p++) {
-        if (!isalnum((unsigned char)*p) && *p != '_') {
-            return 0;
-        }
-    }
-    return 1;
-}
-
-static int try_bare_assignment(es_cmd *cmd) {
-    if (cmd->argc < 1) {
-        return 0;
-    }
-    for (int i = 0; i < cmd->argc; i++) {
-        char *eq = strchr(cmd->argv[i], '=');
-        if (!eq) {
-            return 0;
-        }
-        *eq = '\0';
-        int ok = is_valid_var_name(cmd->argv[i]);
-        *eq = '=';
-        if (!ok) {
-            return 0;
-        }
-    }
-    for (int i = 0; i < cmd->argc; i++) {
-        char *eq = strchr(cmd->argv[i], '=');
-        *eq = '\0';
-        es_set_var(cmd->argv[i], eq + 1, 0);
-        *eq = '=';
-    }
-    g_es.last_status = ES_EXIT_OK;
-    return 1;
-}
-
-static int run_function(const char *body, int argc, char **argv) {
-    char *saved_vals[16];
-    memset(saved_vals, 0, sizeof(saved_vals));
-    char *old_argv = es_get_var("argv");
-    char *saved_argv = old_argv ? strdup(old_argv) : NULL;
-    char *old_sharp = es_get_var("#");
-    char *saved_sharp = old_sharp ? strdup(old_sharp) : NULL;
-    char *old_at = es_get_var("@");
-    char *saved_at = old_at ? strdup(old_at) : NULL;
-    char *old_star = es_get_var("*");
-    char *saved_star = old_star ? strdup(old_star) : NULL;
-    char sharp_buf[32];
-    snprintf(sharp_buf, sizeof(sharp_buf), "%d", argc > 1 ? argc - 1 : 0);
-    es_set_var("#", sharp_buf, 0);
-    if (argc > 1) {
-        char *joined = join_args(argc, argv, 1);
-        es_set_var("argv", joined, 0);
-        es_set_var("@", joined, 0);
-        es_set_var("*", joined, 0);
-        free(joined);
-    } else {
-        es_unset_var("argv");
-        es_unset_var("@");
-        es_unset_var("*");
-    }
-    for (int i = 1; i < 10; i++) {
-        char k[4];
-        snprintf(k, sizeof(k), "%d", i);
-        char *old = es_get_var(k);
-        if (old) {
-            saved_vals[i] = strdup(old);
-        }
-        if (i < argc) {
-            es_set_var(k, argv[i], 0);
-        } else {
-            es_unset_var(k);
-        }
-    }
-    int saved_ret = g_es.returning;
-    int saved_rc = g_es.return_code;
-    g_es.returning = 0;
-    int status = es_exec_line(body);
-    if (g_es.returning) {
-        status = g_es.return_code;
-    }
-    g_es.returning = saved_ret;
-    g_es.return_code = saved_rc;
-    if (saved_argv) { es_set_var("argv", saved_argv, 0); free(saved_argv); } else { es_unset_var("argv"); }
-    if (saved_sharp) { es_set_var("#", saved_sharp, 0); free(saved_sharp); } else { es_unset_var("#"); }
-    if (saved_at) { es_set_var("@", saved_at, 0); free(saved_at); } else { es_unset_var("@"); }
-    if (saved_star) { es_set_var("*", saved_star, 0); free(saved_star); } else { es_unset_var("*"); }
-    for (int i = 1; i < 10; i++) {
-        char k[4];
-        snprintf(k, sizeof(k), "%d", i);
-        if (saved_vals[i]) {
-            es_set_var(k, saved_vals[i], 0);
-            free(saved_vals[i]);
-        } else {
-            es_unset_var(k);
-        }
-    }
-    return status;
-}
-
-static int exec_single_external(es_cmd *cmd) {
-    if (cmd->argc == 0) {
-        return ES_EXIT_OK;
-    }
-    char *path = es_find_in_path(cmd->argv[0]);
-    if (!path) {
-        fprintf(stderr, "%s: command not found: %s\n", ES_NAME, cmd->argv[0]);
-        return ES_EXIT_NOT_FOUND;
-    }
-    execv(path, cmd->argv);
-    fprintf(stderr, "%s: %s: %s\n", ES_NAME, cmd->argv[0], strerror(errno));
-    free(path);
-    return ES_EXIT_NOT_EXEC;
-}
-
-static int parse_pipeline_cmds(es_token *toks, int start, int end, es_cmd *cmds, int *cmd_count) {
-    *cmd_count = 0;
-    int i = start;
-    while (i < end && *cmd_count < ES_MAX_CMDS) {
-        es_cmd *c = &cmds[*cmd_count];
-        memset(c, 0, sizeof(*c));
-        while (i < end && toks[i].type != ES_TOK_PIPE) {
-            if (toks[i].type == ES_TOK_REDIR_IN && i + 1 < end) {
-                free(c->in_file);
-                c->in_file = es_expand_word(toks[++i].text);
-            } else if (toks[i].type == ES_TOK_REDIR_OUT && i + 1 < end) {
-                free(c->out_file);
-                c->out_file = es_expand_word(toks[++i].text);
-                c->out_append = 0;
-            } else if (toks[i].type == ES_TOK_REDIR_APP && i + 1 < end) {
-                free(c->out_file);
-                c->out_file = es_expand_word(toks[++i].text);
-                c->out_append = 1;
-            } else if (toks[i].type == ES_TOK_REDIR_ERR && i + 1 < end) {
-                free(c->err_file);
-                c->err_file = es_expand_word(toks[++i].text);
-            } else if (toks[i].type == ES_TOK_REDIR_ERR2OUT) {
-                c->err_to_out = 1;
-            } else if (toks[i].type == ES_TOK_WORD) {
-                const char *raw = toks[i].text;
-                char *exp = es_expand_word(raw);
-                if (has_glob_chars(raw)) {
-                    glob_t g;
-                    if (glob(exp, 0, NULL, &g) == 0) {
-                        for (size_t k = 0; k < g.gl_pathc && c->argc + 1 < ES_MAX_ARGS; k++) {
-                            c->argv[c->argc++] = strdup(g.gl_pathv[k]);
-                        }
-                        globfree(&g);
-                        free(exp);
-                        i++;
-                        continue;
-                    }
-                    globfree(&g);
-                }
-                if (strcmp(raw, "$argv") == 0 || strcmp(raw, "${argv}") == 0) {
-                    char *sp = exp;
-                    while (*sp) {
-                        while (*sp == ' ' || *sp == '\t' || *sp == '\n') sp++;
-                        if (!*sp) break;
-                        char *st_w = sp;
-                        while (*sp && *sp != ' ' && *sp != '\t' && *sp != '\n') sp++;
-                        if (c->argc + 1 < ES_MAX_ARGS) {
-                            c->argv[c->argc++] = strndup(st_w, (size_t)(sp - st_w));
-                        }
-                    }
-                    free(exp);
-                } else if (c->argc + 1 < ES_MAX_ARGS) {
-                    c->argv[c->argc++] = exp;
-                } else {
-                    free(exp);
-                }
-            }
-            i++;
-        }
-        c->argv[c->argc] = NULL;
-        (*cmd_count)++;
-        if (i < end && toks[i].type == ES_TOK_PIPE) {
-            i++;
-        }
-    }
-    return 0;
-}
-
-static int es_eval_cmp_values(const char *a, const char *op, const char *b) {
-    char *ea = NULL;
-    char *eb = NULL;
-    long long na = strtoll(a, &ea, 0);
-    long long nb = strtoll(b, &eb, 0);
-    int a_num = (a[0] != '\0' && ea && *ea == '\0');
-    int b_num = (b[0] != '\0' && eb && *eb == '\0');
-    if (strcmp(op, "==") == 0) {
-        return (a_num && b_num) ? (na == nb) : (strcmp(a, b) == 0);
-    }
-    if (strcmp(op, "<=") == 0) {
-        return (a_num && b_num) ? (na <= nb) : (strcmp(a, b) <= 0);
-    }
-    if (strcmp(op, ">=") == 0) {
-        return (a_num && b_num) ? (na >= nb) : (strcmp(a, b) >= 0);
-    }
-    return 0;
-}
-
-static char *es_trim_dup_range(const char *start, const char *end) {
-    while (start < end && (*start == ' ' || *start == '\t')) start++;
-    while (end > start && (end[-1] == ' ' || end[-1] == '\t')) end--;
-    return strndup(start, (size_t)(end - start));
-}
-
-static int es_try_exec_cmp_tokens(es_token *toks, int start, int end, int *out_status) {
-    if (end - start == 3 &&
-        toks[start].type == ES_TOK_WORD &&
-        toks[start + 1].type == ES_TOK_WORD &&
-        toks[start + 2].type == ES_TOK_WORD) {
-        const char *op = toks[start + 1].text;
-        if (strcmp(op, "==") == 0 || strcmp(op, "<=") == 0 || strcmp(op, ">=") == 0) {
-            char *a = es_expand_word(toks[start].text);
-            char *b = es_expand_word(toks[start + 2].text);
-            int res = es_eval_cmp_values(a, op, b);
-            free(a);
-            free(b);
-            *out_status = res ? ES_EXIT_OK : ES_EXIT_FAIL;
-            return 1;
-        }
-    }
-    if (end - start == 1 && toks[start].type == ES_TOK_WORD) {
-        const char *raw = toks[start].text;
-        const char *s = raw;
-        size_t slen = strlen(s);
-        char *inner = NULL;
-        if (slen >= 2 && s[0] == '(' && s[slen - 1] == ')') {
-            inner = strndup(s + 1, slen - 2);
-            s = inner;
-        }
-        const char *op_pos = NULL;
-        const char *op = NULL;
-        int in_sq = 0;
-        int in_dq = 0;
-        for (const char *p = s; *p; p++) {
-            if (*p == '\\' && !in_sq && p[1]) { p++; continue; }
-            if (*p == '\'' && !in_dq) { in_sq = !in_sq; continue; }
-            if (*p == '"' && !in_sq) { in_dq = !in_dq; continue; }
-            if (!in_sq && !in_dq) {
-                if (strncmp(p, "==", 2) == 0) { op_pos = p; op = "=="; break; }
-                if (strncmp(p, "<=", 2) == 0) { op_pos = p; op = "<="; break; }
-                if (strncmp(p, ">=", 2) == 0) { op_pos = p; op = ">="; break; }
-            }
-        }
-        if (op_pos && op_pos > s && op_pos[2] != '\0') {
-            char *lraw = es_trim_dup_range(s, op_pos);
-            char *rraw = es_trim_dup_range(op_pos + 2, op_pos + 2 + strlen(op_pos + 2));
-            if (lraw[0] && rraw[0]) {
-                char *a = es_expand_word(lraw);
-                char *b = es_expand_word(rraw);
-                int res = es_eval_cmp_values(a, op, b);
-                free(a);
-                free(b);
-                free(lraw);
-                free(rraw);
-                free(inner);
-                *out_status = res ? ES_EXIT_OK : ES_EXIT_FAIL;
-                return 1;
-            }
-            free(lraw);
-            free(rraw);
-        }
-        free(inner);
-    }
-    return 0;
-}
-
-static int exec_pipeline(es_token *toks, int start, int end, int bg, const char *raw_cmd) {
-    if (!bg) {
-        int cmp_status = 0;
-        if (es_try_exec_cmp_tokens(toks, start, end, &cmp_status)) {
-            g_es.last_status = cmp_status;
-            return cmp_status;
-        }
-    }
-    es_cmd cmds[ES_MAX_CMDS];
-    int ncmds = 0;
-    parse_pipeline_cmds(toks, start, end, cmds, &ncmds);
-    if (ncmds == 0) {
-        return ES_EXIT_OK;
-    }
-
-    if (ncmds == 1 && !bg) {
-        es_cmd *c = &cmds[0];
-        if (c->argc == 0) {
-            free_cmd(c);
-            return ES_EXIT_OK;
-        }
-        if (g_es.depth < ES_MAX_DEPTH) {
-            char *al = es_get_alias(c->argv[0]);
-            if (al) {
-                char name[ES_MAX_NAME];
-                snprintf(name, sizeof(name), "%s", c->argv[0]);
-                char *al_copy = strdup(al);
-                char expanded[ES_MAX_CMD];
-                snprintf(expanded, sizeof(expanded), "%s", al_copy);
-                for (int i = 1; i < c->argc; i++) {
-                    strncat(expanded, " ", sizeof(expanded) - strlen(expanded) - 1);
-                    strncat(expanded, c->argv[i], sizeof(expanded) - strlen(expanded) - 1);
-                }
-                free_cmd(c);
-                es_unset_alias(name);
-                g_es.depth++;
-                int rc = es_exec_line(expanded);
-                g_es.depth--;
-                es_set_alias(name, al_copy);
-                free(al_copy);
-                return rc;
-            }
-        }
-        if (try_bare_assignment(c)) {
-            free_cmd(c);
-            return ES_EXIT_OK;
-        }
-        char *fn = es_get_func(c->argv[0]);
-        if (fn && g_es.depth < ES_MAX_DEPTH) {
-            g_es.depth++;
-            int rc = run_function(fn, c->argc, c->argv);
-            g_es.depth--;
-            free_cmd(c);
-            return rc;
-        }
-        if (c->argc == 1 && c->argv[0][0] == '/') {
-            struct stat dst;
-            if (stat(c->argv[0], &dst) == 0 && S_ISDIR(dst.st_mode)) {
-                int rc = (cd_to(c->argv[0]) == 0) ? ES_EXIT_OK : ES_EXIT_FAIL;
-                if (rc == ES_EXIT_OK) {
-                    es_maybe_auto_ls();
-                }
-                free_cmd(c);
-                return rc;
-            }
-        }
-        if (es_is_builtin(c->argv[0])) {
-            int saved_in = dup(STDIN_FILENO);
-            int saved_out = dup(STDOUT_FILENO);
-            int saved_err = dup(STDERR_FILENO);
-            int rc = (apply_redirs(c) == 0) ? es_run_builtin(c->argc, c->argv) : ES_EXIT_FAIL;
-            dup2(saved_in, STDIN_FILENO);
-            dup2(saved_out, STDOUT_FILENO);
-            dup2(saved_err, STDERR_FILENO);
-            close(saved_in);
-            close(saved_out);
-            close(saved_err);
-            free_cmd(c);
-            return rc;
-        }
-    }
-
-    if (g_es.reloading_config) {
-        for (int i = 0; i < ncmds; i++) {
-            free_cmd(&cmds[i]);
-        }
-        return ES_EXIT_OK;
-    }
-
-    int prev_fd = -1;
-    pid_t pids[ES_MAX_CMDS];
-    for (int i = 0; i < ncmds; i++) {
-        int pfd[2] = { -1, -1 };
-        if (i < ncmds - 1 && pipe(pfd) != 0) {
-            perror("pipe");
-            break;
-        }
-        pid_t pid = fork();
-        if (pid == 0) {
-            if (g_es.interactive) {
-                signal(SIGINT, SIG_DFL);
-                signal(SIGQUIT, SIG_DFL);
-                signal(SIGTSTP, SIG_DFL);
-                signal(SIGTTOU, SIG_DFL);
-                signal(SIGTTIN, SIG_DFL);
-            }
-            if (prev_fd != -1) {
-                dup2(prev_fd, STDIN_FILENO);
-                close(prev_fd);
-            }
-            if (pfd[1] != -1) {
-                close(pfd[0]);
-                dup2(pfd[1], STDOUT_FILENO);
-                close(pfd[1]);
-            }
-            if (apply_redirs(&cmds[i]) != 0) {
-                _exit(ES_EXIT_FAIL);
-            }
-            while (cmds[i].argc > 1) {
-                char *eq = strchr(cmds[i].argv[0], '=');
-                if (!eq || eq == cmds[i].argv[0]) break;
-                int valid_id = es_bash_is_ident_start(cmds[i].argv[0][0]);
-                for (char *q = cmds[i].argv[0] + 1; q < eq && valid_id; q++) {
-                    if (!es_bash_is_ident_char(*q)) valid_id = 0;
-                }
-                if (!valid_id) break;
-                *eq = '\0';
-                setenv(cmds[i].argv[0], eq + 1, 1);
-                es_set_var(cmds[i].argv[0], eq + 1, 1);
-                *eq = '=';
-                free(cmds[i].argv[0]);
-                for (int k = 1; k < cmds[i].argc; k++) {
-                    cmds[i].argv[k - 1] = cmds[i].argv[k];
-                }
-                cmds[i].argc--;
-                cmds[i].argv[cmds[i].argc] = NULL;
-            }
-            if (cmds[i].argc > 0 && g_es.depth < ES_MAX_DEPTH) {
-                char *al = es_get_alias(cmds[i].argv[0]);
-                if (al) {
-                    char name[ES_MAX_NAME];
-                    snprintf(name, sizeof(name), "%s", cmds[i].argv[0]);
-                    char *al_copy = strdup(al);
-                    char expanded[ES_MAX_CMD];
-                    snprintf(expanded, sizeof(expanded), "%s", al_copy);
-                    for (int k = 1; k < cmds[i].argc; k++) {
-                        strncat(expanded, " ", sizeof(expanded) - strlen(expanded) - 1);
-                        strncat(expanded, cmds[i].argv[k], sizeof(expanded) - strlen(expanded) - 1);
-                    }
-                    es_unset_alias(name);
-                    g_es.depth++;
-                    int rc = es_exec_line(expanded);
-                    g_es.depth--;
-                    free(al_copy);
-                    fflush(stdout);
-                    _exit(rc);
-                }
-            }
-            if (es_is_builtin(cmds[i].argv[0])) {
-                int rc = es_run_builtin(cmds[i].argc, cmds[i].argv);
-                fflush(stdout);
-                _exit(rc);
-            }
-            char *fn = es_get_func(cmds[i].argv[0]);
-            if (fn) {
-                int rc = run_function(fn, cmds[i].argc, cmds[i].argv);
-                fflush(stdout);
-                _exit(rc);
-            }
-            _exit(exec_single_external(&cmds[i]));
-        }
-        pids[i] = pid;
-        if (prev_fd != -1) {
-            close(prev_fd);
-        }
-        if (pfd[1] != -1) {
-            close(pfd[1]);
-        }
-        prev_fd = pfd[0];
-    }
-
-    int status = 0;
-    if (bg) {
-        es_add_job(pids[ncmds - 1], raw_cmd);
-        status = ES_EXIT_OK;
-    } else {
-        for (int i = 0; i < ncmds; i++) {
-            int st = 0;
-            if (es_waitpid_retry(pids[i], &st, 0) < 0) continue;
-            if (i == ncmds - 1) {
-                if (WIFEXITED(st)) {
-                    status = WEXITSTATUS(st);
-                } else if (WIFSIGNALED(st)) {
-                    status = 128 + WTERMSIG(st);
-                }
-            }
-        }
-    }
-    for (int i = 0; i < ncmds; i++) {
-        free_cmd(&cmds[i]);
-    }
-    return status;
-}
-
-static int is_kw(const char *s, const char *kw) {
-    return strcmp(s, kw) == 0;
-}
-
-static int es_tok_is_header_dot(const es_token *tok) {
-    if (tok->type != ES_TOK_WORD || !tok->text) {
-        return 0;
-    }
-    return strcmp(tok->text, ".") == 0;
-}
-
-static int es_tok_ends_with_dot(const es_token *tok) {
-    if (tok->type != ES_TOK_WORD || !tok->text) {
-        return 0;
-    }
-    size_t l = strlen(tok->text);
-    if (l >= 2 && tok->text[l - 1] == '.' && tok->text[l - 2] != '.' && tok->text[l - 2] != '/') {
-        return 1;
-    }
-    return 0;
-}
-
-static char *es_join_toks_trim_dot(es_token *toks, int a, int b) {
-    size_t cap = 64;
-    size_t len = 0;
-    char *out = malloc(cap);
-    out[0] = '\0';
-    for (int i = a; i < b; i++) {
-        if (i > a) {
-            buf_append_ch(&out, &cap, &len, ' ');
-        }
-        const char *t = toks[i].text;
-        size_t tl = strlen(t);
-        if (i == b - 1 && es_tok_ends_with_dot(&toks[i]) && tl > 0) {
-            tl--;
-        }
-        for (size_t k = 0; k < tl; k++) {
-            buf_append_ch(&out, &cap, &len, t[k]);
-        }
-    }
-    return out;
-}
-
-static char *join_toks(es_token *toks, int a, int b) {
-    size_t cap = 64;
-    size_t len = 0;
-    char *out = malloc(cap);
-    out[0] = '\0';
-    for (int i = a; i < b; i++) {
-        if (i > a) {
-            buf_append_ch(&out, &cap, &len, ' ');
-        }
-        buf_append_str(&out, &cap, &len, toks[i].text);
-    }
-    return out;
-}
-
-static int exec_tokens_range(es_token *toks, int start, int end, const char *raw_line) {
-    int i = start;
-    int last_op = ES_TOK_SEMI;
-    int status = g_es.last_status;
-
-    while (i < end && !g_es.should_exit) {
-        while (i < end && toks[i].type == ES_TOK_SEMI) {
-            i++;
-        }
-        if (i >= end) {
-            break;
-        }
-        if (toks[i].type == ES_TOK_WORD && is_kw(toks[i].text, "if")) {
-            int cond_start = i + 1;
-            int cond_end = cond_start;
-            int had_dot = 0;
-            while (cond_end < end && toks[cond_end].type != ES_TOK_SEMI &&
-                   !(toks[cond_end].type == ES_TOK_WORD && is_kw(toks[cond_end].text, "then"))) {
-                if (es_tok_is_header_dot(&toks[cond_end])) {
-                    had_dot = 1;
-                    break;
-                }
-                if (es_tok_ends_with_dot(&toks[cond_end])) {
-                    cond_end++;
-                    had_dot = 1;
-                    break;
-                }
-                cond_end++;
-            }
-            int body_start = cond_end;
-            while (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "then") || es_tok_is_header_dot(&toks[body_start]))) {
-                body_start++;
-            }
-            int depth = 1, else_pos = -1, end_pos = end;
-            int elif_pos[32];
-            int elif_cnt = 0;
-            for (int k = body_start; k < end; k++) {
-                if (toks[k].type == ES_TOK_WORD) {
-                    if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "until") ||
-                        is_kw(toks[k].text, "case") || is_kw(toks[k].text, "fn") ||
-                        is_kw(toks[k].text, "function")) {
-                        depth++;
-                    } else if (is_kw(toks[k].text, "elif") && depth == 1 && else_pos == -1 && elif_cnt < 32) {
-                        elif_pos[elif_cnt++] = k;
-                    } else if ((is_kw(toks[k].text, "else") || is_kw(toks[k].text, "else.")) && depth == 1 && else_pos == -1) {
-                        else_pos = k;
-                    } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "fi") ||
-                               is_kw(toks[k].text, "done") || is_kw(toks[k].text, "esac")) {
-                        depth--;
-                        if (depth == 0) {
-                            end_pos = k;
-                            break;
-                        }
-                    }
-                }
-            }
-            int matched_branch = 0;
-            char *cond_s = had_dot ? es_join_toks_trim_dot(toks, cond_start, cond_end) : join_toks(toks, cond_start, cond_end);
-            int cstat = es_exec_line(cond_s);
-            free(cond_s);
-            if (cstat == 0) {
-                int bend = elif_cnt > 0 ? elif_pos[0] : (else_pos != -1 ? else_pos : end_pos);
-                status = exec_tokens_range(toks, body_start, bend, raw_line);
-                matched_branch = 1;
-            }
-            for (int ei = 0; !matched_branch && ei < elif_cnt; ei++) {
-                int ec_start = elif_pos[ei] + 1;
-                int ec_end = ec_start;
-                int e_dot = 0;
-                int ec_limit = (ei + 1 < elif_cnt) ? elif_pos[ei + 1] : (else_pos != -1 ? else_pos : end_pos);
-                while (ec_end < ec_limit && toks[ec_end].type != ES_TOK_SEMI &&
-                       !(toks[ec_end].type == ES_TOK_WORD && is_kw(toks[ec_end].text, "then"))) {
-                    if (es_tok_is_header_dot(&toks[ec_end])) { e_dot = 1; break; }
-                    if (es_tok_ends_with_dot(&toks[ec_end])) { ec_end++; e_dot = 1; break; }
-                    ec_end++;
-                }
-                int eb_start = ec_end;
-                while (eb_start < ec_limit && (toks[eb_start].type == ES_TOK_SEMI || is_kw(toks[eb_start].text, "then") || es_tok_is_header_dot(&toks[eb_start]))) {
-                    eb_start++;
-                }
-                char *econd = e_dot ? es_join_toks_trim_dot(toks, ec_start, ec_end) : join_toks(toks, ec_start, ec_end);
-                int ecstat = es_exec_line(econd);
-                free(econd);
-                if (ecstat == 0) {
-                    status = exec_tokens_range(toks, eb_start, ec_limit, raw_line);
-                    matched_branch = 1;
-                }
-            }
-            if (!matched_branch && else_pos != -1) {
-                int ebody = else_pos + 1;
-                if (ebody < end_pos && (toks[ebody].type == ES_TOK_SEMI || es_tok_is_header_dot(&toks[ebody]))) {
-                    ebody++;
-                }
-                status = exec_tokens_range(toks, ebody, end_pos, raw_line);
-            }
-            g_es.last_status = status;
-            i = end_pos < end ? end_pos + 1 : end;
-            continue;
-        }
-        if (toks[i].type == ES_TOK_WORD && is_kw(toks[i].text, "for") && i + 3 < end && is_kw(toks[i + 2].text, "in")) {
-            char *var_name = toks[i + 1].text;
-            int list_start = i + 3;
-            int list_end = list_start;
-            int had_dot = 0;
-            while (list_end < end && toks[list_end].type != ES_TOK_SEMI &&
-                   !(toks[list_end].type == ES_TOK_WORD && is_kw(toks[list_end].text, "do"))) {
-                if (es_tok_is_header_dot(&toks[list_end])) {
-                    had_dot = 1;
-                    break;
-                }
-                if (es_tok_ends_with_dot(&toks[list_end])) {
-                    list_end++;
-                    had_dot = 1;
-                    break;
-                }
-                list_end++;
-            }
-            int body_start = list_end;
-            while (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
-                body_start++;
-            }
-            int depth = 1, end_pos = end;
-            for (int k = body_start; k < end; k++) {
-                if (toks[k].type == ES_TOK_WORD) {
-                    if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "fn") ||
-                        is_kw(toks[k].text, "function")) {
-                        depth++;
-                    } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "done")) {
-                        depth--;
-                        if (depth == 0) {
-                            end_pos = k;
-                            break;
-                        }
-                    }
-                }
-            }
-            for (int k = list_start; k < list_end && !g_es.should_exit; k++) {
-                char *raw_item = NULL;
-                if (had_dot && k == list_end - 1 && es_tok_ends_with_dot(&toks[k])) {
-                    raw_item = strndup(toks[k].text, strlen(toks[k].text) - 1);
-                }
-                char *val = es_expand_word(raw_item ? raw_item : toks[k].text);
-                free(raw_item);
-                es_set_var(var_name, val, 0);
-                free(val);
-                status = exec_tokens_range(toks, body_start, end_pos, raw_line);
-                g_es.last_status = status;
-            }
-            i = end_pos < end ? end_pos + 1 : end;
-            continue;
-        }
-        if (toks[i].type == ES_TOK_WORD && is_kw(toks[i].text, "while")) {
-            int cond_start = i + 1;
-            int cond_end = cond_start;
-            int had_dot = 0;
-            while (cond_end < end && toks[cond_end].type != ES_TOK_SEMI &&
-                   !(toks[cond_end].type == ES_TOK_WORD && is_kw(toks[cond_end].text, "do"))) {
-                if (es_tok_is_header_dot(&toks[cond_end])) {
-                    had_dot = 1;
-                    break;
-                }
-                if (es_tok_ends_with_dot(&toks[cond_end])) {
-                    cond_end++;
-                    had_dot = 1;
-                    break;
-                }
-                cond_end++;
-            }
-            int body_start = cond_end;
-            while (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
-                body_start++;
-            }
-            int depth = 1, end_pos = end;
-            for (int k = body_start; k < end; k++) {
-                if (toks[k].type == ES_TOK_WORD) {
-                    if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "fn") ||
-                        is_kw(toks[k].text, "function")) {
-                        depth++;
-                    } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "done")) {
-                        depth--;
-                        if (depth == 0) {
-                            end_pos = k;
-                            break;
-                        }
-                    }
-                }
-            }
-            char *cond_s = had_dot ? es_join_toks_trim_dot(toks, cond_start, cond_end) : join_toks(toks, cond_start, cond_end);
-            while (!g_es.should_exit && es_exec_line(cond_s) == 0) {
-                status = exec_tokens_range(toks, body_start, end_pos, raw_line);
-                g_es.last_status = status;
-            }
-            free(cond_s);
-            i = end_pos < end ? end_pos + 1 : end;
-            continue;
-        }
-        if (toks[i].type == ES_TOK_WORD && is_kw(toks[i].text, "until")) {
-            int cond_start = i + 1;
-            int cond_end = cond_start;
-            int had_dot = 0;
-            while (cond_end < end && toks[cond_end].type != ES_TOK_SEMI &&
-                   !(toks[cond_end].type == ES_TOK_WORD && is_kw(toks[cond_end].text, "do"))) {
-                if (es_tok_is_header_dot(&toks[cond_end])) { had_dot = 1; break; }
-                if (es_tok_ends_with_dot(&toks[cond_end])) { cond_end++; had_dot = 1; break; }
-                cond_end++;
-            }
-            int body_start = cond_end;
-            while (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
-                body_start++;
-            }
-            int depth = 1, end_pos = end;
-            for (int k = body_start; k < end; k++) {
-                if (toks[k].type == ES_TOK_WORD) {
-                    if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "until") ||
-                        is_kw(toks[k].text, "case") || is_kw(toks[k].text, "fn") ||
-                        is_kw(toks[k].text, "function")) {
-                        depth++;
-                    } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "done") ||
-                               is_kw(toks[k].text, "fi") || is_kw(toks[k].text, "esac")) {
-                        depth--;
-                        if (depth == 0) {
-                            end_pos = k;
-                            break;
-                        }
-                    }
-                }
-            }
-            char *cond_s = had_dot ? es_join_toks_trim_dot(toks, cond_start, cond_end) : join_toks(toks, cond_start, cond_end);
-            while (!g_es.should_exit && es_exec_line(cond_s) != 0) {
-                status = exec_tokens_range(toks, body_start, end_pos, raw_line);
-                g_es.last_status = status;
-            }
-            free(cond_s);
-            i = end_pos < end ? end_pos + 1 : end;
-            continue;
-        }
-        if (toks[i].type == ES_TOK_WORD && is_kw(toks[i].text, "case") && i + 2 < end) {
-            char *cval = es_expand_word(toks[i + 1].text);
-            int k = i + 2;
-            while (k < end && toks[k].type == ES_TOK_SEMI) k++;
-            if (k < end && toks[k].type == ES_TOK_WORD && is_kw(toks[k].text, "in")) k++;
-            while (k < end && toks[k].type == ES_TOK_SEMI) k++;
-            int depth = 1, end_pos = end;
-            for (int m = k; m < end; m++) {
-                if (toks[m].type == ES_TOK_WORD) {
-                    if (is_kw(toks[m].text, "case")) depth++;
-                    else if (is_kw(toks[m].text, "esac")) {
-                        depth--;
-                        if (depth == 0) { end_pos = m; break; }
-                    }
-                }
-            }
-            int matched = 0;
-            while (k < end_pos) {
-                while (k < end_pos && (toks[k].type == ES_TOK_SEMI || (toks[k].type == ES_TOK_WORD && strcmp(toks[k].text, ";;") == 0))) k++;
-                if (k >= end_pos) break;
-                int pat_start = k;
-                int pat_end = -1;
-                int rparen_inline = 0;
-                while (k < end_pos) {
-                    if (toks[k].type == ES_TOK_WORD && toks[k].text) {
-                        size_t tl = strlen(toks[k].text);
-                        if (strcmp(toks[k].text, ")") == 0) {
-                            pat_end = k;
-                            k++;
-                            break;
-                        }
-                        if (tl > 0 && toks[k].text[tl - 1] == ')') {
-                            pat_end = k + 1;
-                            rparen_inline = 1;
-                            k++;
-                            break;
-                        }
-                    }
-                    k++;
-                }
-                if (pat_end == -1) break;
-                int bstart = k;
-                int cdepth = 0;
-                while (k < end_pos) {
-                    if (toks[k].type == ES_TOK_WORD) {
-                        if (is_kw(toks[k].text, "case")) cdepth++;
-                        else if (is_kw(toks[k].text, "esac") && cdepth > 0) cdepth--;
-                        else if (strcmp(toks[k].text, ";;") == 0 && cdepth == 0) break;
-                    }
-                    k++;
-                }
-                int bend = k;
-                if (k < end_pos && toks[k].type == ES_TOK_WORD && strcmp(toks[k].text, ";;") == 0) k++;
-                if (!matched) {
-                    for (int p = pat_start; p < pat_end; p++) {
-                        if (toks[p].type != ES_TOK_WORD || !toks[p].text) continue;
-                        size_t pl = strlen(toks[p].text);
-                        if (rparen_inline && p == pat_end - 1 && pl > 0 && toks[p].text[pl - 1] == ')') pl--;
-                        if (pl == 0) continue;
-                        char *raw_pat = strndup(toks[p].text, pl);
-                        char *pat = es_expand_word(raw_pat);
-                        free(raw_pat);
-                        if (pat && fnmatch(pat, cval ? cval : "", 0) == 0) {
-                            matched = 1;
-                        }
-                        free(pat);
-                        if (matched) break;
-                    }
-                    if (matched) {
-                        status = exec_tokens_range(toks, bstart, bend, raw_line);
-                        g_es.last_status = status;
-                    }
-                }
-            }
-            free(cval);
-            i = end_pos < end ? end_pos + 1 : end;
-            continue;
-        }
-        if (toks[i].type == ES_TOK_WORD && (is_kw(toks[i].text, "fn") || is_kw(toks[i].text, "function")) && i + 1 < end) {
-            char *fname_dup = NULL;
-            char *fname = toks[i + 1].text;
-            if (es_tok_ends_with_dot(&toks[i + 1])) {
-                fname_dup = strndup(toks[i + 1].text, strlen(toks[i + 1].text) - 1);
-                fname = fname_dup;
-            }
-            int body_start = i + 2;
-            if (body_start < end && (toks[body_start].type == ES_TOK_SEMI || es_tok_is_header_dot(&toks[body_start]))) {
-                body_start++;
-            }
-            int depth = 1, end_pos = end;
-            for (int k = body_start; k < end; k++) {
-                if (toks[k].type == ES_TOK_WORD) {
-                    if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "fn") ||
-                        is_kw(toks[k].text, "function")) {
-                        depth++;
-                    } else if (is_kw(toks[k].text, "end")) {
-                        depth--;
-                        if (depth == 0) {
-                            end_pos = k;
-                            break;
-                        }
-                    }
-                }
-            }
-            char *body = join_toks(toks, body_start, end_pos);
-            es_set_func(fname, body);
-            free(fname_dup);
-            free(body);
-            status = ES_EXIT_OK;
-            g_es.last_status = status;
-            i = end_pos < end ? end_pos + 1 : end;
-            continue;
-        }
-
-        int seg_start = i;
-        while (i < end && toks[i].type != ES_TOK_SEMI && toks[i].type != ES_TOK_AND &&
-               toks[i].type != ES_TOK_OR && toks[i].type != ES_TOK_BG) {
-            i++;
-        }
-        int seg_end = i;
-        int op = i < end ? toks[i].type : ES_TOK_SEMI;
-        int bg = (op == ES_TOK_BG);
-        int should_run = 1;
-        if (last_op == ES_TOK_AND && status != 0) should_run = 0;
-        else if (last_op == ES_TOK_OR && status == 0) should_run = 0;
-        if (should_run && seg_start < seg_end) {
-            status = exec_pipeline(toks, seg_start, seg_end, bg, raw_line);
-            g_es.last_status = status;
-        }
-        last_op = op;
-        if (i < end) {
-            i++;
-        }
-    }
-    return status;
-}
-
-static int bi_check(int argc, char **argv) {
-    if (argc >= 2) {
-        for (int i = 1; i < argc; i++) {
-            if (i > 1) {
-                fputc(' ', stderr);
-            }
-            fputs(argv[i], stderr);
-        }
-        fflush(stderr);
-    }
-    char buf[ES_MAX_LINE];
-    if (!fgets(buf, sizeof(buf), stdin)) {
-        return ES_EXIT_FAIL;
-    }
-    size_t l = strlen(buf);
-    while (l > 0 && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) {
-        buf[--l] = '\0';
-    }
-    es_set_var("REPLY", buf, 0);
-    if (!isatty(STDOUT_FILENO)) {
-        printf("%s\n", buf);
-        fflush(stdout);
-    }
-    return ES_EXIT_OK;
-}
-
-static char *es_rewrite_check_call(const char *line) {
-    const char *s = line;
-    while (*s == ' ' || *s == '\t') {
-        s++;
-    }
-    if (strncmp(s, "check(", 6) != 0) {
+    waitpid(pid, &status, 0);
+    if (!WIFEXITED(status) || WEXITSTATUS(status) != 0) {
+        free(ab.buf);
         return NULL;
     }
-    const char *p = s + 6;
-    int in_sq = 0;
-    int in_dq = 0;
-    int depth = 1;
-    while (*p && depth > 0) {
-        char c = *p;
-        if (c == '\\' && !in_sq && p[1]) {
-            p += 2;
-            continue;
-        }
-        if (c == '\'' && !in_dq) {
-            in_sq = !in_sq;
-        } else if (c == '"' && !in_sq) {
-            in_dq = !in_dq;
-        } else if (!in_sq && !in_dq) {
-            if (c == '(') depth++;
-            else if (c == ')') depth--;
-        }
-        if (depth > 0) p++;
+    if (!ab.buf) {
+        ab.buf = strdup("");
+        if (!ab.buf) die("strdup");
     }
-    if (depth != 0) {
-        return NULL;
-    }
-    size_t lead = (size_t)(s - line);
-    size_t arg_len = (size_t)(p - (s + 6));
-    size_t tail_len = strlen(p + 1);
-    char *out = malloc(lead + 6 + arg_len + tail_len + 2);
-    if (!out) {
-        return NULL;
-    }
-    memcpy(out, line, lead);
-    memcpy(out + lead, "check ", 6);
-    memcpy(out + lead + 6, s + 6, arg_len);
-    memcpy(out + lead + 6 + arg_len, p + 1, tail_len + 1);
-    return out;
+    *out_len = ab.len;
+    return ab.buf;
 }
 
-typedef struct {
-    const char *s;
-    const char *p;
-} es_arith_ctx;
+static void sync_yank_from_clipboard(void) {
+    size_t clen = 0;
+    char *clip = wl_paste_text(&clen);
+    if (!clip) return;
 
-static void es_arith_skip_ws(es_arith_ctx *c) {
-    while (*c->p == ' ' || *c->p == '\t' || *c->p == '\n' || *c->p == '\r') {
-        c->p++;
+    size_t nlen = 0;
+    for (size_t i = 0; i < clen; i++) {
+        if (clip[i] == '\r' && i + 1 < clen && clip[i + 1] == '\n') continue;
+        clip[nlen++] = clip[i];
     }
-}
+    clip[nlen] = '\0';
 
-static long long es_arith_get_var(const char *name) {
-    char *v = es_get_var(name);
-    if (!v || !v[0]) {
-        return 0;
-    }
-    char *ep = NULL;
-    long long val = strtoll(v, &ep, 0);
-    return ep && ep != v ? val : 0;
-}
-
-static void es_arith_set_var(const char *name, long long val) {
-    char buf[64];
-    snprintf(buf, sizeof(buf), "%lld", val);
-    es_set_var(name, buf, 0);
-}
-
-static int es_arith_read_ident(es_arith_ctx *c, char *out, size_t out_sz) {
-    es_arith_skip_ws(c);
-    const char *st = c->p;
-    if (*st == '$') {
-        st++;
-    }
-    if (!isalpha((unsigned char)*st) && *st != '_') {
-        return 0;
-    }
-    size_t len = 0;
-    while (isalnum((unsigned char)st[len]) || st[len] == '_') {
-        if (len + 1 < out_sz) {
-            out[len] = st[len];
-        }
-        len++;
-    }
-    if (out_sz > 0) {
-        out[len < out_sz ? len : out_sz - 1] = '\0';
-    }
-    c->p = st + len;
-    return 1;
-}
-
-static long long es_arith_comma(es_arith_ctx *c);
-
-static long long es_arith_primary(es_arith_ctx *c) {
-    es_arith_skip_ws(c);
-    if (*c->p == '(') {
-        c->p++;
-        long long v = es_arith_comma(c);
-        es_arith_skip_ws(c);
-        if (*c->p == ')') {
-            c->p++;
-        }
-        return v;
-    }
-    if (isdigit((unsigned char)*c->p)) {
-        char *ep = NULL;
-        long long v = strtoll(c->p, &ep, 0);
-        if (ep && ep > c->p) {
-            c->p = ep;
-        }
-        return v;
-    }
-    char name[ES_MAX_NAME];
-    const char *save = c->p;
-    if (es_arith_read_ident(c, name, sizeof(name))) {
-        es_arith_skip_ws(c);
-        if (c->p[0] == '+' && c->p[1] == '+') {
-            c->p += 2;
-            long long v = es_arith_get_var(name);
-            es_arith_set_var(name, v + 1);
-            return v;
-        }
-        if (c->p[0] == '-' && c->p[1] == '-') {
-            c->p += 2;
-            long long v = es_arith_get_var(name);
-            es_arith_set_var(name, v - 1);
-            return v;
-        }
-        return es_arith_get_var(name);
-    }
-    c->p = save;
-    return 0;
-}
-
-static long long es_arith_unary(es_arith_ctx *c) {
-    es_arith_skip_ws(c);
-    if (c->p[0] == '+' && c->p[1] == '+') {
-        c->p += 2;
-        char name[ES_MAX_NAME];
-        if (es_arith_read_ident(c, name, sizeof(name))) {
-            long long v = es_arith_get_var(name) + 1;
-            es_arith_set_var(name, v);
-            return v;
-        }
-        return 0;
-    }
-    if (c->p[0] == '-' && c->p[1] == '-') {
-        c->p += 2;
-        char name[ES_MAX_NAME];
-        if (es_arith_read_ident(c, name, sizeof(name))) {
-            long long v = es_arith_get_var(name) - 1;
-            es_arith_set_var(name, v);
-            return v;
-        }
-        return 0;
-    }
-    if (*c->p == '+') {
-        c->p++;
-        return es_arith_unary(c);
-    }
-    if (*c->p == '-') {
-        c->p++;
-        return -es_arith_unary(c);
-    }
-    if (*c->p == '!') {
-        c->p++;
-        return !es_arith_unary(c);
-    }
-    if (*c->p == '~') {
-        c->p++;
-        return ~es_arith_unary(c);
-    }
-    return es_arith_primary(c);
-}
-
-static long long es_arith_mul(es_arith_ctx *c) {
-    long long v = es_arith_unary(c);
-    while (1) {
-        es_arith_skip_ws(c);
-        char op = *c->p;
-        if (op == '*' || op == '/' || op == '%') {
-            c->p++;
-            long long r = es_arith_unary(c);
-            if (op == '*') v *= r;
-            else if (op == '/') v = (r != 0) ? (v / r) : 0;
-            else v = (r != 0) ? (v % r) : 0;
-        } else {
-            break;
-        }
-    }
-    return v;
-}
-
-static long long es_arith_add(es_arith_ctx *c) {
-    long long v = es_arith_mul(c);
-    while (1) {
-        es_arith_skip_ws(c);
-        char op = *c->p;
-        if ((op == '+' || op == '-') && c->p[1] != op && c->p[1] != '=') {
-            c->p++;
-            long long r = es_arith_mul(c);
-            v = (op == '+') ? (v + r) : (v - r);
-        } else {
-            break;
-        }
-    }
-    return v;
-}
-
-static long long es_arith_rel(es_arith_ctx *c) {
-    long long v = es_arith_add(c);
-    while (1) {
-        es_arith_skip_ws(c);
-        if (c->p[0] == '<' && c->p[1] == '=') {
-            c->p += 2;
-            v = (v <= es_arith_add(c));
-        } else if (c->p[0] == '>' && c->p[1] == '=') {
-            c->p += 2;
-            v = (v >= es_arith_add(c));
-        } else if (c->p[0] == '<') {
-            c->p++;
-            v = (v < es_arith_add(c));
-        } else if (c->p[0] == '>') {
-            c->p++;
-            v = (v > es_arith_add(c));
-        } else {
-            break;
-        }
-    }
-    return v;
-}
-
-static long long es_arith_eq(es_arith_ctx *c) {
-    long long v = es_arith_rel(c);
-    while (1) {
-        es_arith_skip_ws(c);
-        if (c->p[0] == '=' && c->p[1] == '=') {
-            c->p += 2;
-            v = (v == es_arith_rel(c));
-        } else if (c->p[0] == '!' && c->p[1] == '=') {
-            c->p += 2;
-            v = (v != es_arith_rel(c));
-        } else {
-            break;
-        }
-    }
-    return v;
-}
-
-static long long es_arith_and(es_arith_ctx *c) {
-    long long v = es_arith_eq(c);
-    while (1) {
-        es_arith_skip_ws(c);
-        if (c->p[0] == '&' && c->p[1] == '&') {
-            c->p += 2;
-            long long r = es_arith_eq(c);
-            v = (v && r);
-        } else {
-            break;
-        }
-    }
-    return v;
-}
-
-static long long es_arith_or(es_arith_ctx *c) {
-    long long v = es_arith_and(c);
-    while (1) {
-        es_arith_skip_ws(c);
-        if (c->p[0] == '|' && c->p[1] == '|') {
-            c->p += 2;
-            long long r = es_arith_and(c);
-            v = (v || r);
-        } else {
-            break;
-        }
-    }
-    return v;
-}
-
-static long long es_arith_assign(es_arith_ctx *c) {
-    es_arith_skip_ws(c);
-    if (strncmp(c->p, "int", 3) == 0 && (c->p[3] == ' ' || c->p[3] == '\t')) {
-        c->p += 3;
-        es_arith_skip_ws(c);
-    }
-    const char *save = c->p;
-    char name[ES_MAX_NAME];
-    if (es_arith_read_ident(c, name, sizeof(name))) {
-        es_arith_skip_ws(c);
-        int op = 0;
-        if (c->p[0] == '=' && c->p[1] != '=') { op = '='; c->p++; }
-        else if (c->p[0] == '+' && c->p[1] == '=') { op = '+'; c->p += 2; }
-        else if (c->p[0] == '-' && c->p[1] == '=') { op = '-'; c->p += 2; }
-        else if (c->p[0] == '*' && c->p[1] == '=') { op = '*'; c->p += 2; }
-        else if (c->p[0] == '/' && c->p[1] == '=') { op = '/'; c->p += 2; }
-        else if (c->p[0] == '%' && c->p[1] == '=') { op = '%'; c->p += 2; }
-        if (op) {
-            long long r = es_arith_assign(c);
-            long long cur = es_arith_get_var(name);
-            long long nv = r;
-            if (op == '+') nv = cur + r;
-            else if (op == '-') nv = cur - r;
-            else if (op == '*') nv = cur * r;
-            else if (op == '/') nv = (r != 0) ? (cur / r) : 0;
-            else if (op == '%') nv = (r != 0) ? (cur % r) : 0;
-            es_arith_set_var(name, nv);
-            return nv;
-        }
-        c->p = save;
-    }
-    return es_arith_or(c);
-}
-
-static long long es_arith_comma(es_arith_ctx *c) {
-    long long v = es_arith_assign(c);
-    while (1) {
-        es_arith_skip_ws(c);
-        if (*c->p == ',') {
-            c->p++;
-            v = es_arith_assign(c);
-        } else {
-            break;
-        }
-    }
-    return v;
-}
-
-static long long es_arith_eval(const char *expr) {
-    if (!expr) {
-        return 0;
-    }
-    es_arith_ctx ctx = { expr, expr };
-    es_arith_skip_ws(&ctx);
-    if (!*ctx.p) {
-        return 0;
-    }
-    return es_arith_comma(&ctx);
-}
-
-static const char *es_c_for_match_close_block(const char *start) {
-    const char *p = start;
-    int depth = 1;
-    int in_sq = 0;
-    int in_dq = 0;
-    while (*p) {
-        char ch = *p;
-        if (in_sq) {
-            if (ch == '\'') in_sq = 0;
-            p++;
-            continue;
-        }
-        if (in_dq) {
-            if (ch == '\\' && p[1]) { p += 2; continue; }
-            if (ch == '"') in_dq = 0;
-            p++;
-            continue;
-        }
-        if (ch == '\'') { in_sq = 1; p++; continue; }
-        if (ch == '"') { in_dq = 1; p++; continue; }
-        if (ch == '\\' && p[1]) { p += 2; continue; }
-        if (ch == '{') {
-            depth++;
-            p++;
-            continue;
-        }
-        if (ch == '}') {
-            depth--;
-            if (depth == 0) {
-                return p;
-            }
-            p++;
-            continue;
-        }
-        p++;
-    }
-    return NULL;
-}
-
-static int es_c_for_match_word(const char *p, const char *kw) {
-    size_t kl = strlen(kw);
-    if (strncmp(p, kw, kl) != 0) {
-        return 0;
-    }
-    char after = p[kl];
-    return after == '\0' || isspace((unsigned char)after) || after == ';' || after == '(' || after == ')' || after == '{' || after == '}';
-}
-
-static const char *es_c_for_find_end_kw(const char *start, size_t *out_kw_len) {
-    const char *p = start;
-    int depth = 1;
-    int in_sq = 0;
-    int in_dq = 0;
-    int at_cmd = 1;
-    while (*p) {
-        char ch = *p;
-        if (in_sq) {
-            if (ch == '\'') in_sq = 0;
-            p++;
-            continue;
-        }
-        if (in_dq) {
-            if (ch == '\\' && p[1]) { p += 2; continue; }
-            if (ch == '"') in_dq = 0;
-            p++;
-            continue;
-        }
-        if (ch == '\'') { in_sq = 1; at_cmd = 0; p++; continue; }
-        if (ch == '"') { in_dq = 1; at_cmd = 0; p++; continue; }
-        if (ch == '\\' && p[1]) { at_cmd = 0; p += 2; continue; }
-        if (ch == ';') { at_cmd = 1; p++; continue; }
-        if (isspace((unsigned char)ch)) { p++; continue; }
-        if (at_cmd) {
-            if (es_c_for_match_word(p, "if") || es_c_for_match_word(p, "for") ||
-                es_c_for_match_word(p, "while") || es_c_for_match_word(p, "fn") ||
-                es_c_for_match_word(p, "function")) {
-                if (es_c_for_match_word(p, "for")) {
-                    const char *q = p + 3;
-                    while (*q == ' ' || *q == '\t') q++;
-                    if (*q == '(') {
-                        int pd = 0;
-                        while (*q) {
-                            if (*q == '(') pd++;
-                            else if (*q == ')') { pd--; if (pd == 0) { q++; break; } }
-                            q++;
-                        }
-                        while (*q == ' ' || *q == '\t') q++;
-                        if (*q == '{') {
-                            const char *cb = es_c_for_match_close_block(q + 1);
-                            if (cb) { p = cb + 1; at_cmd = 0; continue; }
-                        }
-                    }
-                }
-                depth++;
-            } else if (es_c_for_match_word(p, "end") || es_c_for_match_word(p, "fi") || es_c_for_match_word(p, "done")) {
-                size_t kl = es_c_for_match_word(p, "done") ? 4 : (es_c_for_match_word(p, "end") ? 3 : 2);
-                if (depth == 1 && (kl == 3 || kl == 4)) {
-                    if (out_kw_len) *out_kw_len = kl;
-                    return p;
-                }
-                depth--;
-                if (depth == 0) {
-                    if (out_kw_len) *out_kw_len = kl;
-                    return p;
-                }
-            }
-            at_cmd = 0;
-        }
-        p++;
-    }
-    return NULL;
-}
-
-static int es_try_exec_c_for(const char *line, int *out_status) {
-    const char *p = line;
-    while (*p == ' ' || *p == '\t') {
-        p++;
-    }
-    if (strncmp(p, "for", 3) != 0) {
-        return 0;
-    }
-    if (p[3] != ' ' && p[3] != '\t' && p[3] != '(') {
-        return 0;
-    }
-    p += 3;
-    while (*p == ' ' || *p == '\t') {
-        p++;
-    }
-    const char *hdr_start = NULL;
-    const char *hdr_end = NULL;
-    const char *after_paren = NULL;
-    if (*p == '(') {
-        int dbl_paren = (p[1] == '(');
-        hdr_start = p + (dbl_paren ? 2 : 1);
-        const char *q = p;
-        int pd = 0;
-        int in_sq = 0;
-        int in_dq = 0;
-        while (*q) {
-            char ch = *q;
-            if (in_sq) {
-                if (ch == '\'') in_sq = 0;
-                q++;
-                continue;
-            }
-            if (in_dq) {
-                if (ch == '\\' && q[1]) { q += 2; continue; }
-                if (ch == '"') in_dq = 0;
-                q++;
-                continue;
-            }
-            if (ch == '\'') { in_sq = 1; q++; continue; }
-            if (ch == '"') { in_dq = 1; q++; continue; }
-            if (ch == '\\' && q[1]) { q += 2; continue; }
-            if (ch == '(') pd++;
-            else if (ch == ')') {
-                pd--;
-                if (pd == 0) {
-                    if (dbl_paren) {
-                        if (q > hdr_start && q[-1] == ')') {
-                            hdr_end = q - 1;
-                            after_paren = q + 1;
-                        }
-                    } else {
-                        hdr_end = q;
-                        after_paren = q + 1;
-                    }
-                    break;
-                }
-            }
-            q++;
-        }
-    } else {
-        const char *tw = p;
-        while (*tw && !isspace((unsigned char)*tw) && *tw != ';' && *tw != ',' && *tw != '=') {
-            tw++;
-        }
-        if (*tw == ' ' || *tw == '\t') {
-            const char *nw = tw;
-            while (*nw == ' ' || *nw == '\t') nw++;
-            if (es_c_for_match_word(nw, "in")) {
-                return 0;
-            }
-        }
-        hdr_start = p;
-        const char *q = p;
-        int pd = 0;
-        int in_sq = 0;
-        int in_dq = 0;
-        while (*q) {
-            char ch = *q;
-            if (in_sq) {
-                if (ch == '\'') in_sq = 0;
-                q++;
-                continue;
-            }
-            if (in_dq) {
-                if (ch == '\\' && q[1]) { q += 2; continue; }
-                if (ch == '"') in_dq = 0;
-                q++;
-                continue;
-            }
-            if (ch == '\'') { in_sq = 1; q++; continue; }
-            if (ch == '"') { in_dq = 1; q++; continue; }
-            if (ch == '\\' && q[1]) { q += 2; continue; }
-            if (ch == '(') { pd++; q++; continue; }
-            if (ch == ')' && pd > 0) { pd--; q++; continue; }
-            if (ch == '.' && pd == 0) {
-                char nxt = q[1];
-                int prev_dot = (q > hdr_start && q[-1] == '.');
-                if (!prev_dot && (nxt == '\0' || nxt == ' ' || nxt == '\t' || nxt == '{' || nxt == ';')) {
-                    hdr_end = q;
-                    after_paren = q + 1;
-                    break;
-                }
-            }
-            q++;
-        }
-    }
-    if (!hdr_start || !hdr_end || !after_paren) {
-        return 0;
-    }
-    const char *semi1 = NULL;
-    const char *semi2 = NULL;
-    int semi_cnt = 0;
-    int sub_pd = 0;
-    for (const char *s = hdr_start; s < hdr_end; s++) {
-        if (*s == '(') sub_pd++;
-        else if (*s == ')') sub_pd--;
-        else if (*s == ';' && sub_pd == 0) {
-            if (!semi1) semi1 = s;
-            else if (!semi2) semi2 = s;
-            semi_cnt++;
-        }
-    }
-    if (semi_cnt == 0) {
-        semi1 = NULL;
-        semi2 = NULL;
-        int comma_cnt = 0;
-        sub_pd = 0;
-        for (const char *s = hdr_start; s < hdr_end; s++) {
-            if (*s == '(') sub_pd++;
-            else if (*s == ')') sub_pd--;
-            else if (*s == ',' && sub_pd == 0) {
-                if (!semi1) semi1 = s;
-                else if (!semi2) semi2 = s;
-                comma_cnt++;
-            }
-        }
-        if (comma_cnt != 2) {
-            return 0;
-        }
-    } else if (semi_cnt != 2) {
-        return 0;
-    }
-    char *init_expr = strndup(hdr_start, (size_t)(semi1 - hdr_start));
-    char *cond_expr = strndup(semi1 + 1, (size_t)(semi2 - (semi1 + 1)));
-    char *step_expr = strndup(semi2 + 1, (size_t)(hdr_end - (semi2 + 1)));
-
-    const char *bp = after_paren;
-    while (*bp == ' ' || *bp == '\t') {
-        bp++;
-    }
-    char *body = NULL;
-    const char *trailing = NULL;
-    if (*bp == '{') {
-        const char *cb = es_c_for_match_close_block(bp + 1);
-        if (!cb) {
-            fprintf(stderr, "%s: for: missing closing '}'\n", ES_NAME);
-            free(init_expr);
-            free(cond_expr);
-            free(step_expr);
-            *out_status = ES_EXIT_FAIL;
-            return 1;
-        }
-        body = strndup(bp + 1, (size_t)(cb - (bp + 1)));
-        trailing = cb + 1;
-    } else {
-        int had_sep = 0;
-        if (*bp == ';') {
-            had_sep = 1;
-            bp++;
-            while (*bp == ' ' || *bp == '\t') bp++;
-        }
-        if (es_c_for_match_word(bp, "do")) {
-            had_sep = 1;
-            bp += 2;
-            while (*bp == ' ' || *bp == '\t' || *bp == ';') bp++;
-        }
-        size_t kw_len = 0;
-        const char *end_kw = es_c_for_find_end_kw(bp, &kw_len);
-        if (end_kw) {
-            body = strndup(bp, (size_t)(end_kw - bp));
-            trailing = end_kw + kw_len;
-        } else if (!had_sep && *bp) {
-            body = strdup(bp);
-            trailing = bp + strlen(bp);
-        } else {
-            body = strdup(bp);
-            trailing = bp + strlen(bp);
-        }
-    }
-
-    int status = ES_EXIT_OK;
-    es_arith_eval(init_expr);
-    int has_cond = 0;
-    for (const char *cs = cond_expr; *cs; cs++) {
-        if (!isspace((unsigned char)*cs)) {
-            has_cond = 1;
-            break;
-        }
-    }
-    while (!g_es.should_exit) {
-        if (has_cond && !es_arith_eval(cond_expr)) {
-            break;
-        }
-        if (body && *body) {
-            status = es_exec_line(body);
-            g_es.last_status = status;
-        }
-        if (g_es.should_exit) {
-            break;
-        }
-        es_arith_eval(step_expr);
-    }
-
-    free(init_expr);
-    free(cond_expr);
-    free(step_expr);
-    free(body);
-
-    if (trailing) {
-        while (*trailing == ' ' || *trailing == '\t' || *trailing == ';') {
-            trailing++;
-        }
-        if (*trailing && !g_es.should_exit) {
-            status = es_exec_line(trailing);
-        }
-    }
-    g_es.last_status = status;
-    *out_status = status;
-    return 1;
-}
-
-static int es_try_exec_posix_func(const char *line, int *out_status) {
-    const char *p = line;
-    while (*p == ' ' || *p == '\t') p++;
-    if (!(isalpha((unsigned char)*p) || *p == '_')) return 0;
-    const char *ns = p;
-    while (isalnum((unsigned char)*p) || *p == '_') p++;
-    size_t nlen = (size_t)(p - ns);
-    if (nlen == 0) return 0;
-    while (*p == ' ' || *p == '\t') p++;
-    if (*p != '(') return 0;
-    p++;
-    while (*p == ' ' || *p == '\t') p++;
-    if (*p != ')') return 0;
-    p++;
-    while (*p == ' ' || *p == '\t') p++;
-    if (*p != '{') return 0;
-    const char *bclose = es_c_for_match_close_block(p + 1);
-    if (!bclose) return 0;
-    const char *tail = bclose + 1;
-    while (*tail == ' ' || *tail == '\t' || *tail == ';') tail++;
-    if (*tail != '\0') return 0;
-    char *fname = strndup(ns, nlen);
-    char *body = strndup(p + 1, (size_t)(bclose - (p + 1)));
-    if (fname && body) {
-        es_set_func(fname, body);
-    }
-    free(fname);
-    free(body);
-    g_es.last_status = ES_EXIT_OK;
-    *out_status = ES_EXIT_OK;
-    return 1;
-}
-
-static int es_bash_is_ident_start(char c) {
-    return isalpha((unsigned char)c) || c == '_';
-}
-
-static int es_bash_is_ident_char(char c) {
-    return isalnum((unsigned char)c) || c == '_';
-}
-
-static int es_bash_word_eq(const char *p, const char *kw) {
-    size_t kl = strlen(kw);
-    if (strncmp(p, kw, kl) != 0) return 0;
-    char nxt = p[kl];
-    return nxt == '\0' || isspace((unsigned char)nxt) || nxt == ';';
-}
-
-static int es_needs_bash_fallback(const char *line) {
-    if (!line || !*line || g_es.tracking_config) {
-        return 0;
-    }
-    const char *s = line;
-    while (*s == ' ' || *s == '\t') s++;
-    if (*s == '\0' || *s == '#') return 0;
-    if (es_bash_word_eq(s, "declare") || es_bash_word_eq(s, "typeset") ||
-        es_bash_word_eq(s, "local") || es_bash_word_eq(s, "readonly") ||
-        es_bash_word_eq(s, "shopt") || es_bash_word_eq(s, "mapfile") ||
-        es_bash_word_eq(s, "readarray") || es_bash_word_eq(s, "coproc") ||
-        es_bash_word_eq(s, "select") || es_bash_word_eq(s, "trap") ||
-        es_bash_word_eq(s, "[[")) {
-        return 1;
-    }
-    int in_sq = 0, in_dq = 0;
-    for (const char *p = s; *p; p++) {
-        char c = *p;
-        if (in_sq) {
-            if (c == '\'') in_sq = 0;
-            continue;
-        }
-        if (c == '\\' && p[1]) {
-            p++;
-            continue;
-        }
-        if (in_dq) {
-            if (c == '"') { in_dq = 0; continue; }
-            if (c == '$' && p[1] == '{') {
-                const char *q = p + 2;
-                if (*q == '!' && es_bash_is_ident_start(q[1])) return 1;
-                while (es_bash_is_ident_char(*q)) q++;
-                if (q > p + 2 && (*q == '[' || *q == '/' || *q == ':' || *q == '^' || *q == ',')) {
-                    if (*q == ':' && (q[1] == '-' || q[1] == '=' || q[1] == '+' || q[1] == '?')) {
-                    } else {
-                        return 1;
-                    }
-                }
-            }
-            continue;
-        }
-        if (c == '\'') { in_sq = 1; continue; }
-        if (c == '"') { in_dq = 1; continue; }
-        if (c == '$' && p[1] == '\'') {
-            p += 2;
-            while (*p && *p != '\'') {
-                if (*p == '\\' && p[1]) p += 2;
-                else p++;
-            }
-            if (!*p) break;
-            continue;
-        }
-        if (c == '$' && p[1] == '{') {
-            const char *q = p + 2;
-            if (*q == '!' && es_bash_is_ident_start(q[1])) return 1;
-            while (es_bash_is_ident_char(*q)) q++;
-            if (q > p + 2 && (*q == '[' || *q == '/' || *q == ':' || *q == '^' || *q == ',')) {
-                if (*q == ':' && (q[1] == '-' || q[1] == '=' || q[1] == '+' || q[1] == '?')) {
-                } else {
-                    return 1;
-                }
-            }
-        }
-        if (c == '<' && p[1] == '<') return 1;
-        if ((c == '<' || c == '>') && p[1] == '(') return 1;
-        if (c == '&' && p[1] == '>') return 1;
-        if (c == '[' && p[1] == '[' && (p == s || isspace((unsigned char)p[-1]) || p[-1] == ';' || p[-1] == '&' || p[-1] == '|')) return 1;
-        if (c == '=' && p[1] == '(' && p > s && es_bash_is_ident_char(p[-1])) return 1;
-        if (c == '+' && p[1] == '=' && p[2] == '(' && p > s && es_bash_is_ident_char(p[-1])) return 1;
-        if (c == ';' && p[1] != ';') {
-            const char *n = p + 1;
-            while (*n == ' ' || *n == '\t') n++;
-            if (es_bash_word_eq(n, "[[") || es_bash_word_eq(n, "declare") ||
-                es_bash_word_eq(n, "local") || es_bash_word_eq(n, "shopt") ||
-                es_bash_word_eq(n, "mapfile") || es_bash_word_eq(n, "readarray")) {
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-static int es_exec_via_bash(const char *cmd, const char *script_path) {
-    pid_t pid = fork();
-    if (pid < 0) {
-        fprintf(stderr, "%s: fork: %s\n", ES_NAME, strerror(errno));
-        g_es.last_status = ES_EXIT_FAIL;
-        return ES_EXIT_FAIL;
-    }
-    if (pid == 0) {
-        signal(SIGINT, SIG_DFL);
-        signal(SIGQUIT, SIG_DFL);
-        signal(SIGTSTP, SIG_DFL);
-        signal(SIGTTIN, SIG_DFL);
-        signal(SIGTTOU, SIG_DFL);
-        for (int i = 0; i < g_es.var_count; i++) {
-            const char *k = g_es.vars[i].name;
-            const char *v = g_es.vars[i].value;
-            if (!k || !v || !es_bash_is_ident_start(k[0])) continue;
-            if (strcmp(k, "PWD") == 0 || strcmp(k, "OLDPWD") == 0) continue;
-            int valid = 1;
-            for (const char *kp = k + 1; *kp; kp++) {
-                if (!es_bash_is_ident_char(*kp)) { valid = 0; break; }
-            }
-            if (valid) setenv(k, v, 1);
-        }
-        if (script_path) {
-            char *argv[] = { "bash", (char *)script_path, NULL };
-            execvp("bash", argv);
-        } else {
-            char *argv[] = { "bash", "-c", (char *)cmd, NULL };
-            execvp("bash", argv);
-        }
-        fprintf(stderr, "%s: bash: %s\n", ES_NAME, strerror(errno));
-        _exit(127);
-    }
-    int st = 0;
-    while (waitpid(pid, &st, 0) < 0) {
-        if (errno != EINTR) {
-            g_es.last_status = ES_EXIT_FAIL;
-            return ES_EXIT_FAIL;
-        }
-    }
-    int rc = ES_EXIT_FAIL;
-    if (WIFEXITED(st)) rc = WEXITSTATUS(st);
-    else if (WIFSIGNALED(st)) rc = 128 + WTERMSIG(st);
-    g_es.last_status = rc;
-    return rc;
-}
-
-static int es_exec_line(const char *line) {
-    if (!line || !*line) {
-        return g_es.last_status;
-    }
-    if (es_needs_bash_fallback(line)) {
-        return es_exec_via_bash(line, NULL);
-    }
-    int pfunc_status = 0;
-    if (es_try_exec_posix_func(line, &pfunc_status)) {
-        return pfunc_status;
-    }
-    int cfor_status = 0;
-    if (es_try_exec_c_for(line, &cfor_status)) {
-        return cfor_status;
-    }
-    char *rewritten = es_rewrite_check_call(line);
-    const char *src = rewritten ? rewritten : line;
-    es_token toks[ES_MAX_TOKENS];
-    int ntoks = tokenize(src, toks, ES_MAX_TOKENS);
-    if (ntoks == 0) {
-        free(rewritten);
-        return g_es.last_status;
-    }
-    int status = exec_tokens_range(toks, 0, ntoks, src);
-    free_tokens(toks, ntoks);
-    free(rewritten);
-    return status;
-}
-
-static int es_exec_script(const char *path) {
-    FILE *fp = fopen(path, "r");
-    if (!fp) {
-        fprintf(stderr, "%s: %s: %s\n", ES_NAME, path, strerror(errno));
-        return ES_EXIT_FAIL;
-    }
-    if (g_es.tracking_config) {
-        struct stat wst;
-        if (fstat(fileno(fp), &wst) == 0) {
-            es_watch_file(path, &wst);
-        }
-    } else {
-        char first_line[256];
-        if (fgets(first_line, sizeof(first_line), fp)) {
-            if (strncmp(first_line, "#!", 2) == 0 && strstr(first_line, "bash") != NULL) {
-                fclose(fp);
-                return es_exec_via_bash(NULL, path);
-            }
-        }
-        rewind(fp);
-    }
-    char *saved_dir = g_es.script_dir;
-    const char *slash = strrchr(path, '/');
-    if (slash) {
-        size_t dlen = (size_t)(slash - path);
-        if (dlen == 0) {
-            g_es.script_dir = strdup("/");
-        } else {
-            char *nd = malloc(dlen + 1);
-            if (nd) {
-                memcpy(nd, path, dlen);
-                nd[dlen] = '\0';
-            }
-            g_es.script_dir = nd;
-        }
-    } else {
-        g_es.script_dir = strdup(".");
-    }
-    size_t cap = ES_MAX_CMD;
-    size_t len = 0;
-    char *accum = malloc(cap);
-    accum[0] = '\0';
-    int block_depth = 0;
-    int brace_depth = 0;
-    int status = ES_EXIT_OK;
-    char line[ES_MAX_LINE];
-
-    while (fgets(line, sizeof(line), fp) && !g_es.should_exit) {
-        size_t l = strlen(line);
-        while (l > 0 && (line[l - 1] == '\n' || line[l - 1] == '\r')) {
-            line[--l] = '\0';
-        }
-        char *p = line;
-        while (*p == ' ' || *p == '\t') {
-            p++;
-        }
-        if (*p == '\0' || *p == '#') {
-            continue;
-        }
-        char first[ES_MAX_NAME];
-        size_t fi = 0;
-        while (p[fi] && !isspace((unsigned char)p[fi]) && p[fi] != ';' && p[fi] != '(' && fi + 1 < sizeof(first)) {
-            first[fi] = p[fi];
-            fi++;
-        }
-        first[fi] = '\0';
-        int is_cfor_brace = 0;
-        if (strcmp(first, "for") == 0) {
-            const char *fp2 = p + fi;
-            while (*fp2 == ' ' || *fp2 == '\t') fp2++;
-            if (*fp2 == '(') {
-                int pd = 0;
-                const char *q = fp2;
-                while (*q) {
-                    if (*q == '(') pd++;
-                    else if (*q == ')') { pd--; if (pd == 0) { q++; break; } }
-                    q++;
-                }
-                while (*q == ' ' || *q == '\t') q++;
-                if (*q == '{') {
-                    is_cfor_brace = 1;
-                }
-            } else {
-                const char *q = fp2;
-                int pd = 0;
-                while (*q) {
-                    if (*q == '(') pd++;
-                    else if (*q == ')' && pd > 0) pd--;
-                    else if (*q == '.' && pd == 0) {
-                        char nxt = q[1];
-                        if (q > fp2 && q[-1] != '.' && (nxt == '\0' || nxt == ' ' || nxt == '\t' || nxt == '{')) {
-                            q++;
-                            while (*q == ' ' || *q == '\t') q++;
-                            if (*q == '{') {
-                                is_cfor_brace = 1;
-                            }
-                            break;
-                        }
-                    }
-                    q++;
-                }
-            }
-        }
-        int is_pfunc_brace = 0;
-        if (brace_depth == 0 && block_depth == 0) {
-            const char *fp2 = p;
-            if (isalpha((unsigned char)*fp2) || *fp2 == '_') {
-                while (isalnum((unsigned char)*fp2) || *fp2 == '_') fp2++;
-                while (*fp2 == ' ' || *fp2 == '\t') fp2++;
-                if (*fp2 == '(') {
-                    fp2++;
-                    while (*fp2 == ' ' || *fp2 == '\t') fp2++;
-                    if (*fp2 == ')') {
-                        fp2++;
-                        while (*fp2 == ' ' || *fp2 == '\t') fp2++;
-                        if (*fp2 == '{') is_pfunc_brace = 1;
-                    }
-                }
-            }
-        }
-        int same_line_close = 0;
-        if (!is_cfor_brace && !is_pfunc_brace &&
-            (strcmp(first, "if") == 0 || strcmp(first, "for") == 0 ||
-             strcmp(first, "while") == 0 || strcmp(first, "until") == 0 ||
-             strcmp(first, "case") == 0 || strcmp(first, "fn") == 0 ||
-             strcmp(first, "function") == 0)) {
-            if (strcmp(first, "case") == 0 && strstr(p, "esac") != NULL) same_line_close = 1;
-            else if (strcmp(first, "if") == 0 && strstr(p, "; fi") != NULL) same_line_close = 1;
-            else if ((strcmp(first, "for") == 0 || strcmp(first, "while") == 0 || strcmp(first, "until") == 0) && strstr(p, "done") != NULL) same_line_close = 1;
-            if (!same_line_close) block_depth++;
-        }
-        if (is_cfor_brace || is_pfunc_brace || brace_depth > 0) {
-            int in_sq = 0;
-            int in_dq = 0;
-            for (const char *bp = p; *bp; bp++) {
-                if (in_sq) { if (*bp == '\'') in_sq = 0; continue; }
-                if (in_dq) { if (*bp == '\\' && bp[1]) { bp++; continue; } if (*bp == '"') in_dq = 0; continue; }
-                if (*bp == '\'') { in_sq = 1; continue; }
-                if (*bp == '"') { in_dq = 1; continue; }
-                if (*bp == '{') brace_depth++;
-                else if (*bp == '}' && brace_depth > 0) brace_depth--;
-            }
-        }
-        if (len > 0) {
-            buf_append_str(&accum, &cap, &len, " ; ");
-        }
-        buf_append_str(&accum, &cap, &len, p);
-        if (block_depth > 0 && (strcmp(first, "end") == 0 || strcmp(first, "fi") == 0 || strcmp(first, "done") == 0 || strcmp(first, "esac") == 0)) {
-            block_depth--;
-        }
-        if (block_depth == 0 && brace_depth == 0) {
-            status = es_exec_line(accum);
-            len = 0;
-            accum[0] = '\0';
-        }
-    }
-    if (len > 0 && !g_es.should_exit) {
-        status = es_exec_line(accum);
-    }
-    free(accum);
-    fclose(fp);
-    free(g_es.script_dir);
-    g_es.script_dir = saved_dir;
-    return status;
-}
-
-static int es_is_builtin(const char *cmd) {
-    if (!cmd) {
-        return 0;
-    }
-    for (int i = 0; k_builtins[i]; i++) {
-        if (strcmp(cmd, k_builtins[i]) == 0) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
-static char *join_args(int argc, char **argv, int start) {
-    size_t total = 0;
-    for (int i = start; i < argc; i++) {
-        total += strlen(argv[i]) + 1;
-    }
-    char *out = malloc(total + 1);
-    out[0] = '\0';
-    for (int i = start; i < argc; i++) {
-        if (i > start) {
-            strcat(out, " ");
-        }
-        strcat(out, argv[i]);
-    }
-    return out;
-}
-
-static int cd_to(const char *target) {
-    char oldpwd[ES_MAX_PATH];
-    if (!getcwd(oldpwd, sizeof(oldpwd))) {
-        oldpwd[0] = '\0';
-    }
-    if (chdir(target) != 0) {
-        return -1;
-    }
-    if (oldpwd[0]) {
-        setenv("OLDPWD", oldpwd, 1);
-    }
-    char newpwd[ES_MAX_PATH];
-    if (getcwd(newpwd, sizeof(newpwd))) {
-        setenv("PWD", newpwd, 1);
-        es_record_dir(newpwd);
-    }
-    return 0;
-}
-
-static void es_maybe_auto_ls(void) {
-    if (!g_es.auto_ls_enabled || !g_es.interactive || g_es.reloading_config || !isatty(STDOUT_FILENO)) {
+    if (E.yank_buf && strlen(E.yank_buf) == nlen &&
+        (nlen == 0 || memcmp(E.yank_buf, clip, nlen) == 0)) {
+        free(clip);
         return;
     }
-    char *ls_argv[] = { "ls", NULL };
-    es_run_ls(1, ls_argv);
+    free(E.yank_buf);
+    E.yank_buf = clip;
+    E.yank_is_line = false;
 }
 
-static int bi_cd(int argc, char **argv) {
-    const char *target = NULL;
-    if (argc < 2 || strcmp(argv[1], "~") == 0) {
-        target = getenv("HOME");
-    } else if (strcmp(argv[1], "-") == 0) {
-        target = getenv("OLDPWD");
-        if (target) {
-            printf("%s\n", target);
+static void set_yank(const char *data, size_t len, bool is_line) {
+    free(E.yank_buf);
+    E.yank_buf = malloc(len + 1);
+    if (!E.yank_buf) die("malloc");
+    if (len > 0 && data) memcpy(E.yank_buf, data, len);
+    E.yank_buf[len] = '\0';
+    E.yank_is_line = is_line;
+    wl_copy_text(E.yank_buf, len);
+}
+
+static void yank_lines_range(Buffer *b, size_t sr, size_t er) {
+    if (sr > er) { size_t t = sr; sr = er; er = t; }
+    if (er >= b->num_lines) er = b->num_lines - 1;
+    ABuf ab = {0};
+    for (size_t r = sr; r <= er; r++) {
+        if (b->lines[r].len > 0) ab_append(&ab, b->lines[r].data, b->lines[r].len);
+        if (r < er) ab_append(&ab, "\n", 1);
+    }
+    set_yank(ab.buf ? ab.buf : "", ab.len, true);
+    free(ab.buf);
+}
+
+static void yank_entire_file(Buffer *b) {
+    if (!b || b->num_lines == 0) return;
+    yank_lines_range(b, 0, b->num_lines - 1);
+    set_status(false, "Copied entire file (%zu line%s) to clipboard",
+               b->num_lines, b->num_lines == 1 ? "" : "s");
+}
+
+static void delete_lines_range(WinNode *w, size_t sr, size_t er) {
+    Buffer *b = w->buf;
+    if (sr > er) { size_t t = sr; sr = er; er = t; }
+    if (er >= b->num_lines) er = b->num_lines - 1;
+    for (size_t r = sr; r <= er; r++) {
+        buffer_delete_line(b, sr);
+    }
+    if (sr >= b->num_lines) sr = b->num_lines - 1;
+    w->row = sr;
+    w->col = 0;
+    w->pref_col = 0;
+    b->dirty = true; b->edit_seq++;
+    clamp_cursor(w, MODE_NORMAL);
+}
+
+static void change_lines_keep_indent(WinNode *w, size_t sr, size_t er) {
+    Buffer *b = w->buf;
+    if (sr > er) { size_t t = sr; sr = er; er = t; }
+    if (er >= b->num_lines) er = b->num_lines - 1;
+    char ind[256];
+    size_t ilen = compute_base_indent(&b->lines[sr], b->lines[sr].len, ind, sizeof(ind));
+    for (size_t r = sr + 1; r <= er; r++) {
+        buffer_delete_line(b, sr + 1);
+    }
+    Line *l = &b->lines[sr];
+    l->len = 0;
+    l->data[0] = '\0';
+    if (ilen > 0) line_insert_bytes(l, 0, ind, ilen);
+    w->row = sr;
+    w->col = ilen;
+    w->pref_col = ilen;
+    b->dirty = true;
+    b->edit_seq++;
+    E.mode = MODE_INSERT;
+}
+
+static void yank_char_range(Buffer *b, size_t sr, size_t sc, size_t er, size_t ec, bool inclusive) {
+    ABuf ab = {0};
+    if (sr == er) {
+        Line *l = &b->lines[sr];
+        size_t end = inclusive ? utf8_next(l->data, l->len, ec) : ec;
+        if (end > l->len) end = l->len;
+        if (end > sc) ab_append(&ab, l->data + sc, end - sc);
+    } else {
+        Line *first = &b->lines[sr];
+        if (sc < first->len) ab_append(&ab, first->data + sc, first->len - sc);
+        ab_append(&ab, "\n", 1);
+        for (size_t r = sr + 1; r < er; r++) {
+            if (b->lines[r].len > 0) ab_append(&ab, b->lines[r].data, b->lines[r].len);
+            ab_append(&ab, "\n", 1);
+        }
+        Line *last = &b->lines[er];
+        size_t end = inclusive ? utf8_next(last->data, last->len, ec) : ec;
+        if (end > last->len) end = last->len;
+        if (end > 0) ab_append(&ab, last->data, end);
+    }
+    set_yank(ab.buf ? ab.buf : "", ab.len, false);
+    free(ab.buf);
+}
+
+static void delete_char_range(WinNode *w, size_t sr, size_t sc, size_t er, size_t ec, bool inclusive) {
+    Buffer *b = w->buf;
+    if (sr == er) {
+        Line *l = &b->lines[sr];
+        size_t end = inclusive ? utf8_next(l->data, l->len, ec) : ec;
+        if (end > l->len) end = l->len;
+        if (end > sc) {
+            line_delete_range(l, sc, end - sc);
+            b->dirty = true; b->edit_seq++;
         }
     } else {
-        target = argv[1];
-    }
-    if (!target || !*target) {
-        fprintf(stderr, "cd: HOME not set\n");
-        return ES_EXIT_FAIL;
-    }
-    if (cd_to(target) == 0) {
-        es_maybe_auto_ls();
-        return ES_EXIT_OK;
-    }
-    if (argc >= 2 && strcmp(argv[1], "-") != 0 && strcmp(argv[1], "~") != 0) {
-        const char *jump = es_find_dir(argv[1]);
-        if (jump && cd_to(jump) == 0) {
-            es_maybe_auto_ls();
-            return ES_EXIT_OK;
+        Line *first = &b->lines[sr];
+        Line *last = &b->lines[er];
+        size_t tail_start = inclusive ? utf8_next(last->data, last->len, ec) : ec;
+        if (tail_start > last->len) tail_start = last->len;
+        first->len = sc;
+        first->data[sc] = '\0';
+        if (tail_start < last->len) {
+            line_insert_bytes(first, first->len, last->data + tail_start, last->len - tail_start);
         }
+        for (size_t r = sr + 1; r <= er; r++) {
+            buffer_delete_line(b, sr + 1);
+        }
+        b->dirty = true; b->edit_seq++;
     }
-    fprintf(stderr, "cd: %s: %s\n", target, strerror(errno));
-    return ES_EXIT_FAIL;
+    w->row = sr;
+    w->col = sc;
+    w->pref_col = sc;
+    clamp_cursor(w, MODE_NORMAL);
 }
 
-static int bi_z(int argc, char **argv) {
-    if (argc < 2) {
-        for (int i = 0; i < g_es.dir_count; i++) {
-            printf("%4d  %s\n", g_es.dirs[i].score, g_es.dirs[i].path);
-        }
-        return ES_EXIT_OK;
-    }
-    const char *jump = es_find_dir(argv[1]);
-    if (!jump) {
-        if (cd_to(argv[1]) == 0) {
-            es_maybe_auto_ls();
-            return ES_EXIT_OK;
-        }
-        fprintf(stderr, "z: no match for '%s'\n", argv[1]);
-        return ES_EXIT_FAIL;
-    }
-    if (cd_to(jump) != 0) {
-        fprintf(stderr, "z: %s: %s\n", jump, strerror(errno));
-        return ES_EXIT_FAIL;
-    }
-    es_maybe_auto_ls();
-    return ES_EXIT_OK;
-}
+static void paste_yank(WinNode *w, bool before, int count) {
+    sync_yank_from_clipboard();
+    if (!E.yank_buf) return;
+    Buffer *b = w->buf;
+    if (count < 1) count = 1;
 
-typedef struct {
-    char *name;
-    struct stat lst;
-    int is_dir;
-    int is_link;
-    int is_exec;
-} es_ls_item;
-
-static int cmp_ls(const void *a, const void *b) {
-    const es_ls_item *x = (const es_ls_item *)a;
-    const es_ls_item *y = (const es_ls_item *)b;
-    if (x->is_dir != y->is_dir) {
-        return y->is_dir - x->is_dir;
-    }
-    return strcasecmp(x->name, y->name);
-}
-
-static const char *lsd_icon(const es_ls_item *it) {
-    mode_t m = it->lst.st_mode;
-    if (S_ISLNK(m)) {
-        struct stat st;
-        if (stat(it->name, &st) == 0 && S_ISDIR(st.st_mode)) {
-            return ES_ICO_LINK_DIR;
-        }
-        return ES_ICO_LINK_FILE;
-    }
-    if (S_ISSOCK(m)) return ES_ICO_SOCK;
-    if (S_ISFIFO(m)) return ES_ICO_PIPE;
-    if (S_ISCHR(m)) return ES_ICO_DEV_CHAR;
-    if (S_ISBLK(m)) return ES_ICO_DEV_BLOCK;
-
-    for (int i = 0; k_lsd_names[i].key; i++) {
-        if (strcasecmp(it->name, k_lsd_names[i].key) == 0) {
-            return k_lsd_names[i].icon;
-        }
-    }
-    const char *dot = strrchr(it->name, '.');
-    if (dot && dot[1] != '\0' && dot != it->name) {
-        for (int i = 0; k_lsd_exts[i].key; i++) {
-            if (strcasecmp(dot + 1, k_lsd_exts[i].key) == 0) {
-                return k_lsd_exts[i].icon;
+    if (E.yank_is_line) {
+        size_t ins_at = before ? w->row : (w->row + 1);
+        size_t first_inserted = ins_at;
+        for (int rep = 0; rep < count; rep++) {
+            const char *p = E.yank_buf;
+            while (1) {
+                const char *nl = strchr(p, '\n');
+                size_t len = nl ? (size_t)(nl - p) : strlen(p);
+                buffer_insert_line(b, ins_at, p, len);
+                ins_at++;
+                if (!nl) break;
+                p = nl + 1;
             }
         }
-    }
-    if (it->is_dir) return ES_ICO_DIR;
-    if (it->is_exec) return ES_ICO_EXEC;
-    return ES_ICO_FILE;
-}
-
-static const char *ls_color(const es_ls_item *it) {
-    if (it->is_link) return ES_COL_CYAN;
-    if (it->is_dir) return ES_COL_BLUE;
-    if (it->is_exec) return ES_COL_GREEN;
-    return ES_COL_RESET;
-}
-
-static void fmt_mode(mode_t m, char *out) {
-    out[0] = S_ISDIR(m) ? 'd' : (S_ISLNK(m) ? 'l' : '-');
-    out[1] = (m & S_IRUSR) ? 'r' : '-';
-    out[2] = (m & S_IWUSR) ? 'w' : '-';
-    out[3] = (m & S_IXUSR) ? 'x' : '-';
-    out[4] = (m & S_IRGRP) ? 'r' : '-';
-    out[5] = (m & S_IWGRP) ? 'w' : '-';
-    out[6] = (m & S_IXGRP) ? 'x' : '-';
-    out[7] = (m & S_IROTH) ? 'r' : '-';
-    out[8] = (m & S_IWOTH) ? 'w' : '-';
-    out[9] = (m & S_IXOTH) ? 'x' : '-';
-    out[10] = '\0';
-}
-
-static int list_dir(const char *path, int show_all, int long_fmt, int one_col, int icons) {
-    DIR *d = opendir(path);
-    if (!d) {
-        struct stat st;
-        if (lstat(path, &st) == 0) {
-            es_ls_item it;
-            memset(&it, 0, sizeof(it));
-            it.name = (char *)path;
-            it.lst = st;
-            it.is_dir = S_ISDIR(st.st_mode);
-            it.is_link = S_ISLNK(st.st_mode);
-            it.is_exec = !it.is_dir && !it.is_link && (st.st_mode & 0111);
-            if (icons) {
-                printf("%s%s %s%s\n", ls_color(&it), lsd_icon(&it), it.name, ES_COL_RESET);
+        w->row = first_inserted;
+        w->col = 0;
+        w->pref_col = 0;
+        b->dirty = true; b->edit_seq++;
+        clamp_cursor(w, MODE_NORMAL);
+    } else {
+        Line *l = &b->lines[w->row];
+        size_t ins_col = w->col;
+        if (!before && l->len > 0 && ins_col < l->len) {
+            ins_col = utf8_next(l->data, l->len, ins_col);
+        }
+        for (int rep = 0; rep < count; rep++) {
+            const char *p = E.yank_buf;
+            const char *nl = strchr(p, '\n');
+            if (!nl) {
+                size_t len = strlen(p);
+                line_insert_bytes(&b->lines[w->row], ins_col, p, len);
+                ins_col += len;
             } else {
-                printf("%s%s%s\n", ls_color(&it), it.name, ES_COL_RESET);
-            }
-            return ES_EXIT_OK;
-        }
-        fprintf(stderr, "ls: %s: %s\n", path, strerror(errno));
-        return ES_EXIT_FAIL;
-    }
-
-    size_t cap = 64, count = 0;
-    es_ls_item *items = malloc(sizeof(es_ls_item) * cap);
-    if (!items) {
-        closedir(d);
-        return ES_EXIT_FAIL;
-    }
-    struct dirent *de;
-    while ((de = readdir(d))) {
-        if (!show_all && de->d_name[0] == '.') {
-            continue;
-        }
-        if (count >= cap) {
-            size_t ncap = cap * 2;
-            es_ls_item *tmp = realloc(items, sizeof(es_ls_item) * ncap);
-            if (!tmp) break;
-            items = tmp;
-            cap = ncap;
-        }
-        es_ls_item *it = &items[count];
-        memset(it, 0, sizeof(*it));
-        it->name = strdup(de->d_name);
-        if (!it->name) break;
-        char full[ES_MAX_PATH];
-        snprintf(full, sizeof(full), "%s/%s", path, de->d_name);
-        if (lstat(full, &it->lst) == 0) {
-            it->is_dir = S_ISDIR(it->lst.st_mode);
-            it->is_link = S_ISLNK(it->lst.st_mode);
-            it->is_exec = !it->is_dir && !it->is_link && (it->lst.st_mode & 0111);
-        }
-        count++;
-    }
-    closedir(d);
-
-    qsort(items, count, sizeof(es_ls_item), cmp_ls);
-
-    if (long_fmt && count > 0) {
-        size_t max_user_w = 0;
-        size_t max_group_w = 0;
-        size_t max_size_w = 0;
-        char (*users)[64] = calloc(count, sizeof(*users));
-        char (*groups)[64] = calloc(count, sizeof(*groups));
-        char (*sizes)[32] = calloc(count, sizeof(*sizes));
-        char (*dates)[40] = calloc(count, sizeof(*dates));
-        time_t now = time(NULL);
-        for (size_t i = 0; i < count; i++) {
-            es_ls_item *it = &items[i];
-            struct passwd *pw = getpwuid(it->lst.st_uid);
-            struct group *gr = getgrgid(it->lst.st_gid);
-            if (pw && pw->pw_name) {
-                snprintf(users[i], sizeof(users[i]), "%s", pw->pw_name);
-            } else {
-                snprintf(users[i], sizeof(users[i]), "%u", (unsigned)it->lst.st_uid);
-            }
-            if (gr && gr->gr_name) {
-                snprintf(groups[i], sizeof(groups[i]), "%s", gr->gr_name);
-            } else {
-                snprintf(groups[i], sizeof(groups[i]), "%u", (unsigned)it->lst.st_gid);
-            }
-            size_t ul = strlen(users[i]);
-            size_t gl = strlen(groups[i]);
-            if (ul > max_user_w) max_user_w = ul;
-            if (gl > max_group_w) max_group_w = gl;
-
-            double sz = (double)it->lst.st_size;
-            if (sz < 1024.0) {
-                snprintf(sizes[i], sizeof(sizes[i]), "%lld B", (long long)it->lst.st_size);
-            } else if (sz < 1024.0 * 1024.0) {
-                double kb = sz / 1024.0;
-                if (kb < 10.0) snprintf(sizes[i], sizeof(sizes[i]), "%.1f KB", kb);
-                else snprintf(sizes[i], sizeof(sizes[i]), "%.0f KB", kb);
-            } else if (sz < 1024.0 * 1024.0 * 1024.0) {
-                double mb = sz / (1024.0 * 1024.0);
-                if (mb < 10.0) snprintf(sizes[i], sizeof(sizes[i]), "%.1f MB", mb);
-                else snprintf(sizes[i], sizeof(sizes[i]), "%.0f MB", mb);
-            } else {
-                double gb = sz / (1024.0 * 1024.0 * 1024.0);
-                if (gb < 10.0) snprintf(sizes[i], sizeof(sizes[i]), "%.1f GB", gb);
-                else snprintf(sizes[i], sizeof(sizes[i]), "%.0f GB", gb);
-            }
-            size_t sl = strlen(sizes[i]);
-            if (sl > max_size_w) max_size_w = sl;
-
-            struct tm *tm = localtime(&it->lst.st_mtime);
-            if (tm) {
-                strftime(dates[i], sizeof(dates[i]), "%a %b %e %H:%M:%S %Y", tm);
-            } else {
-                strcpy(dates[i], "?");
-            }
-        }
-        for (size_t i = 0; i < count; i++) {
-            es_ls_item *it = &items[i];
-            const char *col = ls_color(it);
-            const char *ico = icons ? lsd_icon(it) : "";
-            char mode[16];
-            fmt_mode(it->lst.st_mode, mode);
-            for (int k = 0; k < 10 && mode[k]; k++) {
-                char ch = mode[k];
-                const char *mc = ES_COL_COMMENT;
-                if (k == 0) {
-                    if (ch == 'd') mc = ES_COL_BLUE;
-                    else if (ch == 'l') mc = ES_COL_CYAN;
-                    else if (ch == '-') { ch = '.'; mc = ES_COL_COMMENT; }
-                    else mc = ES_COL_YELLOW;
-                } else if (ch == 'r') {
-                    mc = ES_COL_GREEN;
-                } else if (ch == 'w') {
-                    mc = ES_COL_RED;
-                } else if (ch == 'x' || ch == 's' || ch == 't') {
-                    mc = ES_COL_YELLOW;
+                Line *cur = &b->lines[w->row];
+                size_t tail_len = cur->len - ins_col;
+                char *tail = tail_len ? strdup(cur->data + ins_col) : strdup("");
+                cur->len = ins_col;
+                cur->data[ins_col] = '\0';
+                size_t first_len = (size_t)(nl - p);
+                line_insert_bytes(cur, ins_col, p, first_len);
+                p = nl + 1;
+                size_t cur_r = w->row;
+                while ((nl = strchr(p, '\n')) != NULL) {
+                    cur_r++;
+                    buffer_insert_line(b, cur_r, p, (size_t)(nl - p));
+                    p = nl + 1;
                 }
-                printf("%s%c", mc, ch);
+                cur_r++;
+                size_t last_len = strlen(p);
+                buffer_insert_line(b, cur_r, p, last_len);
+                ins_col = last_len;
+                if (tail_len > 0) {
+                    line_insert_bytes(&b->lines[cur_r], last_len, tail, tail_len);
+                }
+                free(tail);
+                w->row = cur_r;
             }
-            printf("%s %-*s %-*s %*s ", ES_COL_RESET,
-                   (int)max_user_w, users[i],
-                   (int)max_group_w, groups[i],
-                   (int)max_size_w, sizes[i]);
-            double age = difftime(now, it->lst.st_mtime);
-            const char *dc = (age >= 0 && age < 86400.0 * 7.0) ? ES_COL_GREEN : ES_COL_CYAN;
-            printf("%s%s%s ", dc, dates[i], ES_COL_RESET);
-            if (icons) {
-                printf("%s%s %s", col, ico, it->name);
+        }
+        w->col = (ins_col > 0) ? utf8_prev(b->lines[w->row].data, ins_col) : 0;
+        w->pref_col = w->col;
+        b->dirty = true; b->edit_seq++;
+        clamp_cursor(w, MODE_NORMAL);
+    }
+}
+
+static void visual_paste_replace(int count) {
+    sync_yank_from_clipboard();
+    if (!E.yank_buf) {
+        E.mode = MODE_NORMAL;
+        clamp_cursor(E.cur_win, MODE_NORMAL);
+        return;
+    }
+    WinNode *w = E.cur_win;
+    Buffer *b = w->buf;
+    if (count < 1) count = 1;
+    buffer_push_undo(b, w->row, w->col);
+
+    if (E.mode == MODE_VISUAL_LINE) {
+        size_t sr, er;
+        visual_line_bounds(&sr, &er);
+        if (er >= b->num_lines) er = b->num_lines - 1;
+        bool deleted_all = (sr == 0 && er + 1 == b->num_lines);
+        for (size_t r = sr; r <= er; r++) {
+            buffer_delete_line(b, sr);
+        }
+        size_t ins_at = deleted_all ? 0 : sr;
+        if (ins_at > b->num_lines) ins_at = b->num_lines;
+        size_t first_inserted = ins_at;
+        for (int rep = 0; rep < count; rep++) {
+            const char *p = E.yank_buf;
+            while (1) {
+                const char *nl = strchr(p, '\n');
+                size_t len = nl ? (size_t)(nl - p) : strlen(p);
+                buffer_insert_line(b, ins_at, p, len);
+                ins_at++;
+                if (!nl) break;
+                p = nl + 1;
+            }
+        }
+        if (deleted_all && b->num_lines > ins_at) {
+            buffer_delete_line(b, ins_at);
+        }
+        w->row = first_inserted;
+        w->col = 0;
+        w->pref_col = 0;
+        b->dirty = true;
+        b->edit_seq++;
+        E.mode = MODE_NORMAL;
+        clamp_cursor(w, MODE_NORMAL);
+    } else if (E.mode == MODE_VISUAL) {
+        size_t sr, sc, er, ec;
+        visual_char_bounds(&sr, &sc, &er, &ec);
+        if (sr == er) {
+            Line *l = &b->lines[sr];
+            size_t end = utf8_next(l->data, l->len, ec);
+            if (end > l->len) end = l->len;
+            if (end > sc) {
+                line_delete_range(l, sc, end - sc);
+            }
+        } else {
+            Line *first = &b->lines[sr];
+            Line *last = &b->lines[er];
+            size_t tail_start = utf8_next(last->data, last->len, ec);
+            if (tail_start > last->len) tail_start = last->len;
+            first->len = sc;
+            first->data[sc] = '\0';
+            if (tail_start < last->len) {
+                line_insert_bytes(first, first->len, last->data + tail_start, last->len - tail_start);
+            }
+            for (size_t r = sr + 1; r <= er; r++) {
+                buffer_delete_line(b, sr + 1);
+            }
+        }
+        w->row = sr;
+        size_t ins_col = sc;
+        if (ins_col > b->lines[w->row].len) ins_col = b->lines[w->row].len;
+        for (int rep = 0; rep < count; rep++) {
+            const char *p = E.yank_buf;
+            const char *nl = strchr(p, '\n');
+            if (!nl) {
+                size_t len = strlen(p);
+                line_insert_bytes(&b->lines[w->row], ins_col, p, len);
+                ins_col += len;
             } else {
-                printf("%s%s", col, it->name);
+                Line *cur = &b->lines[w->row];
+                size_t tail_len = cur->len - ins_col;
+                char *tail = tail_len ? strdup(cur->data + ins_col) : strdup("");
+                cur->len = ins_col;
+                cur->data[ins_col] = '\0';
+                size_t first_len = (size_t)(nl - p);
+                line_insert_bytes(cur, ins_col, p, first_len);
+                p = nl + 1;
+                size_t cur_r = w->row;
+                while ((nl = strchr(p, '\n')) != NULL) {
+                    cur_r++;
+                    buffer_insert_line(b, cur_r, p, (size_t)(nl - p));
+                    p = nl + 1;
+                }
+                cur_r++;
+                size_t last_len = strlen(p);
+                buffer_insert_line(b, cur_r, p, last_len);
+                ins_col = last_len;
+                if (tail_len > 0) {
+                    line_insert_bytes(&b->lines[cur_r], last_len, tail, tail_len);
+                }
+                free(tail);
+                w->row = cur_r;
             }
-            if (it->is_dir) {
-                printf("/");
-            } else if (it->is_link) {
-                char full[ES_MAX_PATH];
-                char target[ES_MAX_PATH];
-                snprintf(full, sizeof(full), "%s/%s", path, it->name);
-                ssize_t rl = readlink(full, target, sizeof(target) - 1);
-                if (rl > 0) {
-                    target[rl] = '\0';
-                    printf("%s@ %s⇒%s %s", ES_COL_RESET, ES_COL_COMMENT, ES_COL_RESET, target);
+        }
+        w->col = (ins_col > 0) ? utf8_prev(b->lines[w->row].data, ins_col) : 0;
+        w->pref_col = w->col;
+        b->dirty = true;
+        b->edit_seq++;
+        E.mode = MODE_NORMAL;
+        clamp_cursor(w, MODE_NORMAL);
+    } else if (E.mode == MODE_VISUAL_BLOCK) {
+        size_t sr, er, svc, evc;
+        visual_block_bounds(&sr, &er, &svc, &evc);
+        if (er >= b->num_lines) er = b->num_lines - 1;
+        bool has_nl = (strchr(E.yank_buf, '\n') != NULL);
+        const char *p = E.yank_buf;
+        size_t first_bs = 0;
+        for (size_t r = sr; r <= er; r++) {
+            Line *l = &b->lines[r];
+            size_t bs = 0, be = 0;
+            line_vcol_span(l, svc, evc, &bs, &be);
+            if (r == sr) first_bs = bs;
+            if (be > bs) line_delete_range(l, bs, be - bs);
+            if (has_nl) {
+                if (p) {
+                    const char *nl = strchr(p, '\n');
+                    size_t seg_len = nl ? (size_t)(nl - p) : strlen(p);
+                    size_t ins_at = (bs <= l->len) ? bs : l->len;
+                    if (seg_len > 0) line_insert_bytes(l, ins_at, p, seg_len);
+                    p = nl ? (nl + 1) : NULL;
+                }
+            } else {
+                size_t ylen = strlen(E.yank_buf);
+                size_t ins_at = (bs <= l->len) ? bs : l->len;
+                if (ylen > 0) line_insert_bytes(l, ins_at, E.yank_buf, ylen);
+            }
+        }
+        w->row = sr;
+        w->col = first_bs;
+        w->pref_col = first_bs;
+        b->dirty = true;
+        b->edit_seq++;
+        E.mode = MODE_NORMAL;
+        clamp_cursor(w, MODE_NORMAL);
+    }
+}
+
+static void paste_clipboard_any_mode(void) {
+    sync_yank_from_clipboard();
+    if (!E.yank_buf || !E.yank_buf[0]) return;
+
+    if (E.mode == MODE_COMMAND || E.mode == MODE_SEARCH) {
+        for (const char *p = E.yank_buf; *p && E.cmd_len + 1 < sizeof(E.cmd_buf); p++) {
+            if (*p == '\n' || *p == '\r') break;
+            E.cmd_buf[E.cmd_len++] = *p;
+        }
+        E.cmd_buf[E.cmd_len] = '\0';
+        return;
+    }
+
+    WinNode *w = E.cur_win;
+    Buffer *b = w->buf;
+
+    if (E.mode == MODE_INSERT) {
+        E.comp_open = false;
+        if (E.mc_active && b->num_mc_marks > 0 && !strchr(E.yank_buf, '\n')) {
+            size_t len = strlen(E.yank_buf);
+            mc_insert_bytes(b, E.yank_buf, len);
+            mc_sync_primary(w);
+            lsp_did_change(b);
+            return;
+        }
+        const char *p = E.yank_buf;
+        const char *nl = strchr(p, '\n');
+        if (!nl) {
+            size_t len = strlen(p);
+            line_insert_bytes(&b->lines[w->row], w->col, p, len);
+            w->col += len;
+        } else {
+            Line *cur = &b->lines[w->row];
+            size_t tail_len = cur->len - w->col;
+            char *tail = tail_len ? strdup(cur->data + w->col) : strdup("");
+            cur->len = w->col;
+            cur->data[w->col] = '\0';
+            line_insert_bytes(cur, w->col, p, (size_t)(nl - p));
+            p = nl + 1;
+            size_t cur_r = w->row;
+            while ((nl = strchr(p, '\n')) != NULL) {
+                cur_r++;
+                buffer_insert_line(b, cur_r, p, (size_t)(nl - p));
+                p = nl + 1;
+            }
+            cur_r++;
+            size_t last_len = strlen(p);
+            buffer_insert_line(b, cur_r, p, last_len);
+            if (tail_len > 0) {
+                line_insert_bytes(&b->lines[cur_r], last_len, tail, tail_len);
+            }
+            free(tail);
+            w->row = cur_r;
+            w->col = last_len;
+        }
+        w->pref_col = w->col;
+        b->dirty = true;
+        b->edit_seq++;
+        clamp_cursor(w, MODE_INSERT);
+        lsp_did_change(b);
+        return;
+    }
+
+    if (E.mode == MODE_VISUAL || E.mode == MODE_VISUAL_LINE || E.mode == MODE_VISUAL_BLOCK) {
+        clear_pending();
+        visual_paste_replace(1);
+        return;
+    }
+
+    clear_pending();
+    buffer_push_undo(b, w->row, w->col);
+    paste_yank(w, false, 1);
+}
+
+static void visual_yank_selection(void) {
+    WinNode *w = E.cur_win;
+    Buffer *b = w->buf;
+    if (E.mode == MODE_VISUAL_LINE) {
+        size_t sr, er;
+        visual_line_bounds(&sr, &er);
+        yank_lines_range(b, sr, er);
+        w->row = sr;
+        w->col = 0;
+        w->pref_col = 0;
+        set_status(false, "%zu line%s yanked", er - sr + 1, (er == sr) ? "" : "s");
+    } else if (E.mode == MODE_VISUAL) {
+        size_t sr, sc, er, ec;
+        visual_char_bounds(&sr, &sc, &er, &ec);
+        yank_char_range(b, sr, sc, er, ec, true);
+        w->row = sr;
+        w->col = sc;
+        w->pref_col = sc;
+    } else if (E.mode == MODE_VISUAL_BLOCK) {
+        size_t sr, er, svc, evc;
+        visual_block_bounds(&sr, &er, &svc, &evc);
+        if (er >= b->num_lines) er = b->num_lines - 1;
+        ABuf ab = {0};
+        size_t first_bs = 0;
+        for (size_t r = sr; r <= er; r++) {
+            size_t bs = 0, be = 0;
+            line_vcol_span(&b->lines[r], svc, evc, &bs, &be);
+            if (r == sr) first_bs = bs;
+            if (be > bs) ab_append(&ab, b->lines[r].data + bs, be - bs);
+            if (r < er) ab_append(&ab, "\n", 1);
+        }
+        set_yank(ab.buf ? ab.buf : "", ab.len, false);
+        free(ab.buf);
+        w->row = sr;
+        w->col = first_bs;
+        w->pref_col = first_bs;
+        set_status(false, "%zu line%s block yanked", er - sr + 1, (er == sr) ? "" : "s");
+    }
+    E.mode = MODE_NORMAL;
+    clamp_cursor(w, MODE_NORMAL);
+}
+
+static bool toggle_case_at(Line *l, size_t *idx) {
+    size_t i = *idx;
+    if (i >= l->len) return false;
+    unsigned char c0 = (unsigned char)l->data[i];
+    bool changed = false;
+    if (c0 < 0x80) {
+        if (c0 >= 'a' && c0 <= 'z') {
+            l->data[i] = (char)(c0 - 32);
+            changed = true;
+        } else if (c0 >= 'A' && c0 <= 'Z') {
+            l->data[i] = (char)(c0 + 32);
+            changed = true;
+        }
+        *idx = i + 1;
+        return changed;
+    }
+    if (i + 1 < l->len) {
+        unsigned char c1 = (unsigned char)l->data[i + 1];
+        if (c0 == 0xD0 && c1 >= 0x90 && c1 <= 0x9F) {
+            l->data[i + 1] = (char)(c1 ^ 0x20);
+            changed = true;
+        } else if (c0 == 0xD0 && c1 >= 0xB0 && c1 <= 0xBF) {
+            l->data[i + 1] = (char)(c1 ^ 0x20);
+            changed = true;
+        } else if (c0 == 0xD0 && c1 >= 0xA0 && c1 <= 0xAF) {
+            l->data[i] = (char)0xD1;
+            l->data[i + 1] = (char)(c1 - 0x20);
+            changed = true;
+        } else if (c0 == 0xD1 && c1 >= 0x80 && c1 <= 0x8F) {
+            l->data[i] = (char)0xD0;
+            l->data[i + 1] = (char)(c1 + 0x20);
+            changed = true;
+        } else if (c0 == 0xD0 && c1 == 0x81) {
+            l->data[i] = (char)0xD1;
+            l->data[i + 1] = (char)0x91;
+            changed = true;
+        } else if (c0 == 0xD1 && c1 == 0x91) {
+            l->data[i] = (char)0xD0;
+            l->data[i + 1] = (char)0x81;
+            changed = true;
+        }
+    }
+    *idx = utf8_next(l->data, l->len, i);
+    return changed;
+}
+
+static void visual_toggle_case(void) {
+    WinNode *w = E.cur_win;
+    Buffer *b = w->buf;
+    bool any = false;
+    if (E.mode == MODE_VISUAL_LINE) {
+        size_t sr, er;
+        visual_line_bounds(&sr, &er);
+        for (size_t r = sr; r <= er; r++) {
+            size_t c = 0;
+            while (c < b->lines[r].len) {
+                if (toggle_case_at(&b->lines[r], &c)) any = true;
+            }
+        }
+        w->row = sr;
+        w->col = 0;
+        w->pref_col = 0;
+    } else if (E.mode == MODE_VISUAL) {
+        size_t sr, sc, er, ec;
+        visual_char_bounds(&sr, &sc, &er, &ec);
+        for (size_t r = sr; r <= er; r++) {
+            Line *l = &b->lines[r];
+            if (l->len == 0) continue;
+            size_t start_c = (r == sr) ? sc : 0;
+            size_t end_c = (r == er) ? ec : (l->len - 1);
+            size_t c = start_c;
+            while (c < l->len && c <= end_c) {
+                if (toggle_case_at(l, &c)) any = true;
+            }
+        }
+        w->row = sr;
+        w->col = sc;
+        w->pref_col = sc;
+    } else if (E.mode == MODE_VISUAL_BLOCK) {
+        size_t sr, er, svc, evc;
+        visual_block_bounds(&sr, &er, &svc, &evc);
+        if (er >= b->num_lines) er = b->num_lines - 1;
+        size_t first_bs = 0;
+        for (size_t r = sr; r <= er; r++) {
+            Line *l = &b->lines[r];
+            size_t bs = 0, be = 0;
+            line_vcol_span(l, svc, evc, &bs, &be);
+            if (r == sr) first_bs = bs;
+            size_t c = bs;
+            while (c < be && c < l->len) {
+                if (toggle_case_at(l, &c)) any = true;
+            }
+        }
+        w->row = sr;
+        w->col = first_bs;
+        w->pref_col = first_bs;
+    }
+    if (any) {
+        b->dirty = true;
+        b->edit_seq++;
+        lsp_did_change(b);
+    }
+    E.mode = MODE_NORMAL;
+    clamp_cursor(w, MODE_NORMAL);
+}
+
+static void visual_delete_selection(void) {
+    WinNode *w = E.cur_win;
+    Buffer *b = w->buf;
+    if (E.mode == MODE_VISUAL_LINE) {
+        size_t sr, er;
+        visual_line_bounds(&sr, &er);
+        delete_lines_range(w, sr, er);
+    } else if (E.mode == MODE_VISUAL) {
+        size_t sr, sc, er, ec;
+        visual_char_bounds(&sr, &sc, &er, &ec);
+        delete_char_range(w, sr, sc, er, ec, true);
+    } else if (E.mode == MODE_VISUAL_BLOCK) {
+        size_t sr, er, svc, evc;
+        visual_block_bounds(&sr, &er, &svc, &evc);
+        if (er >= b->num_lines) er = b->num_lines - 1;
+        size_t first_bs = 0;
+        bool changed = false;
+        for (size_t r = sr; r <= er; r++) {
+            size_t bs = 0, be = 0;
+            line_vcol_span(&b->lines[r], svc, evc, &bs, &be);
+            if (r == sr) first_bs = bs;
+            if (be > bs) {
+                line_delete_range(&b->lines[r], bs, be - bs);
+                changed = true;
+            }
+        }
+        if (changed) {
+            b->dirty = true;
+            b->edit_seq++;
+        }
+        w->row = sr;
+        w->col = first_bs;
+        w->pref_col = first_bs;
+    }
+    E.mode = MODE_NORMAL;
+    clamp_cursor(w, MODE_NORMAL);
+}
+
+static void insert_char_at_cursor(int c) {
+    WinNode *w = E.cur_win;
+    Line *l = &w->buf->lines[w->row];
+    char ch = (char)c;
+    line_insert_bytes(l, w->col, &ch, 1);
+    w->col++;
+    w->pref_col = w->col;
+    w->buf->dirty = true; w->buf->edit_seq++;
+}
+
+static size_t compute_base_indent(const Line *l, size_t upto, char *out, size_t cap);
+static size_t compute_auto_indent(const Buffer *b, const Line *l, size_t upto, char *out, size_t cap);
+
+static void insert_newline_at_cursor(void) {
+    WinNode *w = E.cur_win;
+    Buffer *b = w->buf;
+    Line *l = &b->lines[w->row];
+    char base_ind[256];
+    char next_ind[256];
+    size_t base_len = compute_base_indent(l, w->col, base_ind, sizeof(base_ind));
+    size_t next_len = compute_auto_indent(b, l, w->col, next_ind, sizeof(next_ind));
+
+    size_t prev_end = w->col;
+    while (prev_end > 0 && isspace((unsigned char)l->data[prev_end - 1])) prev_end--;
+    char open_ch = (prev_end > 0) ? l->data[prev_end - 1] : 0;
+
+    size_t tail_len = l->len - w->col;
+    const char *tail_raw = l->data + w->col;
+    size_t tail_skip = 0;
+    while (tail_skip < tail_len && (tail_raw[tail_skip] == ' ' || tail_raw[tail_skip] == '\t')) tail_skip++;
+    char close_ch = (tail_skip < tail_len) ? tail_raw[tail_skip] : 0;
+    bool split_pair = ((open_ch == '{' && close_ch == '}') ||
+                       (open_ch == '(' && close_ch == ')') ||
+                       (open_ch == '[' && close_ch == ']'));
+
+    char *tail = tail_len ? strdup(tail_raw) : strdup("");
+    l->len = w->col;
+    l->data[l->len] = '\0';
+
+    if (split_pair) {
+        buffer_insert_line(b, w->row + 1, next_ind, next_len);
+        size_t tlen = strlen(tail);
+        ABuf tb = {0};
+        if (base_len > 0) ab_append(&tb, base_ind, base_len);
+        if (tlen > tail_skip) ab_append(&tb, tail + tail_skip, tlen - tail_skip);
+        buffer_insert_line(b, w->row + 2, tb.buf ? tb.buf : "", tb.len);
+        free(tb.buf);
+    } else {
+        ABuf nb = {0};
+        if (next_len > 0) ab_append(&nb, next_ind, next_len);
+        size_t tlen = strlen(tail);
+        if (tlen > 0) ab_append(&nb, tail, tlen);
+        buffer_insert_line(b, w->row + 1, nb.buf ? nb.buf : "", nb.len);
+        free(nb.buf);
+    }
+    free(tail);
+    w->row++;
+    w->col = next_len;
+    w->pref_col = next_len;
+    b->dirty = true; b->edit_seq++;
+}
+
+static void insert_backspace(void) {
+    WinNode *w = E.cur_win;
+    Buffer *b = w->buf;
+    if (w->col > 0) {
+        Line *l = &b->lines[w->row];
+        size_t prev = utf8_prev(l->data, w->col);
+        line_delete_range(l, prev, w->col - prev);
+        w->col = prev;
+        w->pref_col = prev;
+        b->dirty = true; b->edit_seq++;
+    } else if (w->row > 0) {
+        Line *prev_l = &b->lines[w->row - 1];
+        Line *cur_l = &b->lines[w->row];
+        size_t new_col = prev_l->len;
+        if (cur_l->len > 0) {
+            line_insert_bytes(prev_l, prev_l->len, cur_l->data, cur_l->len);
+        }
+        buffer_delete_line(b, w->row);
+        w->row--;
+        w->col = new_col;
+        w->pref_col = new_col;
+        b->dirty = true; b->edit_seq++;
+    }
+}
+
+static void insert_delete_word_back(void) {
+    WinNode *w = E.cur_win;
+    Line *l = &w->buf->lines[w->row];
+    if (w->col == 0) {
+        insert_backspace();
+        return;
+    }
+    size_t end = w->col;
+    size_t p = utf8_prev(l->data, end);
+    while (p > 0 && isspace((unsigned char)l->data[p])) {
+        p = utf8_prev(l->data, p);
+    }
+    if (!isspace((unsigned char)l->data[p])) {
+        bool wc = is_word_char((unsigned char)l->data[p]);
+        while (p > 0) {
+            size_t pp = utf8_prev(l->data, p);
+            unsigned char ch = (unsigned char)l->data[pp];
+            if (isspace(ch) || is_word_char(ch) != wc) break;
+            p = pp;
+        }
+    }
+    line_delete_range(l, p, end - p);
+    w->col = p;
+    w->pref_col = p;
+    w->buf->dirty = true; w->buf->edit_seq++;
+}
+
+static void delete_word_forward(void) {
+    WinNode *w = E.cur_win;
+    Line *l = &w->buf->lines[w->row];
+    if (w->col >= l->len) {
+        if (w->row + 1 < w->buf->num_lines) {
+            Line *nl = &w->buf->lines[w->row + 1];
+            if (nl->len > 0) line_insert_bytes(l, l->len, nl->data, nl->len);
+            buffer_delete_line(w->buf, w->row + 1);
+            w->buf->dirty = true; w->buf->edit_seq++;
+        }
+        return;
+    }
+    size_t start = w->col;
+    size_t p = start;
+    while (p < l->len && isspace((unsigned char)l->data[p])) {
+        p = utf8_next(l->data, l->len, p);
+    }
+    if (p < l->len) {
+        bool wc = is_word_char((unsigned char)l->data[p]);
+        while (p < l->len) {
+            unsigned char ch = (unsigned char)l->data[p];
+            if (isspace(ch) || is_word_char(ch) != wc) break;
+            p = utf8_next(l->data, l->len, p);
+        }
+    }
+    line_delete_range(l, start, p - start);
+    w->pref_col = w->col;
+    w->buf->dirty = true; w->buf->edit_seq++;
+}
+
+static bool pat_is_icase(const char *pat) {
+    if (!pat) return true;
+    size_t len = strlen(pat);
+    for (size_t i = 0; i < len; ) {
+        uint32_t cp = 0;
+        size_t step = utf8_decode_at(pat, len, i, &cp);
+        if (cp_is_upper(cp)) return false;
+        i += step ? step : 1;
+    }
+    return true;
+}
+
+static inline unsigned char ascii_lower_byte(unsigned char c) {
+    return (c >= 'A' && c <= 'Z') ? (unsigned char)(c + ('a' - 'A')) : c;
+}
+
+static bool match_pat_at_n(const char *line, size_t line_len, size_t pos,
+                           const char *pat, size_t pat_len, bool icase, size_t *out_end) {
+    size_t p_off = 0;
+    while (p_off < pat_len) {
+        unsigned char pch = (unsigned char)pat[p_off];
+        if (pch == '\\' && p_off + 1 < pat_len && pat[p_off + 1] == ',') {
+            if (pos >= line_len || line[pos] != ',') return false;
+            pos++;
+            p_off += 2;
+        } else if (pch == ',') {
+            if (pos >= line_len) return false;
+            pos = utf8_next(line, line_len, pos);
+            p_off++;
+        } else {
+            if (pos >= line_len) return false;
+            unsigned char lch = (unsigned char)line[pos];
+            if (lch < 0x80 && pch < 0x80) {
+                if (icase) {
+                    if (ascii_lower_byte(lch) != ascii_lower_byte(pch)) return false;
+                } else {
+                    if (lch != pch) return false;
+                }
+                pos++;
+                p_off++;
+            } else {
+                uint32_t lcp = 0, pcp = 0;
+                size_t lstep = utf8_decode_at(line, line_len, pos, &lcp);
+                size_t pstep = utf8_decode_at(pat, pat_len, p_off, &pcp);
+                if (icase) {
+                    if (cp_tolower(lcp) != cp_tolower(pcp)) return false;
+                } else {
+                    if (lcp != pcp) return false;
+                }
+                pos += lstep ? lstep : 1;
+                p_off += pstep ? pstep : 1;
+            }
+        }
+    }
+    *out_end = pos;
+    return true;
+}
+
+static bool find_in_line_n(const char *line, size_t len, size_t start_off,
+                           const char *pat, size_t pat_len, bool icase,
+                           size_t *out_start, size_t *out_end) {
+    if (!pat || pat_len == 0) return false;
+    bool simple_ascii = true;
+    for (size_t i = 0; i < pat_len; i++) {
+        unsigned char c = (unsigned char)pat[i];
+        if (c >= 0x80 || c == ',' || c == '\\') {
+            simple_ascii = false;
+            break;
+        }
+    }
+    if (simple_ascii) {
+        if (start_off + pat_len > len) return false;
+        size_t max_pos = len - pat_len;
+        if (!icase) {
+            unsigned char p0 = (unsigned char)pat[0];
+            for (size_t pos = start_off; pos <= max_pos; pos++) {
+                if ((unsigned char)line[pos] == p0 &&
+                    (pat_len == 1 || memcmp(line + pos + 1, pat + 1, pat_len - 1) == 0)) {
+                    *out_start = pos;
+                    *out_end = pos + pat_len;
+                    return true;
                 }
             }
-            printf("%s\n", ES_COL_RESET);
-        }
-        free(users);
-        free(groups);
-        free(sizes);
-        free(dates);
-    } else if (one_col || !isatty(STDOUT_FILENO)) {
-        for (size_t i = 0; i < count; i++) {
-            es_ls_item *it = &items[i];
-            const char *col = ls_color(it);
-            const char *ico = icons ? lsd_icon(it) : "";
-            if (icons) {
-                printf("%s%s %s%s\n", col, ico, it->name, ES_COL_RESET);
-            } else {
-                printf("%s%s%s\n", col, it->name, ES_COL_RESET);
-            }
-        }
-    } else if (count > 0) {
-        int cols_term = term_cols();
-        int *widths = malloc(sizeof(int) * count);
-        int icon_w = icons ? 2 : 0;
-        for (size_t i = 0; i < count; i++) {
-            int wl = 0;
-            for (const unsigned char *s = (const unsigned char *)items[i].name; *s; s++) {
-                if ((*s & 0xC0) != 0x80) {
-                    wl++;
-                }
-            }
-            widths[i] = icon_w + wl;
-        }
-        size_t best_cols = 1;
-        size_t best_rows = count;
-        int *col_w = malloc(sizeof(int) * (count + 1));
-        for (size_t nc = count; nc >= 1; nc--) {
-            size_t nr = (count + nc - 1) / nc;
-            int total_w = 0;
-            for (size_t c = 0; c < nc; c++) {
-                int mx = 0;
-                for (size_t r = 0; r < nr; r++) {
-                    size_t idx = c * nr + r;
-                    if (idx < count && widths[idx] > mx) {
-                        mx = widths[idx];
+        } else {
+            unsigned char p0 = ascii_lower_byte((unsigned char)pat[0]);
+            for (size_t pos = start_off; pos <= max_pos; pos++) {
+                if (ascii_lower_byte((unsigned char)line[pos]) != p0) continue;
+                bool ok = true;
+                for (size_t k = 1; k < pat_len; k++) {
+                    if (ascii_lower_byte((unsigned char)line[pos + k]) !=
+                        ascii_lower_byte((unsigned char)pat[k])) {
+                        ok = false;
+                        break;
                     }
                 }
-                total_w += mx + (c + 1 < nc ? 2 : 0);
-                if (total_w > cols_term) {
-                    break;
+                if (ok) {
+                    *out_start = pos;
+                    *out_end = pos + pat_len;
+                    return true;
                 }
             }
-            if (total_w <= cols_term) {
-                best_cols = nc;
-                best_rows = nr;
-                break;
-            }
         }
-        for (size_t c = 0; c < best_cols; c++) {
-            int mx = 0;
-            for (size_t r = 0; r < best_rows; r++) {
-                size_t idx = c * best_rows + r;
-                if (idx < count && widths[idx] > mx) {
-                    mx = widths[idx];
+        return false;
+    }
+    for (size_t pos = start_off; pos <= len; pos++) {
+        if (pos < len && (((unsigned char)line[pos] & 0xC0) == 0x80)) continue;
+        size_t end = 0;
+        if (match_pat_at_n(line, len, pos, pat, pat_len, icase, &end)) {
+            *out_start = pos;
+            *out_end = end;
+            return true;
+        }
+    }
+    return false;
+}
+
+static bool find_in_line(const char *line, size_t start_off, const char *pat,
+                         bool icase, size_t *out_start, size_t *out_end) {
+    if (!pat || !pat[0]) return false;
+    return find_in_line_n(line, strlen(line), start_off, pat, strlen(pat), icase, out_start, out_end);
+}
+
+static bool search_line_bounds(const Line *l, size_t r, EditorMode vmode,
+                               size_t rs, size_t re, size_t sc, size_t ec,
+                               size_t svc, size_t evc,
+                               size_t *out_min, size_t *out_max) {
+    if (r < rs || r > re) return false;
+    size_t col_min = 0, col_max = l->len;
+    if (vmode == MODE_VISUAL) {
+        if (r == rs) col_min = sc;
+        if (r == re) {
+            col_max = (ec < l->len) ? utf8_next(l->data, l->len, ec) : l->len;
+        }
+    } else if (vmode == MODE_VISUAL_BLOCK) {
+        line_vcol_span(l, svc, evc, &col_min, &col_max);
+        if (col_min >= col_max) return false;
+    }
+    *out_min = col_min;
+    *out_max = col_max;
+    return true;
+}
+
+static void perform_search(const char *pat, bool forward) {
+    if (!pat || !pat[0]) return;
+    E.search_hl_active = true;
+    WinNode *w = E.cur_win;
+    Buffer *b = w->buf;
+
+    size_t total = b->num_lines;
+    if (total == 0) {
+        set_status(true, "E486: Pattern not found: %s", pat);
+        return;
+    }
+    size_t pat_len = strlen(pat);
+    bool icase = pat_is_icase(pat);
+
+    if (E.search_in_vis) {
+        size_t rs = E.search_vis_rs;
+        size_t re = E.search_vis_re;
+        if (rs >= total) {
+            set_status(true, "E486: Pattern not found: %s", pat);
+            return;
+        }
+        if (re >= total) re = total - 1;
+        if (rs > re) {
+            size_t t = rs; rs = re; re = t;
+        }
+        size_t span = re - rs + 1;
+        size_t start_r = w->row;
+        if (start_r < rs) start_r = rs;
+        if (start_r > re) start_r = re;
+        bool cur_in_range = (w->row >= rs && w->row <= re);
+
+        if (forward) {
+            for (size_t step = 0; step <= span; step++) {
+                size_t r = rs + ((start_r - rs + step) % span);
+                Line *l = &b->lines[r];
+                size_t col_min = 0, col_max = l->len;
+                if (!search_line_bounds(l, r, E.search_vis_mode, rs, re,
+                                        E.search_vis_sc, E.search_vis_ec,
+                                        E.search_vis_svc, E.search_vis_evc,
+                                        &col_min, &col_max)) continue;
+                size_t off = (step == 0 && cur_in_range) ? utf8_next(l->data, l->len, w->col) : col_min;
+                if (off < col_min) off = col_min;
+                while (off <= l->len && off <= col_max) {
+                    size_t ms = 0, me = 0;
+                    if (!find_in_line_n(l->data, l->len, off, pat, pat_len, icase, &ms, &me)) break;
+                    if (me > col_max) break;
+                    if (ms < col_min) {
+                        off = (ms < l->len) ? utf8_next(l->data, l->len, ms) : (ms + 1);
+                        continue;
+                    }
+                    w->row = r;
+                    w->col = ms;
+                    w->pref_col = ms;
+                    if (step > 0 && r < start_r) set_status(false, "Search hit BOTTOM, continuing at TOP");
+                    else set_status(false, "/%s", pat);
+                    return;
                 }
             }
-            col_w[c] = mx;
+        } else {
+            for (size_t step = 0; step <= span; step++) {
+                size_t r = rs + ((start_r - rs + span - (step % span)) % span);
+                Line *l = &b->lines[r];
+                size_t col_min = 0, col_max = l->len;
+                if (!search_line_bounds(l, r, E.search_vis_mode, rs, re,
+                                        E.search_vis_sc, E.search_vis_ec,
+                                        E.search_vis_svc, E.search_vis_evc,
+                                        &col_min, &col_max)) continue;
+                size_t limit = (step == 0 && cur_in_range) ? w->col : col_max;
+                if (limit > col_max) limit = col_max;
+                size_t off = col_min;
+                size_t best_s = 0;
+                bool found = false;
+                size_t ms = 0, me = 0;
+                while (off <= limit && find_in_line_n(l->data, l->len, off, pat, pat_len, icase, &ms, &me)) {
+                    if (me > col_max || ms >= limit) break;
+                    if (ms < col_min) {
+                        off = (ms < l->len) ? utf8_next(l->data, l->len, ms) : (ms + 1);
+                        continue;
+                    }
+                    best_s = ms;
+                    found = true;
+                    off = (me > ms) ? me : ms + 1;
+                }
+                if (found) {
+                    w->row = r;
+                    w->col = best_s;
+                    w->pref_col = best_s;
+                    if (step > 0 && r > start_r) set_status(false, "Search hit TOP, continuing at BOTTOM");
+                    else set_status(false, "?%s", pat);
+                    return;
+                }
+            }
         }
-        for (size_t r = 0; r < best_rows; r++) {
-            for (size_t c = 0; c < best_cols; c++) {
-                size_t idx = c * best_rows + r;
-                if (idx >= count) {
+
+        set_status(true, "E486: Pattern not found: %s", pat);
+        return;
+    }
+
+    size_t start_r = w->row;
+    if (forward) {
+        for (size_t step = 0; step <= total; step++) {
+            size_t r = (start_r + step) % total;
+            Line *l = &b->lines[r];
+            size_t off = (step == 0) ? utf8_next(l->data, l->len, w->col) : 0;
+            if (off <= l->len) {
+                size_t ms, me;
+                if (find_in_line_n(l->data, l->len, off, pat, pat_len, icase, &ms, &me)) {
+                    w->row = r;
+                    w->col = ms;
+                    w->pref_col = ms;
+                    if (step > 0 && r < start_r) set_status(false, "Search hit BOTTOM, continuing at TOP");
+                    else set_status(false, "/%s", pat);
+                    return;
+                }
+            }
+        }
+    } else {
+        for (size_t step = 0; step <= total; step++) {
+            size_t r = (start_r + total - (step % total)) % total;
+            Line *l = &b->lines[r];
+            size_t limit = (step == 0) ? w->col : l->len;
+            size_t off = 0;
+            size_t best_s = 0;
+            bool found = false;
+            size_t ms, me;
+            while (off <= limit && find_in_line_n(l->data, l->len, off, pat, pat_len, icase, &ms, &me)) {
+                if (ms >= limit) break;
+                best_s = ms;
+                found = true;
+                off = (me > ms) ? me : ms + 1;
+            }
+            if (found) {
+                w->row = r;
+                w->col = best_s;
+                w->pref_col = best_s;
+                if (step > 0 && r > start_r) set_status(false, "Search hit TOP, continuing at BOTTOM");
+                else set_status(false, "?%s", pat);
+                return;
+            }
+        }
+    }
+
+    set_status(true, "E486: Pattern not found: %s", pat);
+}
+
+static bool parse_sub_segment(const char **p, char delim, char *out, size_t out_cap) {
+    size_t len = 0;
+    const char *s = *p;
+    while (*s && *s != delim) {
+        if (*s == '\\' && s[1] == delim) {
+            if (len + 1 < out_cap) out[len++] = delim;
+            s += 2;
+        } else {
+            if (len + 1 < out_cap) out[len++] = *s;
+            s++;
+        }
+    }
+    out[len] = '\0';
+    if (*s == delim) {
+        *p = s + 1;
+        return true;
+    }
+    *p = s;
+    return false;
+}
+
+static void execute_substitute(const char *cmd, bool all_lines, bool default_global) {
+    if (!cmd[0]) {
+        set_status(true, "E471: Argument required");
+        return;
+    }
+    char delim = *cmd++;
+    char pat[256] = {0};
+    char repl[256] = {0};
+    if (!parse_sub_segment(&cmd, delim, pat, sizeof(pat))) {
+        set_status(true, "E486: Invalid substitute syntax");
+        return;
+    }
+    parse_sub_segment(&cmd, delim, repl, sizeof(repl));
+
+    bool global = default_global;
+    bool icase = pat_is_icase(pat);
+    for (const char *f = cmd; *f; f++) {
+        if (*f == 'g') global = true;
+        else if (*f == 'i') icase = true;
+        else if (*f == 'I') icase = false;
+    }
+
+    if (!pat[0]) {
+        set_status(true, "E35: No previous regular expression");
+        return;
+    }
+
+    Buffer *b = E.cur_win->buf;
+    size_t r_start = all_lines ? 0 : E.cur_win->row;
+    size_t r_end = all_lines ? (b->num_lines - 1) : E.cur_win->row;
+    bool vis_char = false;
+    bool vis_block = false;
+    size_t vis_sc = 0, vis_ec = 0;
+    size_t vis_svc = 0, vis_evc = 0;
+    if (E.prev_mode == MODE_VISUAL_LINE) {
+        visual_line_bounds(&r_start, &r_end);
+        if (r_end >= b->num_lines) r_end = b->num_lines - 1;
+    } else if (E.prev_mode == MODE_VISUAL_BLOCK) {
+        visual_block_bounds(&r_start, &r_end, &vis_svc, &vis_evc);
+        if (r_end >= b->num_lines) r_end = b->num_lines - 1;
+        vis_block = true;
+    } else if (E.prev_mode == MODE_VISUAL) {
+        visual_char_bounds(&r_start, &vis_sc, &r_end, &vis_ec);
+        if (r_end >= b->num_lines) r_end = b->num_lines - 1;
+        vis_char = true;
+    }
+    bool limit_cols = vis_char || vis_block;
+    size_t repl_len = strlen(repl);
+    int total_subs = 0;
+    int total_lines = 0;
+    bool has_sub_pos = false;
+    bool sub_visible = false;
+    size_t sub_row = 0, sub_col = 0;
+    WinNode *w = E.cur_win;
+    int text_rows = (w->height > 1) ? (w->height - 1) : 1;
+
+    for (size_t r = r_start; r <= r_end; r++) {
+        Line *l = &b->lines[r];
+        size_t col_min = 0;
+        size_t col_max = l->len;
+        if (vis_char) {
+            if (r == r_start) col_min = vis_sc;
+            if (r == r_end) {
+                col_max = (vis_ec < l->len) ? utf8_next(l->data, l->len, vis_ec) : l->len;
+            }
+        } else if (vis_block) {
+            line_vcol_span(l, vis_svc, vis_evc, &col_min, &col_max);
+            if (col_min >= col_max) continue;
+        }
+        size_t off = 0;
+        int line_subs = 0;
+        ABuf nb = {0};
+
+        while (off <= l->len) {
+            size_t ms, me;
+            if (!find_in_line(l->data, off, pat, icase, &ms, &me)) break;
+            if (limit_cols) {
+                if (me > col_max) break;
+                if (ms < col_min) {
+                    size_t next_off = (ms < l->len) ? utf8_next(l->data, l->len, ms) : (ms + 1);
+                    if (next_off > off) ab_append(&nb, l->data + off, next_off - off);
+                    off = next_off;
                     continue;
                 }
-                es_ls_item *it = &items[idx];
-                const char *col = ls_color(it);
-                const char *ico = icons ? lsd_icon(it) : "";
-                if (icons) {
-                    printf("%s%s %s%s", col, ico, it->name, ES_COL_RESET);
-                } else {
-                    printf("%s%s%s", col, it->name, ES_COL_RESET);
+            }
+            if (!has_sub_pos) {
+                has_sub_pos = true;
+                sub_row = r;
+                sub_col = ms;
+            }
+            if (r >= w->row_off && r < w->row_off + (size_t)text_rows) {
+                sub_visible = true;
+            }
+            if (ms > off) ab_append(&nb, l->data + off, ms - off);
+            ab_append(&nb, repl, repl_len);
+            line_subs++;
+            if (me == ms) {
+                if (ms < l->len) ab_append(&nb, l->data + ms, 1);
+                off = ms + 1;
+            } else {
+                off = me;
+            }
+            if (!global) break;
+        }
+
+        if (line_subs > 0) {
+            if (off < l->len) ab_append(&nb, l->data + off, l->len - off);
+            free(l->data);
+            l->data = nb.buf ? nb.buf : strdup("");
+            l->len = nb.len;
+            l->cap = nb.cap ? nb.cap : 1;
+            total_subs += line_subs;
+            total_lines++;
+        } else {
+            free(nb.buf);
+        }
+    }
+
+    if (total_subs > 0) {
+        b->dirty = true; b->edit_seq++;
+        if (has_sub_pos && !sub_visible) {
+            w->row = sub_row;
+            w->col = sub_col;
+            w->pref_col = sub_col;
+        }
+        clamp_cursor(E.cur_win, E.mode);
+        set_status(false, "%d substitution%s on %d line%s",
+                   total_subs, total_subs == 1 ? "" : "s",
+                   total_lines, total_lines == 1 ? "" : "s");
+    } else {
+        set_status(true, "E486: Pattern not found: %s", pat);
+    }
+}
+
+static void lsp_get_uri(const Buffer *b, char *out, size_t cap) {
+    char abs_path[PATH_MAX];
+    if (b->filename && b->filename[0]) {
+        if (realpath(b->filename, abs_path)) {
+            snprintf(out, cap, "file://%s", abs_path);
+            return;
+        }
+        if (b->filename[0] == '/') {
+            snprintf(out, cap, "file://%s", b->filename);
+            return;
+        }
+        char cwd[PATH_MAX];
+        if (getcwd(cwd, sizeof(cwd))) {
+            snprintf(out, cap, "file://%s/%s", cwd, b->filename);
+            return;
+        }
+    }
+    snprintf(out, cap, "file:///tmp/untitled.c");
+}
+
+static void ab_append_json_str(ABuf *ab, const char *s, size_t len) {
+    ab_append(ab, "\"", 1);
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)s[i];
+        if (c == '\"' || c == '\\') {
+            ab_append(ab, "\\", 1);
+            ab_append(ab, (const char *)&c, 1);
+        } else if (c == '\n') {
+            ab_append(ab, "\\n", 2);
+        } else if (c == '\r') {
+            ab_append(ab, "\\r", 2);
+        } else if (c == '\t') {
+            ab_append(ab, "\\t", 2);
+        } else if (c >= 32) {
+            ab_append(ab, (const char *)&c, 1);
+        }
+    }
+    ab_append(ab, "\"", 1);
+}
+
+static void lsp_send_msg(const char *json, size_t len) {
+    if (!E.lsp_active || E.lsp_to_fd < 0) return;
+    char hdr[64];
+    int hlen = snprintf(hdr, sizeof(hdr), "Content-Length: %zu\r\n\r\n", len);
+    if (hlen > 0) {
+        ssize_t r1 = write(E.lsp_to_fd, hdr, (size_t)hlen);
+        ssize_t r2 = write(E.lsp_to_fd, json, len);
+        (void)r1;
+        (void)r2;
+    }
+}
+
+static void lsp_did_open(Buffer *b) {
+    if (!E.lsp_active) return;
+    char uri[PATH_MAX + 16];
+    lsp_get_uri(b, uri, sizeof(uri));
+    const char *lang = "c";
+    if (b->filename) {
+        const char *ext = strrchr(b->filename, '.');
+        if (ext) {
+            if (strcasecmp(ext, ".py") == 0) lang = "python";
+            else if (strcasecmp(ext, ".js") == 0) lang = "javascript";
+            else if (strcasecmp(ext, ".jsx") == 0) lang = "javascriptreact";
+            else if (strcasecmp(ext, ".ts") == 0) lang = "typescript";
+            else if (strcasecmp(ext, ".tsx") == 0) lang = "typescriptreact";
+            else if (strcasecmp(ext, ".rs") == 0) lang = "rust";
+            else if (strcasecmp(ext, ".go") == 0) lang = "go";
+            else if (strcasecmp(ext, ".lua") == 0) lang = "lua";
+            else if (strcasecmp(ext, ".sh") == 0 || strcasecmp(ext, ".bash") == 0 || strcasecmp(ext, ".zsh") == 0) lang = "shellscript";
+            else if (strcasecmp(ext, ".fish") == 0) lang = "fish";
+            else if (strcasecmp(ext, ".json") == 0) lang = "json";
+            else if (strcasecmp(ext, ".html") == 0 || strcasecmp(ext, ".htm") == 0) lang = "html";
+            else if (strcasecmp(ext, ".css") == 0 || strcasecmp(ext, ".scss") == 0) lang = "css";
+            else if (strcasecmp(ext, ".cpp") == 0 || strcasecmp(ext, ".cc") == 0 || strcasecmp(ext, ".cxx") == 0 || strcasecmp(ext, ".hpp") == 0 || strcasecmp(ext, ".hh") == 0 || strcasecmp(ext, ".hxx") == 0) lang = "cpp";
+        }
+    }
+    ABuf ab = {0};
+    ab_printf(&ab, "{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didOpen\",\"params\":{\"textDocument\":{\"uri\":");
+    ab_append_json_str(&ab, uri, strlen(uri));
+    ab_printf(&ab, ",\"languageId\":\"%s\",\"version\":%d,\"text\":\"", lang, ++b->lsp_version);
+    for (size_t i = 0; i < b->num_lines; i++) {
+        for (size_t j = 0; j < b->lines[i].len; j++) {
+            unsigned char c = (unsigned char)b->lines[i].data[j];
+            if (c == '\"' || c == '\\') { ab_append(&ab, "\\", 1); ab_append(&ab, (const char *)&c, 1); }
+            else if (c == '\t') ab_append(&ab, "\\t", 2);
+            else if (c >= 32) ab_append(&ab, (const char *)&c, 1);
+        }
+        if (i + 1 < b->num_lines) ab_append(&ab, "\\n", 2);
+    }
+    ab_append(&ab, "\"}}} ", 4);
+    lsp_send_msg(ab.buf, ab.len);
+    free(ab.buf);
+}
+
+static void lsp_did_change(Buffer *b) {
+    if (!E.lsp_active) return;
+    char uri[PATH_MAX + 16];
+    lsp_get_uri(b, uri, sizeof(uri));
+    ABuf ab = {0};
+    ab_printf(&ab, "{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/didChange\",\"params\":{\"textDocument\":{\"uri\":");
+    ab_append_json_str(&ab, uri, strlen(uri));
+    ab_printf(&ab, ",\"version\":%d},\"contentChanges\":[{\"text\":\"", ++b->lsp_version);
+    for (size_t i = 0; i < b->num_lines; i++) {
+        for (size_t j = 0; j < b->lines[i].len; j++) {
+            unsigned char c = (unsigned char)b->lines[i].data[j];
+            if (c == '\"' || c == '\\') { ab_append(&ab, "\\", 1); ab_append(&ab, (const char *)&c, 1); }
+            else if (c == '\t') ab_append(&ab, "\\t", 2);
+            else if (c >= 32) ab_append(&ab, (const char *)&c, 1);
+        }
+        if (i + 1 < b->num_lines) ab_append(&ab, "\\n", 2);
+    }
+    ab_append(&ab, "\"}]}}", 5);
+    lsp_send_msg(ab.buf, ab.len);
+    free(ab.buf);
+}
+
+static void lsp_request_pos(const char *method, int *out_id) {
+    if (!E.lsp_active) {
+        set_status(true, "LSP not active (use :lsp <server>)");
+        return;
+    }
+    WinNode *w = E.cur_win;
+    char uri[PATH_MAX + 16];
+    lsp_get_uri(w->buf, uri, sizeof(uri));
+    int id = ++E.lsp_next_id;
+    *out_id = id;
+    ABuf ab = {0};
+    ab_printf(&ab, "{\"jsonrpc\":\"2.0\",\"id\":%d,\"method\":\"%s\",\"params\":{\"textDocument\":{\"uri\":", id, method);
+    ab_append_json_str(&ab, uri, strlen(uri));
+    ab_printf(&ab, "},\"position\":{\"line\":%zu,\"character\":%zu}}}", w->row, w->col);
+    lsp_send_msg(ab.buf, ab.len);
+    free(ab.buf);
+}
+
+static void lsp_stop(void) {
+    if (E.lsp_active) {
+        if (E.lsp_to_fd >= 0) close(E.lsp_to_fd);
+        if (E.lsp_from_fd >= 0) close(E.lsp_from_fd);
+        if (E.lsp_pid > 0) {
+            kill(E.lsp_pid, SIGTERM);
+            waitpid(E.lsp_pid, NULL, WNOHANG);
+        }
+        E.lsp_to_fd = -1;
+        E.lsp_from_fd = -1;
+        E.lsp_pid = -1;
+        E.lsp_active = false;
+        E.lsp_num_diags = 0;
+        free(E.lsp_rx);
+        E.lsp_rx = NULL;
+        E.lsp_rx_len = 0;
+        E.lsp_rx_cap = 0;
+    }
+}
+
+static void lsp_start(const char *cmd) {
+    lsp_stop();
+    if (!cmd || !cmd[0]) {
+        set_status(true, "Usage: :lsp <server_cmd>");
+        return;
+    }
+    snprintf(E.lsp_cmd, sizeof(E.lsp_cmd), "%s", cmd);
+    int to_srv[2], from_srv[2];
+    if (pipe(to_srv) != 0 || pipe(from_srv) != 0) {
+        set_status(true, "LSP pipe failed");
+        return;
+    }
+    pid_t pid = fork();
+    if (pid < 0) {
+        set_status(true, "LSP fork failed");
+        return;
+    }
+    if (pid == 0) {
+        dup2(to_srv[0], STDIN_FILENO);
+        dup2(from_srv[1], STDOUT_FILENO);
+        int devnull = open("/dev/null", O_WRONLY);
+        if (devnull >= 0) { dup2(devnull, STDERR_FILENO); close(devnull); }
+        close(to_srv[0]); close(to_srv[1]);
+        close(from_srv[0]); close(from_srv[1]);
+        char *argv[16];
+        int argc = 0;
+        char *dup = strdup(cmd);
+        char *tok = strtok(dup, " ");
+        while (tok && argc < 15) { argv[argc++] = tok; tok = strtok(NULL, " "); }
+        argv[argc] = NULL;
+        execvp(argv[0], argv);
+        _exit(127);
+    }
+    close(to_srv[0]);
+    close(from_srv[1]);
+    fcntl(from_srv[0], F_SETFL, O_NONBLOCK);
+    E.lsp_to_fd = to_srv[1];
+    E.lsp_from_fd = from_srv[0];
+    E.lsp_pid = pid;
+    E.lsp_active = true;
+    E.lsp_next_id = 1;
+
+    char init_msg[512];
+    int ilen = snprintf(init_msg, sizeof(init_msg),
+        "{\"jsonrpc\":\"2.0\",\"id\":%d,\"method\":\"initialize\",\"params\":{\"processId\":%d,\"rootUri\":null,\"capabilities\":{}}}",
+        E.lsp_next_id, (int)getpid());
+    lsp_send_msg(init_msg, (size_t)ilen);
+    const char *inited = "{\"jsonrpc\":\"2.0\",\"method\":\"initialized\",\"params\":{}}";
+    lsp_send_msg(inited, strlen(inited));
+    lsp_did_open(E.cur_win->buf);
+    set_status(false, "LSP started: %s", cmd);
+}
+
+static bool cmd_in_path(const char *cmd) {
+    if (!cmd || !cmd[0]) return false;
+    char bin[256];
+    size_t i = 0;
+    while (cmd[i] && cmd[i] != ' ' && i + 1 < sizeof(bin)) {
+        bin[i] = cmd[i];
+        i++;
+    }
+    bin[i] = '\0';
+    if (!bin[0]) return false;
+    if (strchr(bin, '/')) return access(bin, X_OK) == 0;
+    const char *path_env = getenv("PATH");
+    if (!path_env || !path_env[0]) return false;
+    char *copy = strdup(path_env);
+    if (!copy) return false;
+    bool found = false;
+    char *saveptr = NULL;
+    for (char *tok = strtok_r(copy, ":", &saveptr); tok; tok = strtok_r(NULL, ":", &saveptr)) {
+        char full[PATH_MAX];
+        snprintf(full, sizeof(full), "%s/%s", tok[0] ? tok : ".", bin);
+        if (access(full, X_OK) == 0) {
+            found = true;
+            break;
+        }
+    }
+    free(copy);
+    return found;
+}
+
+static const char *lsp_server_for_filename(const char *filename) {
+    if (!filename || !filename[0]) return NULL;
+    const char *slash = strrchr(filename, '/');
+    const char *base = slash ? slash + 1 : filename;
+    const char *ext = strrchr(base, '.');
+    if (!ext || !ext[1]) return NULL;
+    if (strcasecmp(ext, ".c") == 0 || strcasecmp(ext, ".h") == 0 ||
+        strcasecmp(ext, ".cpp") == 0 || strcasecmp(ext, ".cc") == 0 ||
+        strcasecmp(ext, ".cxx") == 0 || strcasecmp(ext, ".hpp") == 0 ||
+        strcasecmp(ext, ".hh") == 0 || strcasecmp(ext, ".hxx") == 0) {
+        if (cmd_in_path("clangd")) return "clangd";
+    } else if (strcasecmp(ext, ".py") == 0) {
+        if (cmd_in_path("pyright-langserver")) return "pyright-langserver --stdio";
+        if (cmd_in_path("pylsp")) return "pylsp";
+        if (cmd_in_path("jedi-language-server")) return "jedi-language-server";
+    } else if (strcasecmp(ext, ".rs") == 0) {
+        if (cmd_in_path("rust-analyzer")) return "rust-analyzer";
+    } else if (strcasecmp(ext, ".go") == 0) {
+        if (cmd_in_path("gopls")) return "gopls";
+    } else if (strcasecmp(ext, ".js") == 0 || strcasecmp(ext, ".jsx") == 0 ||
+               strcasecmp(ext, ".ts") == 0 || strcasecmp(ext, ".tsx") == 0) {
+        if (cmd_in_path("typescript-language-server")) return "typescript-language-server --stdio";
+    } else if (strcasecmp(ext, ".lua") == 0) {
+        if (cmd_in_path("lua-language-server")) return "lua-language-server";
+    } else if (strcasecmp(ext, ".sh") == 0 || strcasecmp(ext, ".bash") == 0 || strcasecmp(ext, ".zsh") == 0) {
+        if (cmd_in_path("bash-language-server")) return "bash-language-server start";
+    } else if (strcasecmp(ext, ".fish") == 0) {
+        if (cmd_in_path("fish-lsp")) return "fish-lsp start";
+    } else if (strcasecmp(ext, ".json") == 0) {
+        if (cmd_in_path("vscode-json-language-server")) return "vscode-json-language-server --stdio";
+    } else if (strcasecmp(ext, ".html") == 0 || strcasecmp(ext, ".htm") == 0) {
+        if (cmd_in_path("vscode-html-language-server")) return "vscode-html-language-server --stdio";
+    } else if (strcasecmp(ext, ".css") == 0 || strcasecmp(ext, ".scss") == 0) {
+        if (cmd_in_path("vscode-css-language-server")) return "vscode-css-language-server --stdio";
+    }
+    return NULL;
+}
+
+static void lsp_ensure_for_buffer(Buffer *b) {
+    if (!b || !b->filename || !b->filename[0]) return;
+    const char *srv = lsp_server_for_filename(b->filename);
+    if (!srv) return;
+    if (E.lsp_active && strcmp(E.lsp_cmd, srv) == 0) {
+        if (b->lsp_version == 0) lsp_did_open(b);
+        return;
+    }
+    lsp_start(srv);
+}
+
+static bool json_find_int(const char *s, const char *key, long *out) {
+    char pat[64];
+    snprintf(pat, sizeof(pat), "\"%s\":", key);
+    const char *p = strstr(s, pat);
+    if (!p) return false;
+    p += strlen(pat);
+    while (*p == ' ') p++;
+    if (*p != '-' && !isdigit((unsigned char)*p)) return false;
+    *out = strtol(p, NULL, 10);
+    return true;
+}
+
+static void lsp_handle_json(const char *json) {
+    if (strstr(json, "\"textDocument/publishDiagnostics\"")) {
+        E.lsp_num_diags = 0;
+        const char *p = strstr(json, "\"diagnostics\"");
+        if (p) {
+            while ((p = strstr(p, "\"range\"")) != NULL && E.lsp_num_diags < 128) {
+                long ln = 0, ch = 0, sev = 1;
+                const char *sp = strstr(p, "\"start\"");
+                if (sp) {
+                    json_find_int(sp, "line", &ln);
+                    json_find_int(sp, "character", &ch);
                 }
-                int pad = col_w[c] - widths[idx];
-                if (c + 1 < best_cols && (c + 1) * best_rows + r < count) {
-                    printf("%*s  ", pad, "");
+                const char *sv = strstr(p, "\"severity\"");
+                if (sv && sv < p + 256) json_find_int(sv, "severity", &sev);
+                const char *mp = strstr(p, "\"message\":\"");
+                char msg[128] = {0};
+                if (mp && mp < p + 512) {
+                    mp += 11;
+                    size_t ml = 0;
+                    while (*mp && *mp != '\"' && ml + 1 < sizeof(msg)) {
+                        if (*mp == '\\' && mp[1]) mp++;
+                        msg[ml++] = *mp++;
+                    }
+                    msg[ml] = '\0';
+                }
+                E.lsp_diags[E.lsp_num_diags].line = (ln >= 0) ? (size_t)ln : 0;
+                E.lsp_diags[E.lsp_num_diags].col = (ch >= 0) ? (size_t)ch : 0;
+                E.lsp_diags[E.lsp_num_diags].severity = (int)sev;
+                snprintf(E.lsp_diags[E.lsp_num_diags].msg, sizeof(E.lsp_diags[0].msg), "%s", msg);
+                E.lsp_num_diags++;
+                p += 7;
+            }
+        }
+        return;
+    }
+
+    long id = 0;
+    if (json_find_int(json, "id", &id)) {
+        if (id == E.lsp_def_id && E.lsp_def_id > 0) {
+            E.lsp_def_id = 0;
+            const char *sp = strstr(json, "\"start\"");
+            long ln = 0, ch = 0;
+            if (sp && json_find_int(sp, "line", &ln) && json_find_int(sp, "character", &ch)) {
+                WinNode *w = E.cur_win;
+                if (ln >= 0 && (size_t)ln < w->buf->num_lines) {
+                    w->row = (size_t)ln;
+                    w->col = (ch >= 0) ? (size_t)ch : 0;
+                    clamp_cursor(w, E.mode);
+                    set_status(false, "Jumped to definition (%ld:%ld)", ln + 1, ch + 1);
+                }
+            } else {
+                set_status(false, "Definition not found");
+            }
+        } else if (id == E.lsp_comp_id && E.lsp_comp_id > 0) {
+            E.lsp_comp_id = 0;
+            if (E.mode == MODE_INSERT) {
+                const char *p = json;
+                int cnt = 0;
+                while ((p = strstr(p, "\"label\":\"")) != NULL && cnt < 12) {
+                    p += 9;
+                    char lbl[64] = {0};
+                    size_t ll = 0;
+                    while (*p && *p != '\"' && ll + 1 < sizeof(lbl)) {
+                        if (*p == '\\' && p[1]) p++;
+                        lbl[ll++] = *p++;
+                    }
+                    lbl[ll] = '\0';
+                    if (lbl[0]) {
+                        bool dup = false;
+                        for (int k = 0; k < cnt; k++) {
+                            if (strcmp(E.comp_items[k], lbl) == 0) { dup = true; break; }
+                        }
+                        if (!dup) {
+                            snprintf(E.comp_items[cnt], sizeof(E.comp_items[0]), "%s", lbl);
+                            snprintf(E.comp_kinds[cnt], sizeof(E.comp_kinds[0]), "LSP");
+                            cnt++;
+                        }
+                    }
+                }
+                if (cnt > 0) {
+                    E.comp_count = cnt;
+                    E.comp_sel = 0;
+                    E.comp_open = true;
                 }
             }
-            putchar('\n');
-        }
-        free(col_w);
-        free(widths);
-    }
-    for (size_t i = 0; i < count; i++) {
-        free(items[i].name);
-    }
-    free(items);
-    return ES_EXIT_OK;
-}
-
-static int es_run_ls(int argc, char **argv) {
-    int show_all = 0, long_fmt = 0, one_col = 0;
-    int icons = g_es.ls_icons_enabled;
-    const char *targets[ES_MAX_ARGS];
-    int tcount = 0;
-    for (int i = 1; i < argc; i++) {
-        if (strcmp(argv[i], "--no-icons") == 0) icons = 0;
-        else if (strcmp(argv[i], "--icons") == 0) icons = 1;
-        else if (argv[i][0] == '-' && argv[i][1] != '\0') {
-            for (const char *f = argv[i] + 1; *f; f++) {
-                if (*f == 'a' || *f == 'A') show_all = 1;
-                else if (*f == 'l') long_fmt = 1;
-                else if (*f == '1') one_col = 1;
+        } else if (id == E.lsp_hover_id && E.lsp_hover_id > 0) {
+            E.lsp_hover_id = 0;
+            const char *vp = strstr(json, "\"value\":\"");
+            if (vp) {
+                vp += 9;
+                char hmsg[200] = {0};
+                size_t hl = 0;
+                while (*vp && *vp != '\"' && hl + 1 < sizeof(hmsg)) {
+                    if (*vp == '\\' && vp[1] == 'n') { hmsg[hl++] = ' '; vp += 2; continue; }
+                    if (*vp == '\\' && vp[1]) vp++;
+                    hmsg[hl++] = *vp++;
+                }
+                set_status(false, "%s", hmsg[0] ? hmsg : "No hover info");
             }
-        } else if (tcount < ES_MAX_ARGS) {
-            targets[tcount++] = argv[i];
         }
     }
-    if (tcount == 0) {
-        return list_dir(".", show_all, long_fmt, one_col, icons);
-    }
-    int rc = ES_EXIT_OK;
-    for (int i = 0; i < tcount; i++) {
-        if (tcount > 1) {
-            printf("%s:\n", targets[i]);
+}
+
+static void lsp_poll(void) {
+    if (!E.lsp_active || E.lsp_from_fd < 0) return;
+    char tmp[4096];
+    ssize_t n;
+    while ((n = read(E.lsp_from_fd, tmp, sizeof(tmp))) > 0) {
+        if (E.lsp_rx_len + (size_t)n + 1 > E.lsp_rx_cap) {
+            size_t nc = E.lsp_rx_cap ? E.lsp_rx_cap * 2 : 8192;
+            while (nc < E.lsp_rx_len + (size_t)n + 1) nc *= 2;
+            E.lsp_rx = realloc(E.lsp_rx, nc);
+            if (!E.lsp_rx) die("realloc");
+            E.lsp_rx_cap = nc;
         }
-        if (list_dir(targets[i], show_all, long_fmt, one_col, icons) != 0) {
-            rc = ES_EXIT_FAIL;
+        memcpy(E.lsp_rx + E.lsp_rx_len, tmp, (size_t)n);
+        E.lsp_rx_len += (size_t)n;
+        E.lsp_rx[E.lsp_rx_len] = '\0';
+    }
+    while (E.lsp_rx && E.lsp_rx_len > 0) {
+        char *hdr_end = strstr(E.lsp_rx, "\r\n\r\n");
+        if (!hdr_end) break;
+        const char *cl = strstr(E.lsp_rx, "Content-Length:");
+        if (!cl || cl > hdr_end) {
+            size_t drop = (size_t)(hdr_end + 4 - E.lsp_rx);
+            memmove(E.lsp_rx, hdr_end + 4, E.lsp_rx_len - drop + 1);
+            E.lsp_rx_len -= drop;
+            continue;
+        }
+        size_t body_len = (size_t)strtoul(cl + 15, NULL, 10);
+        size_t hdr_size = (size_t)(hdr_end + 4 - E.lsp_rx);
+        if (E.lsp_rx_len < hdr_size + body_len) break;
+        char *body = malloc(body_len + 1);
+        if (!body) die("malloc");
+        memcpy(body, E.lsp_rx + hdr_size, body_len);
+        body[body_len] = '\0';
+        lsp_handle_json(body);
+        free(body);
+        size_t total = hdr_size + body_len;
+        memmove(E.lsp_rx, E.lsp_rx + total, E.lsp_rx_len - total + 1);
+        E.lsp_rx_len -= total;
+    }
+}
+
+static void cmd_out_close(void) {
+    if (E.cmd_out_lines) {
+        for (size_t i = 0; i < E.cmd_out_count; i++) free(E.cmd_out_lines[i]);
+        free(E.cmd_out_lines);
+        E.cmd_out_lines = NULL;
+    }
+    E.cmd_out_count = 0;
+    E.cmd_out_off = 0;
+    E.cmd_out_open = false;
+}
+
+static void strip_ansi_in_place(char *s) {
+    char *dst = s;
+    const char *src = s;
+    while (*src) {
+        unsigned char c = (unsigned char)*src;
+        if (c == 0x1b) {
+            src++;
+            if (*src == '[') {
+                src++;
+                while (*src && ((unsigned char)*src < 0x40 || (unsigned char)*src > 0x7E)) {
+                    src++;
+                }
+                if (*src) src++;
+            } else if (*src == ']' || *src == 'P' || *src == 'X' || *src == '^' || *src == '_') {
+                src++;
+                while (*src) {
+                    if ((unsigned char)*src == 0x07) {
+                        src++;
+                        break;
+                    }
+                    if ((unsigned char)*src == 0x1b && src[1] == '\\') {
+                        src += 2;
+                        break;
+                    }
+                    src++;
+                }
+            } else if (*src == '(' || *src == ')' || *src == '*' || *src == '+' || *src == '#') {
+                src++;
+                if (*src) src++;
+            } else if (*src) {
+                src++;
+            }
+        } else {
+            *dst++ = *src++;
         }
     }
-    return rc;
+    *dst = '\0';
 }
 
-static int bi_pwd(void) {
-    char cwd[ES_MAX_PATH];
-    if (!getcwd(cwd, sizeof(cwd))) {
-        perror("pwd");
-        return ES_EXIT_FAIL;
+static void execute_shell_cmd(const char *cmd) {
+    while (*cmd == ' ') cmd++;
+    if (!cmd[0]) return;
+    cmd_out_close();
+
+    char old_cwd[PATH_MAX];
+    bool has_old = (getcwd(old_cwd, sizeof(old_cwd)) != NULL);
+    char fdir[PATH_MAX];
+    get_file_dir(E.cur_win->buf->filename, fdir, sizeof(fdir));
+    if (fdir[0]) { int r = chdir(fdir); (void)r; }
+
+    int pfd[2];
+    FILE *fp = NULL;
+    pid_t pid = -1;
+    if (pipe(pfd) == 0) {
+        pid = fork();
+        if (pid == 0) {
+            close(pfd[0]);
+            dup2(pfd[1], STDOUT_FILENO);
+            dup2(pfd[1], STDERR_FILENO);
+            close(pfd[1]);
+            setenv("NVIM", "ete", 1);
+            execlp("fish", "fish", "-c", cmd, (char *)NULL);
+            execl("/bin/sh", "sh", "-c", cmd, (char *)NULL);
+            _exit(127);
+        }
+        close(pfd[1]);
+        if (pid > 0) fp = fdopen(pfd[0], "r");
+        else close(pfd[0]);
     }
-    printf("%s\n", cwd);
-    return ES_EXIT_OK;
+    size_t cap = 16;
+    E.cmd_out_lines = malloc(cap * sizeof(char *));
+    if (!E.cmd_out_lines) die("malloc");
+    E.cmd_out_count = 0;
+    if (fp) {
+        char *line = NULL;
+        size_t lcap = 0;
+        ssize_t llen;
+        while ((llen = getline(&line, &lcap, fp)) != -1) {
+            while (llen > 0 && (line[llen - 1] == '\n' || line[llen - 1] == '\r')) {
+                line[--llen] = '\0';
+            }
+            strip_ansi_in_place(line);
+            if (E.cmd_out_count == cap) {
+                cap *= 2;
+                E.cmd_out_lines = realloc(E.cmd_out_lines, cap * sizeof(char *));
+                if (!E.cmd_out_lines) die("realloc");
+            }
+            E.cmd_out_lines[E.cmd_out_count++] = strdup(line);
+        }
+        free(line);
+        fclose(fp);
+        if (pid > 0) waitpid(pid, NULL, 0);
+    }
+    if (E.cmd_out_count == 0) {
+        E.cmd_out_lines[E.cmd_out_count++] = strdup("(no output)");
+    }
+    if (has_old) { int r = chdir(old_cwd); (void)r; }
+
+    if (E.cur_win && E.cur_win->buf) {
+        buffer_init_git_head(E.cur_win->buf);
+        buffer_update_git(E.cur_win->buf);
+    }
+    snprintf(E.cmd_out_title, sizeof(E.cmd_out_title), " :! %.*s ", 200, cmd);
+    E.cmd_out_off = 0;
+    E.cmd_out_open = true;
 }
 
-static int bi_exit(int argc, char **argv) {
-    g_es.should_exit = 1;
-    g_es.exit_code = argc >= 2 ? atoi(argv[1]) : g_es.last_status;
-    return g_es.exit_code;
+static void tree_rebuild(void);
+static void open_file_in_current_win(const char *raw_path) {
+    if (!raw_path || !raw_path[0] || !E.cur_win) return;
+    char path[PATH_MAX];
+    resolve_path_from_cur_file(raw_path, path, sizeof(path));
+
+    struct stat st;
+    if (stat(path, &st) == 0 && S_ISDIR(st.st_mode)) {
+        char rp_dir[PATH_MAX];
+        if (realpath(path, rp_dir)) {
+            snprintf(E.tree_root, sizeof(E.tree_root), "%s", rp_dir);
+        } else {
+            snprintf(E.tree_root, sizeof(E.tree_root), "%s", path);
+        }
+        tree_rebuild();
+        E.tree_open = true;
+        E.tree_focused = true;
+        E.term_focused = false;
+        set_status(false, "%s", E.tree_root);
+        return;
+    }
+
+    char rp[PATH_MAX];
+    const char *cmp_path = realpath(path, rp) ? rp : path;
+    Buffer *found = NULL;
+    for (size_t i = 0; i < E.num_buffers; i++) {
+        if (!E.buffers[i]->filename) continue;
+        char brp[PATH_MAX];
+        const char *bcmp = realpath(E.buffers[i]->filename, brp) ? brp : E.buffers[i]->filename;
+        if (strcmp(bcmp, cmp_path) == 0) {
+            found = E.buffers[i];
+            break;
+        }
+    }
+    if (!found) {
+        found = buffer_create();
+        buffer_load_file(found, cmp_path);
+    }
+    E.cur_win->buf = found;
+    E.cur_win->row = 0;
+    E.cur_win->col = 0;
+    E.cur_win->pref_col = 0;
+    E.cur_win->row_off = 0;
+    E.cur_win->col_off = 0;
+    E.cur_win->sub_row_off = 0;
+    if (found->num_mc_marks == 0) E.mc_active = false;
+    gc_unused_buffers();
+    lsp_ensure_for_buffer(found);
 }
 
-static int es_hex_val(char c) {
+static void execute_command(const char *raw) {
+    while (*raw == ' ') raw++;
+    if (!raw[0]) return;
+
+    if (raw[0] == '!') {
+        execute_shell_cmd(raw + 1);
+        return;
+    }
+
+    if (raw[0] == '/') {
+        buffer_push_undo(E.cur_win->buf, E.cur_win->row, E.cur_win->col);
+        execute_substitute(raw, true, true);
+        lsp_did_change(E.cur_win->buf);
+        return;
+    }
+    if (strncmp(raw, "%s", 2) == 0 && raw[2] != '\0' && !isalnum((unsigned char)raw[2])) {
+        buffer_push_undo(E.cur_win->buf, E.cur_win->row, E.cur_win->col);
+        execute_substitute(raw + 2, true, false);
+        lsp_did_change(E.cur_win->buf);
+        return;
+    }
+    if (raw[0] == 's' && raw[1] != '\0' && !isalnum((unsigned char)raw[1]) &&
+        strncmp(raw, "sp", 2) != 0) {
+        buffer_push_undo(E.cur_win->buf, E.cur_win->row, E.cur_win->col);
+        execute_substitute(raw + 1, false, false);
+        lsp_did_change(E.cur_win->buf);
+        return;
+    }
+    if (strncmp(raw, "lsp ", 4) == 0) {
+        const char *scmd = raw + 4;
+        while (*scmd == ' ') scmd++;
+        lsp_start(scmd);
+        return;
+    }
+    if (strcmp(raw, "lsp-stop") == 0) {
+        lsp_stop();
+        set_status(false, "LSP stopped");
+        return;
+    }
+
+    if (strcmp(raw, "q") == 0 || strcmp(raw, "close") == 0) {
+        win_close_current(false);
+    } else if (strcmp(raw, "q!") == 0) {
+        win_close_current(true);
+    } else if (strcmp(raw, "w") == 0) {
+        buffer_save_file(E.cur_win->buf, NULL);
+    } else if (strncmp(raw, "w ", 2) == 0) {
+        const char *fn = raw + 2;
+        while (*fn == ' ') fn++;
+        buffer_save_file(E.cur_win->buf, fn);
+    } else if (strcmp(raw, "wq") == 0 || strcmp(raw, "x") == 0) {
+        if (!E.cur_win->buf->dirty && strcmp(raw, "x") == 0) {
+            win_close_current(false);
+        } else if (buffer_save_file(E.cur_win->buf, NULL)) {
+            win_close_current(true);
+        }
+    } else if (strcmp(raw, "x!") == 0 || strcmp(raw, "wq!") == 0) {
+        if (buffer_save_file(E.cur_win->buf, NULL)) {
+            win_close_current(true);
+        }
+    } else if (strncmp(raw, "open ", 5) == 0 || strncmp(raw, "o ", 2) == 0 || strncmp(raw, "e ", 2) == 0) {
+        const char *fn = (strncmp(raw, "open ", 5) == 0) ? (raw + 5) : (raw + 2);
+        while (*fn == ' ') fn++;
+        if (!fn[0]) {
+            set_status(true, "E471: Filename required");
+        } else {
+            open_file_in_current_win(fn);
+        }
+    } else if (strcmp(raw, "sp") == 0 || strncmp(raw, "sp ", 3) == 0) {
+        const char *fn = (raw[2] == ' ') ? raw + 3 : NULL;
+        while (fn && *fn == ' ') fn++;
+        win_split(SPLIT_H, fn);
+    } else if (strcmp(raw, "vsp") == 0 || strncmp(raw, "vsp ", 4) == 0) {
+        const char *fn = (raw[3] == ' ') ? raw + 4 : NULL;
+        while (fn && *fn == ' ') fn++;
+        win_split(SPLIT_V, fn);
+    } else {
+        char *endp = NULL;
+        long lno = strtol(raw, &endp, 10);
+        if (endp != raw && *endp == '\0' && lno >= 1) {
+            size_t target = (size_t)(lno - 1);
+            if (target >= E.cur_win->buf->num_lines) target = E.cur_win->buf->num_lines - 1;
+            E.cur_win->row = target;
+            clamp_cursor(E.cur_win, MODE_NORMAL);
+        } else {
+            set_status(true, "E492: Not an editor command: %s", raw);
+        }
+    }
+}
+
+typedef enum {
+    LANG_GENERIC = 0,
+    LANG_C,
+    LANG_FISH,
+    LANG_ES,
+    LANG_SH,
+    LANG_MAKE,
+    LANG_PY,
+    LANG_JS,
+    LANG_RS,
+    LANG_GO,
+    LANG_LUA,
+    LANG_DATA,
+    LANG_MD
+} FileLang;
+
+static FileLang detect_buf_lang(const Buffer *b) {
+    if (!b || !b->filename || !b->filename[0]) return LANG_GENERIC;
+    const char *slash = strrchr(b->filename, '/');
+    const char *base = slash ? slash + 1 : b->filename;
+    if (strcasecmp(base, "Makefile") == 0 || strcasecmp(base, "GNUmakefile") == 0) return LANG_MAKE;
+    if (strcmp(base, "PKGBUILD") == 0 || strcmp(base, ".bashrc") == 0 ||
+        strcmp(base, ".zshrc") == 0 || strcmp(base, ".profile") == 0) return LANG_SH;
+    const char *dot = strrchr(base, '.');
+    if (!dot) return LANG_GENERIC;
+    if (strcasecmp(dot, ".c") == 0 || strcasecmp(dot, ".h") == 0 ||
+        strcasecmp(dot, ".cpp") == 0 || strcasecmp(dot, ".hpp") == 0 ||
+        strcasecmp(dot, ".cc") == 0 || strcasecmp(dot, ".cxx") == 0) return LANG_C;
+    if (strcasecmp(dot, ".fish") == 0) return LANG_FISH;
+    if (strcasecmp(dot, ".es") == 0) return LANG_ES;
+    if (strcasecmp(dot, ".sh") == 0 || strcasecmp(dot, ".bash") == 0 ||
+        strcasecmp(dot, ".zsh") == 0 || strcasecmp(dot, ".ksh") == 0) return LANG_SH;
+    if (strcasecmp(dot, ".mk") == 0) return LANG_MAKE;
+    if (strcasecmp(dot, ".py") == 0) return LANG_PY;
+    if (strcasecmp(dot, ".js") == 0 || strcasecmp(dot, ".ts") == 0 ||
+        strcasecmp(dot, ".jsx") == 0 || strcasecmp(dot, ".tsx") == 0 ||
+        strcasecmp(dot, ".mjs") == 0) return LANG_JS;
+    if (strcasecmp(dot, ".rs") == 0) return LANG_RS;
+    if (strcasecmp(dot, ".go") == 0) return LANG_GO;
+    if (strcasecmp(dot, ".lua") == 0) return LANG_LUA;
+    if (strcasecmp(dot, ".json") == 0 || strcasecmp(dot, ".toml") == 0 ||
+        strcasecmp(dot, ".yaml") == 0 || strcasecmp(dot, ".yml") == 0 ||
+        strcasecmp(dot, ".ini") == 0 || strcasecmp(dot, ".conf") == 0 ||
+        strcasecmp(dot, ".cfg") == 0 || strcasecmp(dot, ".service") == 0 ||
+        strcasecmp(dot, ".desktop") == 0) return LANG_DATA;
+    if (strcasecmp(dot, ".md") == 0) return LANG_MD;
+    return LANG_GENERIC;
+}
+
+static bool line_starts_kw(const char *s, size_t len, const char *kw) {
+    size_t klen = strlen(kw);
+    if (len < klen || memcmp(s, kw, klen) != 0) return false;
+    return len == klen || isspace((unsigned char)s[klen]) || s[klen] == '(' || s[klen] == ';';
+}
+
+static bool line_ends_kw(const char *s, size_t len, const char *kw) {
+    size_t klen = strlen(kw);
+    if (len < klen || memcmp(s + len - klen, kw, klen) != 0) return false;
+    return len == klen || isspace((unsigned char)s[len - klen - 1]) || s[len - klen - 1] == ';';
+}
+
+static size_t compute_base_indent(const Line *l, size_t upto, char *out, size_t cap) {
+    size_t ind = 0;
+    while (ind < upto && ind < l->len && (l->data[ind] == ' ' || l->data[ind] == '\t')) ind++;
+    size_t n = (ind < cap - 1) ? ind : (cap - 1);
+    if (n > 0) memcpy(out, l->data, n);
+    out[n] = '\0';
+    return n;
+}
+
+static size_t compute_auto_indent(const Buffer *b, const Line *l, size_t upto, char *out, size_t cap) {
+    size_t base_len = compute_base_indent(l, upto, out, cap);
+    size_t ind = 0;
+    while (ind < upto && ind < l->len && (l->data[ind] == ' ' || l->data[ind] == '\t')) ind++;
+    size_t end = (upto <= l->len) ? upto : l->len;
+    while (end > ind && isspace((unsigned char)l->data[end - 1])) end--;
+    if (end <= ind) return base_len;
+
+    const char *trim = l->data + ind;
+    size_t tlen = end - ind;
+    char last_ch = trim[tlen - 1];
+    FileLang lang = detect_buf_lang(b);
+    bool inc = false;
+
+    if (last_ch == '{' || last_ch == '(' || last_ch == '[') {
+        inc = true;
+    } else if (lang == LANG_PY || lang == LANG_DATA) {
+        if (last_ch == ':') inc = true;
+    } else if (lang == LANG_FISH || lang == LANG_ES) {
+        if (line_starts_kw(trim, tlen, "fn") || line_starts_kw(trim, tlen, "function") || line_starts_kw(trim, tlen, "if") ||
+            line_starts_kw(trim, tlen, "else") || line_starts_kw(trim, tlen, "for") ||
+            line_starts_kw(trim, tlen, "while") || line_starts_kw(trim, tlen, "switch") ||
+            line_starts_kw(trim, tlen, "case") || line_starts_kw(trim, tlen, "begin")) {
+            if (!line_ends_kw(trim, tlen, "end") &&
+                !(lang == LANG_ES && (line_ends_kw(trim, tlen, "fi") || line_ends_kw(trim, tlen, "done")))) {
+                inc = true;
+            }
+        }
+    } else if (lang == LANG_SH) {
+        if (line_ends_kw(trim, tlen, "then") || line_ends_kw(trim, tlen, "do") ||
+            line_ends_kw(trim, tlen, "else")) {
+            inc = true;
+        }
+    } else if (lang == LANG_LUA) {
+        if (line_ends_kw(trim, tlen, "then") || line_ends_kw(trim, tlen, "do") ||
+            line_ends_kw(trim, tlen, "else") || line_ends_kw(trim, tlen, "repeat") ||
+            line_starts_kw(trim, tlen, "function") ||
+            (tlen >= 14 && memcmp(trim, "local function", 14) == 0 &&
+             (tlen == 14 || isspace((unsigned char)trim[14])))) {
+            inc = true;
+        }
+    } else if (E.lsp_active && E.lsp_cmd[0]) {
+        if ((strstr(E.lsp_cmd, "py") || strstr(E.lsp_cmd, "ruff")) && last_ch == ':') inc = true;
+    }
+
+    if (inc) {
+        bool use_tab = (base_len > 0 && out[0] == '\t');
+        const char *unit = use_tab ? "\t" : "    ";
+        size_t ulen = use_tab ? 1 : TAB_WIDTH;
+        if (base_len + ulen < cap) {
+            memcpy(out + base_len, unit, ulen);
+            base_len += ulen;
+            out[base_len] = '\0';
+        }
+    }
+    return base_len;
+}
+
+static bool word_in_list(const char *s, size_t len, const char *const *list) {
+    if (len == 0) return false;
+    char c0 = s[0];
+    for (int i = 0; list[i]; i++) {
+        const char *w = list[i];
+        if (w[0] == c0 && strlen(w) == len && memcmp(s, w, len) == 0) return true;
+    }
+    return false;
+}
+
+static const char *syntax_word_color(FileLang lang, const Line *l, size_t i, size_t j) {
+    const char *w = l->data + i;
+    size_t len = j - i;
+
+    static const char *c_kws[] = {
+        "if","else","for","while","do","switch","case","default","break",
+        "continue","return","struct","typedef","enum","union","static","const",
+        "extern","inline","sizeof","volatile","register","goto","auto",NULL
+    };
+    static const char *c_tps[] = {
+        "void","int","char","long","short","float","double","unsigned",
+        "signed","bool","size_t","ssize_t","pid_t","uint8_t","uint16_t","uint32_t",
+        "uint64_t","int8_t","int16_t","int32_t","int64_t","FILE","Line","Buffer",
+        "WinNode","TreeEntry","true","false","NULL",NULL
+    };
+    static const char *fish_kws[] = {
+        "function","end","if","else","for","in","while","switch","case",
+        "break","continue","return","and","or","not","begin",NULL
+    };
+    static const char *es_kws[] = {
+        "fn","function","end","fi","if","then","else","for","in","while","do",
+        "done","switch","case","break","continue","return","and","or","not",
+        "begin",NULL
+    };
+    static const char *es_bi[] = {
+        "set","export","unset","env","echo","printf","test","alias","unalias",
+        "source","include","eval","exec","cd","z","pwd","exit","read","check",
+        "disown","set_color","functions","abbr","commandline","count","bind",
+        "binds","has","exists","is_interactive","true","false","jobs","fg",
+        "bg","ls","lsd","clear","history","type","which","help","prompt_pwd",
+        "fish_git_prompt","fish_prompt","fish_right_prompt",
+        "fish_user_key_bindings","zoxide","__zoxide_z","doas","mkdir","rm",
+        "cp","mv","cat","chmod","chown","ln","find","grep","sed","awk",NULL
+    };
+    static const char *fish_bi[] = {
+        "set","echo","printf","test","alias","source","eval","exec","cd","pwd",
+        "exit","read","disown","fish_add_path","set_color","command","builtin",
+        "status","true","false","string","math","count","contains","type",
+        "functions","complete","bind","ulimit","clear","grep","sed","awk",
+        "ls","mkdir","rm","cp","mv","cat","chmod","chown","ln","find",NULL
+    };
+    static const char *sh_kws[] = {
+        "if","then","else","elif","fi","for","in","while","until","do","done",
+        "case","esac","function","select","return","break","continue","local",
+        "export","readonly","unset","shift","source","eval","exec","trap",NULL
+    };
+    static const char *make_kws[] = {
+        "ifeq","ifneq","ifdef","ifndef","else","endif","include","define",
+        "endef","export","unexport","override","vpath","PHONY","DEFAULT",NULL
+    };
+    static const char *py_kws[] = {
+        "def","class","import","from","as","if","elif","else","for","while",
+        "return","yield","with","try","except","finally","raise","pass","break",
+        "continue","lambda","and","or","not","in","is","async","await","global",
+        "nonlocal","del","assert",NULL
+    };
+    static const char *py_bi[] = {
+        "True","False","None","self","cls","print","len","range","dict","list",
+        "set","tuple","str","int","float","bool","open","enumerate","zip","map",
+        "filter","sorted","isinstance","super",NULL
+    };
+    static const char *other_kws[] = {
+        "if","else","for","while","do","switch","case","default","break",
+        "continue","return","fn","func","function","let","mut","var","const",
+        "pub","impl","trait","struct","enum","type","interface","package",
+        "import","export","from","as","async","await","match","use","mod",
+        "crate","defer","go","chan","select","local","then","elseif","end",
+        "true","false","nil","null","undefined","try","catch","finally","throw",NULL
+    };
+    static const char *data_vals[] = {"true","false","null","yes","no","on","off",NULL};
+
+    if (lang == LANG_FISH) {
+        if (word_in_list(w, len, fish_kws)) return "\x1b[38;5;141;1m";
+        if (word_in_list(w, len, fish_bi)) return "\x1b[38;5;75m";
+    } else if (lang == LANG_ES) {
+        if (word_in_list(w, len, es_kws)) return "\x1b[38;5;141;1m";
+        if (word_in_list(w, len, es_bi)) return "\x1b[38;5;75m";
+    } else if (lang == LANG_SH) {
+        if (word_in_list(w, len, sh_kws)) return "\x1b[38;5;141;1m";
+        if (word_in_list(w, len, fish_bi)) return "\x1b[38;5;75m";
+    } else if (lang == LANG_MAKE) {
+        if (word_in_list(w, len, make_kws)) return "\x1b[38;5;141;1m";
+        size_t k = j;
+        while (k < l->len && (l->data[k] == ' ' || l->data[k] == '\t')) k++;
+        if (k < l->len && (l->data[k] == '=' || strncmp(l->data + k, ":=", 2) == 0 ||
+            strncmp(l->data + k, "+=", 2) == 0 || strncmp(l->data + k, "?=", 2) == 0)) {
+            return "\x1b[38;5;221m";
+        }
+        if (i == 0 && k < l->len && l->data[k] == ':') return "\x1b[38;5;75;1m";
+    } else if (lang == LANG_PY) {
+        if (word_in_list(w, len, py_kws)) return "\x1b[38;5;141;1m";
+        if (word_in_list(w, len, py_bi)) return "\x1b[38;5;81m";
+    } else if (lang == LANG_DATA) {
+        if (word_in_list(w, len, data_vals)) return "\x1b[38;5;215m";
+        size_t k = j;
+        while (k < l->len && (l->data[k] == ' ' || l->data[k] == '\t')) k++;
+        if (k < l->len && (l->data[k] == '=' || l->data[k] == ':')) return "\x1b[38;5;75m";
+    } else if (lang == LANG_C || lang == LANG_GENERIC) {
+        if (word_in_list(w, len, c_tps)) return "\x1b[38;5;81m";
+        if (word_in_list(w, len, c_kws)) return "\x1b[38;5;141;1m";
+    } else {
+        if (word_in_list(w, len, other_kws)) return "\x1b[38;5;141;1m";
+    }
+
+    if (j < l->len && l->data[j] == '(') return "\x1b[38;5;75m";
+    return NULL;
+}
+
+static const char *syntax_color_at(FileLang lang, const Line *l, size_t i,
+                                   bool *in_str, char *str_delim, bool *in_cmt, size_t *tok_end) {
+    if (*in_cmt) return "\x1b[38;5;244;3m";
+
+    if (*in_str) {
+        if ((lang == LANG_FISH || lang == LANG_ES || lang == LANG_SH || lang == LANG_MAKE) &&
+            *str_delim == '"' && l->data[i] == '$' && i + 1 < l->len &&
+            (isalnum((unsigned char)l->data[i + 1]) || l->data[i + 1] == '_' ||
+             l->data[i + 1] == '{' || l->data[i + 1] == '(' ||
+             l->data[i + 1] == '?' || l->data[i + 1] == '$')) {
+            size_t j = i + 1;
+            if (l->data[j] == '{' || l->data[j] == '(') {
+                char close_c = (l->data[j] == '{') ? '}' : ')';
+                j++;
+                while (j < l->len && l->data[j] != close_c) j++;
+                if (j < l->len) j++;
+            } else if (l->data[j] == '?' || l->data[j] == '$') {
+                j++;
+            } else {
+                while (j < l->len && (isalnum((unsigned char)l->data[j]) || l->data[j] == '_')) j++;
+            }
+            *tok_end = j;
+            return "\x1b[38;5;81m";
+        }
+        if (l->data[i] == *str_delim && (i == 0 || l->data[i - 1] != '\\')) {
+            *in_str = false;
+            *str_delim = 0;
+            *tok_end = i + 1;
+            return "\x1b[38;5;114m";
+        }
+        return "\x1b[38;5;114m";
+    }
+
+    if (i < *tok_end) return NULL;
+
+    if (lang == LANG_FISH || lang == LANG_ES || lang == LANG_SH || lang == LANG_MAKE ||
+        lang == LANG_PY || lang == LANG_DATA) {
+        if (l->data[i] == '#') {
+            *in_cmt = true;
+            return "\x1b[38;5;244;3m";
+        }
+    } else if (lang == LANG_LUA) {
+        if (l->data[i] == '-' && i + 1 < l->len && l->data[i + 1] == '-') {
+            *in_cmt = true;
+            return "\x1b[38;5;244;3m";
+        }
+    } else if (lang == LANG_MD) {
+        if (i == 0 && l->data[i] == '#') {
+            *in_cmt = true;
+            return "\x1b[38;5;75;1m";
+        }
+    } else {
+        if (l->data[i] == '/' && i + 1 < l->len && l->data[i + 1] == '/') {
+            *in_cmt = true;
+            return "\x1b[38;5;244;3m";
+        }
+        if (l->data[i] == '#') {
+            *tok_end = l->len;
+            return "\x1b[38;5;205m";
+        }
+    }
+
+    if (l->data[i] == '"' || l->data[i] == '\'' || (lang == LANG_MD && l->data[i] == '`')) {
+        *in_str = true;
+        *str_delim = l->data[i];
+        return "\x1b[38;5;114m";
+    }
+
+    if ((lang == LANG_FISH || lang == LANG_ES || lang == LANG_SH || lang == LANG_MAKE) && l->data[i] == '$') {
+        size_t j = i + 1;
+        if (j < l->len && (l->data[j] == '{' || l->data[j] == '(')) {
+            char close_c = (l->data[j] == '{') ? '}' : ')';
+            j++;
+            while (j < l->len && l->data[j] != close_c) j++;
+            if (j < l->len) j++;
+        } else if (j < l->len && (l->data[j] == '@' || l->data[j] == '<' || l->data[j] == '^' ||
+                   l->data[j] == '*' || l->data[j] == '?' || l->data[j] == '$')) {
+            j++;
+        } else {
+            while (j < l->len && (isalnum((unsigned char)l->data[j]) || l->data[j] == '_')) j++;
+        }
+        *tok_end = j;
+        return "\x1b[38;5;81m";
+    }
+
+    if ((lang == LANG_FISH || lang == LANG_ES || lang == LANG_SH) && l->data[i] == '-' &&
+        (i == 0 || isspace((unsigned char)l->data[i - 1])) &&
+        i + 1 < l->len && (isalpha((unsigned char)l->data[i + 1]) || l->data[i + 1] == '-')) {
+        size_t j = i + 1;
+        while (j < l->len && (isalnum((unsigned char)l->data[j]) || l->data[j] == '-' || l->data[j] == '_')) j++;
+        *tok_end = j;
+        return "\x1b[38;5;81m";
+    }
+
+    if (lang == LANG_DATA && i == 0 && l->data[i] == '[') {
+        size_t j = i + 1;
+        while (j < l->len && l->data[j] != ']') j++;
+        if (j < l->len) j++;
+        *tok_end = j;
+        return "\x1b[38;5;212;1m";
+    }
+
+    if (isdigit((unsigned char)l->data[i]) &&
+        (i == 0 || !is_word_char((unsigned char)l->data[i - 1]))) {
+        size_t j = i;
+        while (j < l->len && (isxdigit((unsigned char)l->data[j]) || l->data[j] == 'x' ||
+               l->data[j] == 'X' || l->data[j] == '.')) j++;
+        *tok_end = j;
+        return "\x1b[38;5;215m";
+    }
+
+    if (isalpha((unsigned char)l->data[i]) || l->data[i] == '_' || (lang == LANG_MAKE && l->data[i] == '.')) {
+        if (i == 0 || !is_word_char((unsigned char)l->data[i - 1])) {
+            size_t j = i + 1;
+            while (j < l->len && (isalnum((unsigned char)l->data[j]) || l->data[j] == '_')) j++;
+            const char *wc = syntax_word_color(lang, l, i, j);
+            if (wc) {
+                *tok_end = j;
+                return wc;
+            }
+        }
+    }
+
+    if (strchr("|>&<=!+*/~", l->data[i]) && !(lang == LANG_C && l->data[i] == '<')) {
+        *tok_end = i + 1;
+        return "\x1b[38;5;117m";
+    }
+
+    return NULL;
+}
+
+static bool cmd_is_sub_preview(void) {
+    if (E.mode != MODE_COMMAND) return false;
+    const char *p = E.cmd_buf;
+    while (*p == ' ') p++;
+    if (p[0] == '/') return true;
+    if (strncmp(p, "%s", 2) == 0 && p[2] != '\0' && !isalnum((unsigned char)p[2])) return true;
+    if (p[0] == 's' && p[1] != '\0' && !isalnum((unsigned char)p[1]) && strncmp(p, "sp", 2) != 0) return true;
+    return false;
+}
+
+static EditorMode effective_visual_mode(void) {
+    if (E.mode == MODE_VISUAL || E.mode == MODE_VISUAL_LINE || E.mode == MODE_VISUAL_BLOCK) {
+        return E.mode;
+    }
+    if ((E.mode == MODE_COMMAND || E.mode == MODE_SEARCH) &&
+        (E.prev_mode == MODE_VISUAL || E.prev_mode == MODE_VISUAL_LINE || E.prev_mode == MODE_VISUAL_BLOCK)) {
+        return E.prev_mode;
+    }
+    return MODE_NORMAL;
+}
+
+static void get_active_highlight_pattern(char *out, size_t cap, bool *is_regex) {
+    out[0] = '\0';
+    *is_regex = false;
+    if (E.mode == MODE_SEARCH) {
+        snprintf(out, cap, "%s", E.cmd_buf);
+        return;
+    }
+    if (E.mode == MODE_COMMAND) {
+        const char *p = E.cmd_buf;
+        while (*p == ' ') p++;
+        if (p[0] == '/') {
+            const char *s = p + 1;
+            parse_sub_segment(&s, '/', out, cap);
+            *is_regex = true;
+            return;
+        }
+        if (strncmp(p, "%s", 2) == 0 && p[2] != '\0' && !isalnum((unsigned char)p[2])) {
+            char delim = p[2];
+            const char *s = p + 3;
+            parse_sub_segment(&s, delim, out, cap);
+            *is_regex = true;
+            return;
+        }
+        if (p[0] == 's' && p[1] != '\0' && !isalnum((unsigned char)p[1]) && strncmp(p, "sp", 2) != 0) {
+            char delim = p[1];
+            const char *s = p + 2;
+            parse_sub_segment(&s, delim, out, cap);
+            *is_regex = true;
+            return;
+        }
+    }
+    if (E.search_hl_active && E.search_query[0]) {
+        snprintf(out, cap, "%s", E.search_query);
+    }
+}
+
+static size_t line_byte_to_vcol(const Line *l, size_t byte_col) {
+    size_t vcol = 0;
+    for (size_t i = 0; i < byte_col && i < l->len; ) {
+        if (l->data[i] == '\t') {
+            vcol += TAB_WIDTH - (vcol % TAB_WIDTH);
+            i++;
+        } else {
+            vcol++;
+            i = utf8_next(l->data, l->len, i);
+        }
+    }
+    return vcol;
+}
+
+static void preview_jump_to_match_if_hidden(void) {
+    if (((E.mode == MODE_COMMAND && cmd_is_sub_preview()) || E.mode == MODE_SEARCH) && effective_visual_mode() != MODE_NORMAL) return;
+    char pat[512];
+    bool is_re = false;
+    get_active_highlight_pattern(pat, sizeof(pat), &is_re);
+    (void)is_re;
+    if (!pat[0]) return;
+    bool icase = pat_is_icase(pat);
+
+    if (E.tree_open && E.tree_focused) {
+        int rows = E.screen_rows - 2;
+        if (rows < 1) rows = 1;
+        size_t end_i = E.tree_off + (size_t)rows;
+        if (end_i > E.tree_count) end_i = E.tree_count;
+        for (size_t i = E.tree_off; i < end_i; i++) {
+            size_t ms = 0, me = 0;
+            if (find_in_line(E.tree_items[i].name, 0, pat, icase, &ms, &me)) {
+                return;
+            }
+        }
+        for (size_t step = 1; step <= E.tree_count; step++) {
+            size_t idx = (E.search_orig_tree_sel + step) % E.tree_count;
+            size_t ms = 0, me = 0;
+            if (find_in_line(E.tree_items[idx].name, 0, pat, icase, &ms, &me)) {
+                E.tree_sel = idx;
+                return;
+            }
+        }
+        return;
+    }
+
+    WinNode *w = E.cur_win;
+    if (!w || !w->buf) return;
+    Buffer *b = w->buf;
+    int text_rows = (w->height > 1) ? (w->height - 1) : 1;
+    int gw = gutter_width(b);
+    int text_cols = (w->width > gw) ? (w->width - gw) : 1;
+
+    size_t vis_end = w->row_off + (size_t)text_rows;
+    if (vis_end > b->num_lines) vis_end = b->num_lines;
+    for (size_t r = w->row_off; r < vis_end; r++) {
+        Line *l = &b->lines[r];
+        size_t off = 0, ms = 0, me = 0;
+        while (off <= l->len && find_in_line(l->data, off, pat, icase, &ms, &me)) {
+            size_t vc = line_byte_to_vcol(l, ms);
+            if (vc >= w->col_off && vc < w->col_off + (size_t)text_cols) {
+                return;
+            }
+            off = (me > ms) ? me : ms + 1;
+        }
+    }
+
+    size_t start_r = E.search_orig_row;
+    if (start_r >= b->num_lines) start_r = 0;
+    for (size_t step = 0; step <= b->num_lines; step++) {
+        size_t r = (start_r + step) % b->num_lines;
+        Line *l = &b->lines[r];
+        size_t off = (step == 0 && E.search_orig_col < l->len) ? E.search_orig_col : 0;
+        size_t ms = 0, me = 0;
+        if (find_in_line(l->data, off, pat, icase, &ms, &me)) {
+            w->row = r;
+            w->col = ms;
+            w->pref_col = ms;
+            return;
+        }
+    }
+}
+
+static int diag_severity_for_line(size_t line) {
+    int best = 0;
+    for (size_t i = 0; i < E.lsp_num_diags; i++) {
+        if (E.lsp_diags[i].line == line) {
+            if (best == 0 || E.lsp_diags[i].severity < best) best = E.lsp_diags[i].severity;
+        }
+    }
+    return best;
+}
+
+static int gutter_width(const Buffer *b) {
+    int digits = 1;
+    size_t n = b->num_lines;
+    while (n >= 10) { n /= 10; digits++; }
+    if (digits < 3) digits = 3;
+    return digits + 2;
+}
+
+static bool is_cell_selected(const WinNode *w, size_t r, size_t c) {
+    if (w != E.cur_win) return false;
+    EditorMode vmode = effective_visual_mode();
+    if (E.mc_active && w->buf && w->buf->num_mc_marks > 0 &&
+        (vmode == MODE_VISUAL || vmode == MODE_VISUAL_LINE || vmode == MODE_VISUAL_BLOCK)) {
+        Buffer *b = w->buf;
+        for (size_t i = 0; i < b->num_mc_marks; i++) {
+            const Mark *m = &b->mc_marks[i];
+            if (vmode == MODE_VISUAL_LINE) {
+                size_t r1 = m->vis_row, r2 = m->row;
+                if (r1 > r2) { size_t t = r1; r1 = r2; r2 = t; }
+                if (r >= r1 && r <= r2) return true;
+            } else if (vmode == MODE_VISUAL) {
+                size_t sr = 0, sc = 0, er = 0, ec = 0;
+                mc_mark_char_bounds(m, &sr, &sc, &er, &ec);
+                if (r < sr || r > er) continue;
+                if (sr == er) { if (c >= sc && c <= ec) return true; }
+                else if (r == sr) { if (c >= sc) return true; }
+                else if (r == er) { if (c <= ec) return true; }
+                else return true;
+            } else if (vmode == MODE_VISUAL_BLOCK) {
+                size_t sr = 0, er = 0, svc = 0, evc = 0;
+                mc_mark_block_bounds(b, m, &sr, &er, &svc, &evc);
+                if (r < sr || r > er) continue;
+                Line *l = &b->lines[r];
+                if (c >= l->len) continue;
+                size_t vc = line_byte_to_vcol(l, c);
+                size_t adv = (l->data[c] == '\t') ? (TAB_WIDTH - (vc % TAB_WIDTH)) : 1;
+                size_t vc_end = vc + adv - 1;
+                if (vc_end >= svc && vc <= evc) return true;
+            }
+        }
+        return false;
+    }
+    if (vmode == MODE_VISUAL_LINE) {
+        size_t sr, er;
+        visual_line_bounds(&sr, &er);
+        return r >= sr && r <= er;
+    }
+    if (vmode == MODE_VISUAL) {
+        size_t sr, sc, er, ec;
+        visual_char_bounds(&sr, &sc, &er, &ec);
+        if (r < sr || r > er) return false;
+        if (sr == er) return c >= sc && c <= ec;
+        if (r == sr) return c >= sc;
+        if (r == er) return c <= ec;
+        return true;
+    }
+    if (vmode == MODE_VISUAL_BLOCK) {
+        size_t sr, er, svc, evc;
+        visual_block_bounds(&sr, &er, &svc, &evc);
+        if (r < sr || r > er) return false;
+        Line *l = &w->buf->lines[r];
+        if (c >= l->len) return false;
+        size_t vc = line_byte_to_vcol(l, c);
+        size_t adv = (l->data[c] == '\t') ? (TAB_WIDTH - (vc % TAB_WIDTH)) : 1;
+        size_t vc_end = vc + adv - 1;
+        return vc_end >= svc && vc <= evc;
+    }
+    return false;
+}
+
+static int hex_val(char c) {
     if (c >= '0' && c <= '9') return c - '0';
-    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
-    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return 10 + (c - 'a');
+    if (c >= 'A' && c <= 'F') return 10 + (c - 'A');
     return -1;
 }
 
-static int es_emit_escaped(const char *s, int *stop, int (*emit)(char, void *), void *ctx) {
-    for (const char *p = s; *p; p++) {
-        if (*p == '\\' && p[1]) {
-            p++;
-            char c = *p;
-            if (c == 'n') emit('\n', ctx);
-            else if (c == 'r') emit('\r', ctx);
-            else if (c == 't') emit('\t', ctx);
-            else if (c == 'a') emit('\a', ctx);
-            else if (c == 'b') emit('\b', ctx);
-            else if (c == 'f') emit('\f', ctx);
-            else if (c == 'v') emit('\v', ctx);
-            else if (c == 'e' || c == 'E') emit('\x1b', ctx);
-            else if (c == '\\') emit('\\', ctx);
-            else if (c == 'c') {
-                if (stop) *stop = 1;
-                return 0;
-            } else if (c == 'x') {
-                int h1 = es_hex_val(p[1]);
-                if (h1 >= 0) {
-                    p++;
-                    int h2 = es_hex_val(p[1]);
-                    if (h2 >= 0) {
-                        p++;
-                        emit((char)((h1 << 4) | h2), ctx);
-                    } else {
-                        emit((char)h1, ctx);
-                    }
-                } else {
-                    emit('\\', ctx);
-                    emit('x', ctx);
-                }
-            } else if (c == '0') {
-                int val = 0, digits = 0;
-                while (digits < 3 && p[1] >= '0' && p[1] <= '7') {
-                    val = val * 8 + (p[1] - '0');
-                    p++;
-                    digits++;
-                }
-                emit((char)val, ctx);
-            } else {
-                emit('\\', ctx);
-                emit(c, ctx);
-            }
-        } else {
-            emit(*p, ctx);
+static bool color_literal_at(const Line *l, size_t pos, size_t *out_end, int *out_r, int *out_g, int *out_b) {
+    if (!l || pos >= l->len) return false;
+    const char *s = l->data;
+    size_t len = l->len;
+
+    if (s[pos] == '#') {
+        if (pos > 0 && isalnum((unsigned char)s[pos - 1])) return false;
+        size_t j = pos + 1;
+        while (j < len && isxdigit((unsigned char)s[j])) j++;
+        size_t dlen = j - (pos + 1);
+        if (j < len && isalnum((unsigned char)s[j])) return false;
+        if (dlen == 3) {
+            int r = hex_val(s[pos + 1]);
+            int g = hex_val(s[pos + 2]);
+            int b = hex_val(s[pos + 3]);
+            *out_r = r * 17;
+            *out_g = g * 17;
+            *out_b = b * 17;
+            *out_end = j;
+            return true;
         }
+        if (dlen == 6 || dlen == 8) {
+            *out_r = hex_val(s[pos + 1]) * 16 + hex_val(s[pos + 2]);
+            *out_g = hex_val(s[pos + 3]) * 16 + hex_val(s[pos + 4]);
+            *out_b = hex_val(s[pos + 5]) * 16 + hex_val(s[pos + 6]);
+            *out_end = j;
+            return true;
+        }
+        return false;
     }
-    return 0;
+
+    if ((s[pos] == 'r' || s[pos] == 'R') && pos + 4 < len) {
+        if (pos > 0 && is_word_char((unsigned char)s[pos - 1])) return false;
+        bool is_rgba = false;
+        size_t p = pos;
+        if (strncasecmp(s + pos, "rgba", 4) == 0) {
+            is_rgba = true;
+            p = pos + 4;
+        } else if (strncasecmp(s + pos, "rgb", 3) == 0) {
+            p = pos + 3;
+        } else {
+            return false;
+        }
+        while (p < len && s[p] == ' ') p++;
+        if (p >= len || s[p] != '(') return false;
+        p++;
+        int vals[3] = {0, 0, 0};
+        for (int k = 0; k < 3; k++) {
+            while (p < len && s[p] == ' ') p++;
+            if (p >= len || !isdigit((unsigned char)s[p])) return false;
+            long v = 0;
+            while (p < len && isdigit((unsigned char)s[p])) {
+                v = v * 10 + (s[p] - '0');
+                if (v > 255) return false;
+                p++;
+            }
+            vals[k] = (int)v;
+            while (p < len && s[p] == ' ') p++;
+            if (k < 2) {
+                if (p >= len || s[p] != ',') return false;
+                p++;
+            }
+        }
+        if (is_rgba) {
+            while (p < len && s[p] == ' ') p++;
+            if (p < len && s[p] == ',') {
+                p++;
+                while (p < len && s[p] != ')') {
+                    if (s[p] == '\0' || s[p] == '(') return false;
+                    p++;
+                }
+            }
+        }
+        while (p < len && s[p] == ' ') p++;
+        if (p >= len || s[p] != ')') return false;
+        *out_r = vals[0];
+        *out_g = vals[1];
+        *out_b = vals[2];
+        *out_end = p + 1;
+        return true;
+    }
+    return false;
 }
 
-static int es_emit_stdout(char c, void *ctx) {
-    (void)ctx;
-    return fputc((unsigned char)c, stdout);
-}
-
-static int bi_echo(int argc, char **argv) {
-    int newline = 1, sep = 1, interp = 0, i = 1;
-    while (i < argc && argv[i][0] == '-' && argv[i][1] != '\0') {
-        if (strcmp(argv[i], "--") == 0) {
+static void line_pos_to_wrap_coords(const Line *l, size_t byte_col, int text_cols,
+                                    size_t *out_wrow, int *out_wcol) {
+    if (text_cols < 1) text_cols = 1;
+    if (byte_col > l->len) byte_col = l->len;
+    size_t wrow = 0;
+    int wcol = 0;
+    size_t vcol = 0;
+    size_t swatch_at = (size_t)-1;
+    for (size_t i = 0; i < byte_col; ) {
+        if (i == swatch_at) {
+            for (int k = 0; k < 2; k++) {
+                if (wcol >= text_cols) {
+                    wrow++;
+                    wcol = 0;
+                }
+                wcol++;
+            }
+            swatch_at = (size_t)-1;
+        }
+        size_t cend = 0;
+        int cr = 0, cg = 0, cb = 0;
+        if (swatch_at == (size_t)-1 && (l->data[i] == '#' || l->data[i] == 'r' || l->data[i] == 'R') && color_literal_at(l, i, &cend, &cr, &cg, &cb)) {
+            swatch_at = cend;
+        }
+        if (l->data[i] == '\t') {
+            size_t adv = TAB_WIDTH - (vcol % TAB_WIDTH);
+            for (size_t s = 0; s < adv; s++) {
+                if (wcol >= text_cols) {
+                    wrow++;
+                    wcol = 0;
+                }
+                wcol++;
+                vcol++;
+            }
             i++;
-            break;
-        }
-        int valid = 1;
-        for (int k = 1; argv[i][k]; k++) {
-            if (argv[i][k] != 'n' && argv[i][k] != 's' && argv[i][k] != 'e' && argv[i][k] != 'E') {
-                valid = 0;
-                break;
-            }
-        }
-        if (!valid) {
-            break;
-        }
-        for (int k = 1; argv[i][k]; k++) {
-            if (argv[i][k] == 'n') newline = 0;
-            else if (argv[i][k] == 's') sep = 0;
-            else if (argv[i][k] == 'e') interp = 1;
-            else if (argv[i][k] == 'E') interp = 0;
-        }
-        i++;
-    }
-    int first = i, stop = 0;
-    for (; i < argc && !stop; i++) {
-        if (sep && i > first) {
-            putchar(' ');
-        }
-        if (interp) {
-            es_emit_escaped(argv[i], &stop, es_emit_stdout, NULL);
         } else {
-            fputs(argv[i], stdout);
+            if (wcol >= text_cols) {
+                wrow++;
+                wcol = 0;
+            }
+            wcol++;
+            vcol++;
+            i = utf8_next(l->data, l->len, i);
         }
     }
-    if (newline && !stop) {
-        putchar('\n');
+    if (wcol >= text_cols) {
+        wrow++;
+        wcol = 0;
     }
-    fflush(stdout);
-    return ES_EXIT_OK;
+    *out_wrow = wrow;
+    *out_wcol = wcol;
 }
 
-static int bi_set(int argc, char **argv) {
-    if (argc == 1) {
-        for (int i = 0; i < g_es.var_count; i++) {
-            printf("%s = %s\n", g_es.vars[i].name, g_es.vars[i].value);
+static size_t line_wrap_rows(const Line *l, int text_cols) {
+    if (text_cols < 1) text_cols = 1;
+    if (l->len == 0) return 1;
+    size_t wrow = 0;
+    int wcol = 0;
+    size_t vcol = 0;
+    size_t swatch_at = (size_t)-1;
+    for (size_t i = 0; i < l->len; ) {
+        if (i == swatch_at) {
+            for (int k = 0; k < 2; k++) {
+                if (wcol >= text_cols) {
+                    wrow++;
+                    wcol = 0;
+                }
+                wcol++;
+            }
+            swatch_at = (size_t)-1;
         }
-        return ES_EXIT_OK;
+        size_t cend = 0;
+        int cr = 0, cg = 0, cb = 0;
+        if (swatch_at == (size_t)-1 && (l->data[i] == '#' || l->data[i] == 'r' || l->data[i] == 'R') && color_literal_at(l, i, &cend, &cr, &cg, &cb)) {
+            swatch_at = cend;
+        }
+        if (l->data[i] == '\t') {
+            size_t adv = TAB_WIDTH - (vcol % TAB_WIDTH);
+            for (size_t s = 0; s < adv; s++) {
+                if (wcol >= text_cols) {
+                    wrow++;
+                    wcol = 0;
+                }
+                wcol++;
+                vcol++;
+            }
+            i++;
+        } else {
+            if (wcol >= text_cols) {
+                wrow++;
+                wcol = 0;
+            }
+            wcol++;
+            vcol++;
+            i = utf8_next(l->data, l->len, i);
+        }
     }
-    int do_export = 0, do_erase = 0, do_query = 0, idx = 1;
-    while (idx < argc && argv[idx][0] == '-' && argv[idx][1] != '\0') {
-        const char *fl = argv[idx];
-        if (strcmp(fl, "--") == 0) {
-            idx++;
-            break;
+    if (swatch_at == l->len) {
+        for (int k = 0; k < 2; k++) {
+            if (wcol >= text_cols) {
+                wrow++;
+                wcol = 0;
+            }
+            wcol++;
         }
-        if (strcmp(fl, "--export") == 0 || strcmp(fl, "--global") == 0 ||
-            strcmp(fl, "--local") == 0 || strcmp(fl, "--universal") == 0) {
-            if (strcmp(fl, "--export") == 0) do_export = 1;
-            idx++;
+    }
+    return wrow + 1;
+}
+
+static void scroll_win_up(WinNode *w, int steps) {
+    int text_rows = w->height - 1;
+    if (text_rows < 1) text_rows = 1;
+    int gw = gutter_width(w->buf);
+    int text_cols = w->width - gw;
+    if (text_cols < 1) text_cols = 1;
+
+    while (steps-- > 0 && w->row_off > 0) {
+        w->row_off--;
+        w->sub_row_off = 0;
+
+        while (w->row > w->row_off) {
+            size_t cwrow = 0;
+            int cwcol = 0;
+            line_pos_to_wrap_coords(&w->buf->lines[w->row], w->col, text_cols, &cwrow, &cwcol);
+            size_t y_dist = cwrow;
+            for (size_t r = w->row_off; r < w->row; r++) {
+                y_dist += line_wrap_rows(&w->buf->lines[r], text_cols);
+                if (y_dist >= (size_t)text_rows) break;
+            }
+            if (y_dist < (size_t)text_rows) break;
+            w->row--;
+            w->col = w->pref_col;
+            clamp_cursor(w, E.mode);
+        }
+    }
+}
+
+static void scroll_window(WinNode *w, EditorMode mode) {
+    (void)mode;
+    int text_rows = w->height - 1;
+    if (text_rows < 1) text_rows = 1;
+    int gw = gutter_width(w->buf);
+    int text_cols = w->width - gw;
+    if (text_cols < 1) text_cols = 1;
+
+    w->col_off = 0;
+    if (w->row < w->row_off) {
+        w->row_off = w->row;
+        w->sub_row_off = 0;
+    }
+
+    size_t cwrow = 0;
+    int cwcol = 0;
+    line_pos_to_wrap_coords(&w->buf->lines[w->row], w->col, text_cols, &cwrow, &cwcol);
+
+    if (w->row == w->row_off && cwrow < w->sub_row_off) {
+        w->sub_row_off = cwrow;
+    }
+
+    while (w->row_off < w->row) {
+        size_t y_dist = cwrow;
+        size_t first_rows = line_wrap_rows(&w->buf->lines[w->row_off], text_cols);
+        size_t first_vis = (first_rows > w->sub_row_off) ? (first_rows - w->sub_row_off) : 0;
+        y_dist += first_vis;
+        for (size_t r = w->row_off + 1; r < w->row; r++) {
+            y_dist += line_wrap_rows(&w->buf->lines[r], text_cols);
+            if (y_dist >= (size_t)text_rows) break;
+        }
+        if (y_dist < (size_t)text_rows) break;
+        w->row_off++;
+        w->sub_row_off = 0;
+    }
+
+    if (w->row_off == w->row) {
+        if (cwrow < w->sub_row_off) w->sub_row_off = cwrow;
+        if (cwrow >= w->sub_row_off + (size_t)text_rows) {
+            w->sub_row_off = cwrow - (size_t)text_rows + 1;
+        }
+    } else {
+        w->sub_row_off = 0;
+    }
+}
+
+static void render_window(ABuf *ab, WinNode *node) {
+    if (!node) return;
+    if (node->type == SPLIT_V) {
+        render_window(ab, node->first);
+        render_window(ab, node->second);
+        int div_col = node->first->left + node->first->width + 1;
+        for (int r = 0; r < node->height; r++) {
+            ab_printf(ab, "\x1b[%d;%dH\x1b[38;5;61m│\x1b[0m", node->top + r + 1, div_col);
+        }
+        return;
+    }
+    if (node->type == SPLIT_H) {
+        render_window(ab, node->first);
+        render_window(ab, node->second);
+        return;
+    }
+
+    WinNode *w = node;
+    Buffer *b = w->buf;
+    EditorMode eff_mode = (w == E.cur_win) ? E.mode : MODE_NORMAL;
+    scroll_window(w, eff_mode);
+
+    int text_rows = w->height - 1;
+    int gw = gutter_width(b);
+    int text_cols = w->width - gw;
+    if (text_cols < 1) text_cols = 1;
+
+    char hl_pat[512];
+    bool hl_re_mode = false;
+    bool has_hl = false;
+    size_t hl_pat_len = 0;
+    bool hl_icase = true;
+    if (w == E.cur_win) {
+        get_active_highlight_pattern(hl_pat, sizeof(hl_pat), &hl_re_mode);
+        if (hl_pat[0] != '\0') {
+            has_hl = true;
+            hl_pat_len = strlen(hl_pat);
+            hl_icase = pat_is_icase(hl_pat);
+        }
+    }
+    EditorMode vmode = (w == E.cur_win) ? effective_visual_mode() : MODE_NORMAL;
+    bool sub_vis_preview = (w == E.cur_win && ((E.mode == MODE_COMMAND && hl_re_mode) || E.mode == MODE_SEARCH) && vmode != MODE_NORMAL);
+    bool saved_vis_hl = (!sub_vis_preview && w == E.cur_win && E.mode != MODE_COMMAND && E.mode != MODE_SEARCH && E.search_hl_active && E.search_in_vis);
+    bool restrict_hl = sub_vis_preview || saved_vis_hl;
+    EditorMode hl_vmode = sub_vis_preview ? vmode : E.search_vis_mode;
+    size_t vis_rs = 0, vis_re = 0, vis_sc = 0, vis_ec = 0, vis_svc = 0, vis_evc = 0;
+    if (sub_vis_preview) {
+        if (vmode == MODE_VISUAL_LINE) {
+            visual_line_bounds(&vis_rs, &vis_re);
+        } else if (vmode == MODE_VISUAL) {
+            visual_char_bounds(&vis_rs, &vis_sc, &vis_re, &vis_ec);
+        } else if (vmode == MODE_VISUAL_BLOCK) {
+            visual_block_bounds(&vis_rs, &vis_re, &vis_svc, &vis_evc);
+        }
+        if (vis_re >= b->num_lines) vis_re = b->num_lines - 1;
+    } else if (saved_vis_hl) {
+        vis_rs = E.search_vis_rs;
+        vis_re = E.search_vis_re;
+        vis_sc = E.search_vis_sc;
+        vis_ec = E.search_vis_ec;
+        vis_svc = E.search_vis_svc;
+        vis_evc = E.search_vis_evc;
+        if (vis_re >= b->num_lines) vis_re = b->num_lines - 1;
+    }
+    FileLang lang = detect_buf_lang(b);
+
+    int y = 0;
+    size_t filerow = w->row_off;
+    size_t skip_sub = w->sub_row_off;
+    while (y < text_rows) {
+        if (filerow >= b->num_lines) {
+            ab_printf(ab, "\x1b[%d;%dH", w->top + y + 1, w->left + 1);
+            ab_append(ab, "\x1b[38;5;60m~", 12);
+            if (w->width > 1) ab_append_spaces(ab, (size_t)(w->width - 1));
+            ab_append(ab, "\x1b[0m", 4);
+            y++;
+            filerow++;
             continue;
         }
-        if (strcmp(fl, "--erase") == 0) {
-            do_erase = 1;
-            idx++;
-            continue;
-        }
-        if (strcmp(fl, "--query") == 0) {
-            do_query = 1;
-            idx++;
-            continue;
-        }
-        int valid = 1;
-        for (int k = 1; fl[k]; k++) {
-            char c = fl[k];
-            if (c != 'x' && c != 'g' && c != 'l' && c != 'U' && c != 'u' && c != 'e' && c != 'q') {
-                valid = 0;
-                break;
+
+        Line *l = &b->lines[filerow];
+        size_t hl_spans[64][2];
+        int hl_count = 0;
+        if (has_hl) {
+            bool skip_hl = false;
+            size_t col_min = 0, col_max = l->len;
+            if (restrict_hl) {
+                if (!search_line_bounds(l, filerow, hl_vmode, vis_rs, vis_re,
+                                        vis_sc, vis_ec, vis_svc, vis_evc,
+                                        &col_min, &col_max)) {
+                    skip_hl = true;
+                }
             }
-        }
-        if (!valid) {
-            break;
-        }
-        for (int k = 1; fl[k]; k++) {
-            if (fl[k] == 'x') do_export = 1;
-            else if (fl[k] == 'e') do_erase = 1;
-            else if (fl[k] == 'q') do_query = 1;
-        }
-        idx++;
-    }
-    if (do_erase) {
-        for (int i = idx; i < argc; i++) {
-            es_unset_var(argv[i]);
-        }
-        return ES_EXIT_OK;
-    }
-    if (do_query) {
-        if (idx >= argc) {
-            return ES_EXIT_FAIL;
-        }
-        for (int i = idx; i < argc; i++) {
-            char *v = es_get_var(argv[i]);
-            if (!v || !*v) {
-                return ES_EXIT_FAIL;
-            }
-        }
-        return ES_EXIT_OK;
-    }
-    if (idx >= argc) {
-        return ES_EXIT_SYNTAX;
-    }
-    const char *name = argv[idx];
-    if (idx + 1 < argc && strcmp(argv[idx + 1], "=") == 0) {
-        char *val = join_args(argc, argv, idx + 2);
-        es_set_var(name, val, do_export);
-        free(val);
-        return ES_EXIT_OK;
-    }
-    char *eq = strchr(argv[idx], '=');
-    if (eq) {
-        *eq = '\0';
-        es_set_var(argv[idx], eq + 1, do_export);
-        *eq = '=';
-        return ES_EXIT_OK;
-    }
-    if (idx + 1 < argc) {
-        char *val = join_args(argc, argv, idx + 1);
-        es_set_var(name, val, do_export);
-        free(val);
-        return ES_EXIT_OK;
-    }
-    es_set_var(name, "", do_export);
-    return ES_EXIT_OK;
-}
-
-static int bi_export(int argc, char **argv) {
-    if (argc == 1) {
-        for (char **e = environ; *e; e++) {
-            printf("export %s\n", *e);
-        }
-        return ES_EXIT_OK;
-    }
-    if (argc >= 3 && strcmp(argv[2], "=") == 0) {
-        char *val = join_args(argc, argv, 3);
-        es_set_var(argv[1], val, 1);
-        free(val);
-        return ES_EXIT_OK;
-    }
-    for (int i = 1; i < argc; i++) {
-        char *eq = strchr(argv[i], '=');
-        if (eq) {
-            *eq = '\0';
-            es_set_var(argv[i], eq + 1, 1);
-            *eq = '=';
-        } else {
-            char *val = es_get_var(argv[i]);
-            es_set_var(argv[i], val ? val : "", 1);
-        }
-    }
-    return ES_EXIT_OK;
-}
-
-static int bi_alias(int argc, char **argv) {
-    if (argc == 1) {
-        for (int i = 0; i < g_es.alias_count; i++) {
-            printf("alias %s = '%s'\n", g_es.aliases[i].name, g_es.aliases[i].value);
-        }
-        return ES_EXIT_OK;
-    }
-    if (argc >= 3 && strcmp(argv[2], "=") == 0) {
-        char *val = join_args(argc, argv, 3);
-        es_set_alias(argv[1], val);
-        free(val);
-        return ES_EXIT_OK;
-    }
-    char *eq = strchr(argv[1], '=');
-    if (eq) {
-        *eq = '\0';
-        char *rest = argc > 2 ? join_args(argc, argv, 2) : NULL;
-        if (rest) {
-            size_t l = strlen(eq + 1) + strlen(rest) + 2;
-            char *full = malloc(l);
-            snprintf(full, l, "%s %s", eq + 1, rest);
-            es_set_alias(argv[1], full);
-            free(full);
-            free(rest);
-        } else {
-            es_set_alias(argv[1], eq + 1);
-        }
-        *eq = '=';
-        return ES_EXIT_OK;
-    }
-    if (argc >= 3) {
-        char *val = join_args(argc, argv, 2);
-        es_set_alias(argv[1], val);
-        free(val);
-        return ES_EXIT_OK;
-    }
-    char *al = es_get_alias(argv[1]);
-    if (al) {
-        printf("alias %s = '%s'\n", argv[1], al);
-        return ES_EXIT_OK;
-    }
-    return ES_EXIT_FAIL;
-}
-
-static int bi_test(int argc, char **argv) {
-    int end = argc;
-    if (argc > 0 && strcmp(argv[0], "[") == 0) {
-        if (argc < 2 || strcmp(argv[argc - 1], "]") != 0) {
-            fprintf(stderr, "[: missing ]\n");
-            return 2;
-        }
-        end = argc - 1;
-    }
-    if (end < 2) {
-        return ES_EXIT_FAIL;
-    }
-    int neg = 0, idx = 1;
-    while (idx < end && strcmp(argv[idx], "!") == 0) {
-        neg = !neg;
-        idx++;
-    }
-    int rem = end - idx, res = 0;
-    if (rem == 1) {
-        res = (argv[idx][0] != '\0');
-    } else if (rem == 2) {
-        const char *op = argv[idx], *arg = argv[idx + 1];
-        struct stat st, lst;
-        if (strcmp(op, "-n") == 0) res = (arg[0] != '\0');
-        else if (strcmp(op, "-z") == 0) res = (arg[0] == '\0');
-        else if (strcmp(op, "-e") == 0) res = (stat(arg, &st) == 0);
-        else if (strcmp(op, "-f") == 0) res = (stat(arg, &st) == 0 && S_ISREG(st.st_mode));
-        else if (strcmp(op, "-d") == 0) res = (stat(arg, &st) == 0 && S_ISDIR(st.st_mode));
-        else if (strcmp(op, "-L") == 0 || strcmp(op, "-h") == 0) res = (lstat(arg, &lst) == 0 && S_ISLNK(lst.st_mode));
-        else if (strcmp(op, "-r") == 0) res = (access(arg, R_OK) == 0);
-        else if (strcmp(op, "-w") == 0) res = (access(arg, W_OK) == 0);
-        else if (strcmp(op, "-x") == 0) res = (access(arg, X_OK) == 0);
-        else if (strcmp(op, "-s") == 0) res = (stat(arg, &st) == 0 && st.st_size > 0);
-        else if (strcmp(op, "-p") == 0) res = (stat(arg, &st) == 0 && S_ISFIFO(st.st_mode));
-        else if (strcmp(op, "-S") == 0) res = (stat(arg, &st) == 0 && S_ISSOCK(st.st_mode));
-        else if (strcmp(op, "-b") == 0) res = (stat(arg, &st) == 0 && S_ISBLK(st.st_mode));
-        else if (strcmp(op, "-c") == 0) res = (stat(arg, &st) == 0 && S_ISCHR(st.st_mode));
-        else if (strcmp(op, "-O") == 0) res = (stat(arg, &st) == 0 && st.st_uid == geteuid());
-        else if (strcmp(op, "-G") == 0) res = (stat(arg, &st) == 0 && st.st_gid == getegid());
-    } else if (rem == 3) {
-        const char *a = argv[idx], *op = argv[idx + 1], *b = argv[idx + 2];
-        struct stat sa, sb;
-        if (strcmp(op, "=") == 0 || strcmp(op, "==") == 0) res = (strcmp(a, b) == 0);
-        else if (strcmp(op, "!=") == 0) res = (strcmp(a, b) != 0);
-        else if (strcmp(op, "<") == 0) res = (strcmp(a, b) < 0);
-        else if (strcmp(op, ">") == 0) res = (strcmp(a, b) > 0);
-        else if (strcmp(op, "-eq") == 0) res = (strtoll(a, NULL, 0) == strtoll(b, NULL, 0));
-        else if (strcmp(op, "-ne") == 0) res = (strtoll(a, NULL, 0) != strtoll(b, NULL, 0));
-        else if (strcmp(op, "-lt") == 0) res = (strtoll(a, NULL, 0) < strtoll(b, NULL, 0));
-        else if (strcmp(op, "-gt") == 0) res = (strtoll(a, NULL, 0) > strtoll(b, NULL, 0));
-        else if (strcmp(op, "-le") == 0 || strcmp(op, "<=") == 0) res = (strtoll(a, NULL, 0) <= strtoll(b, NULL, 0));
-        else if (strcmp(op, "-ge") == 0 || strcmp(op, ">=") == 0) res = (strtoll(a, NULL, 0) >= strtoll(b, NULL, 0));
-        else if (strcmp(op, "-nt") == 0) res = (stat(a, &sa) == 0 && stat(b, &sb) == 0 && sa.st_mtime > sb.st_mtime);
-        else if (strcmp(op, "-ot") == 0) res = (stat(a, &sa) == 0 && stat(b, &sb) == 0 && sa.st_mtime < sb.st_mtime);
-        else if (strcmp(op, "-ef") == 0) res = (stat(a, &sa) == 0 && stat(b, &sb) == 0 && sa.st_dev == sb.st_dev && sa.st_ino == sb.st_ino);
-    }
-    if (neg) res = !res;
-    return res ? ES_EXIT_OK : ES_EXIT_FAIL;
-}
-
-typedef struct {
-    char *buf;
-    size_t len;
-    size_t cap;
-} es_pbuf;
-
-static void es_pbuf_push(es_pbuf *b, const char *s, size_t n) {
-    if (b->len + n + 1 > b->cap) {
-        size_t nc = b->cap ? b->cap * 2 : 128;
-        while (nc < b->len + n + 1) nc *= 2;
-        char *nb = realloc(b->buf, nc);
-        if (!nb) return;
-        b->buf = nb;
-        b->cap = nc;
-    }
-    memcpy(b->buf + b->len, s, n);
-    b->len += n;
-    b->buf[b->len] = '\0';
-}
-
-static int es_pbuf_emit(char c, void *ctx) {
-    es_pbuf_push((es_pbuf *)ctx, &c, 1);
-    return (unsigned char)c;
-}
-
-static int bi_printf(int argc, char **argv) {
-    const char *dest_var = NULL;
-    int i = 1;
-    if (i + 1 < argc && strcmp(argv[i], "-v") == 0) {
-        dest_var = argv[i + 1];
-        i += 2;
-    }
-    if (i < argc && strcmp(argv[i], "--") == 0) {
-        i++;
-    }
-    if (i >= argc) {
-        fprintf(stderr, "printf: usage: printf [-v var] format [arguments]\n");
-        return ES_EXIT_SYNTAX;
-    }
-    const char *fmt = argv[i++];
-    int argi = i;
-    int rc = ES_EXIT_OK;
-    int stop = 0;
-    es_pbuf out = { NULL, 0, 0 };
-    do {
-        int start_argi = argi;
-        for (const char *p = fmt; *p && !stop; p++) {
-            if (*p == '\\' && p[1]) {
-                char tmp[8];
-                size_t tl = 0;
-                if (p[1] == '0') {
-                    p++;
-                    int val = 0, digits = 0;
-                    while (digits < 3 && p[1] >= '0' && p[1] <= '7') {
-                        val = val * 8 + (p[1] - '0');
-                        p++;
-                        digits++;
-                    }
-                    char ch = (char)val;
-                    es_pbuf_push(&out, &ch, 1);
-                } else if (p[1] == 'x') {
-                    p++;
-                    int h1 = es_hex_val(p[1]);
-                    if (h1 >= 0) {
-                        p++;
-                        int h2 = es_hex_val(p[1]);
-                        if (h2 >= 0) {
-                            p++;
-                            char ch = (char)((h1 << 4) | h2);
-                            es_pbuf_push(&out, &ch, 1);
-                        } else {
-                            char ch = (char)h1;
-                            es_pbuf_push(&out, &ch, 1);
+            if (!skip_hl) {
+                size_t hoff = 0, ms = 0, me = 0;
+                while (hoff <= l->len && hl_count < 64 &&
+                       find_in_line_n(l->data, l->len, hoff, hl_pat, hl_pat_len, hl_icase, &ms, &me)) {
+                    if (restrict_hl) {
+                        if (me > col_max) break;
+                        if (ms < col_min) {
+                            hoff = (ms < l->len) ? utf8_next(l->data, l->len, ms) : (ms + 1);
+                            continue;
                         }
+                    }
+                    if (me > ms) {
+                        hl_spans[hl_count][0] = ms;
+                        hl_spans[hl_count][1] = me;
+                        hl_count++;
+                        hoff = me;
                     } else {
-                        es_pbuf_push(&out, "\\x", 2);
+                        hoff = ms + 1;
+                    }
+                }
+            }
+        }
+
+        bool is_cur_line = (w == E.cur_win && filerow == w->row);
+        const char *line_bg = is_cur_line ? "\x1b[48;5;236m" : "";
+        size_t line_bg_len = is_cur_line ? 11 : 0;
+
+        size_t sub_row = 0;
+        int printed_cols = 0;
+        size_t vcol = 0;
+        size_t i = 0;
+        bool in_sel = false;
+        bool in_str = false;
+        char str_delim = 0;
+        bool in_cmt = false;
+        size_t tok_end = 0;
+        const char *cur_col = NULL;
+        size_t cur_col_len = 0;
+        bool row_started = false;
+        size_t swatch_at = (size_t)-1;
+        int sw_r = 0, sw_g = 0, sw_b = 0;
+
+        if (skip_sub == 0) {
+            ab_printf(ab, "\x1b[%d;%dH", w->top + y + 1, w->left + 1);
+            if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+            int dsev = (E.lsp_active && w == E.cur_win) ? diag_severity_for_line(filerow) : 0;
+            char gm = (b->git_marks && filerow < b->git_marks_cap) ? b->git_marks[filerow] : 0;
+            if (dsev == 1) ab_str(ab, "\x1b[31;1mE\x1b[0m");
+            else if (dsev == 2) ab_str(ab, "\x1b[33mW\x1b[0m");
+            else if (gm == '+') ab_str(ab, "\x1b[38;5;77;1m+\x1b[0m");
+            else if (gm == '~') ab_str(ab, "\x1b[38;5;75;1m~\x1b[0m");
+            else if (gm == '-') ab_str(ab, "\x1b[38;5;203;1m-\x1b[0m");
+            else if (is_mark_line(b, filerow)) ab_str(ab, E.mc_active ? "\x1b[38;5;212;1m*\x1b[0m" : "\x1b[38;5;141m*\x1b[0m");
+            else ab_str(ab, " ");
+            if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+            const char *num_col = is_cur_line ? "\x1b[38;5;220;1m" : "\x1b[38;5;243m";
+            ab_printf(ab, "%s%*zu \x1b[0m", num_col, gw - 2, filerow + 1);
+            if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+            row_started = true;
+        }
+
+        while (i < l->len && y < text_rows) {
+            if (i == swatch_at) {
+                for (int k = 0; k < 2 && y < text_rows; k++) {
+                    if (printed_cols >= text_cols) {
+                        if (sub_row >= skip_sub) {
+                            if (in_sel) { ab_append(ab, "\x1b[0m", 4); in_sel = false; }
+                            else if (is_cur_line) ab_append(ab, "\x1b[0m", 4);
+                            y++;
+                            if (y >= text_rows) break;
+                        }
+                        sub_row++;
+                        printed_cols = 0;
+                        row_started = false;
+                    }
+                    if (sub_row >= skip_sub) {
+                        if (!row_started) {
+                            ab_printf(ab, "\x1b[%d;%dH", w->top + y + 1, w->left + 1);
+                            if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                            if ((gw) > 0) ab_append_spaces(ab, (size_t)(gw));
+                            row_started = true;
+                        }
+                        if (in_sel) {
+                            ab_append(ab, "\x1b[0m", 4);
+                            if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                            in_sel = false;
+                        }
+                        if (k == 0) {
+                            ab_append(ab, " ", 1);
+                        } else {
+                            ab_printf(ab, "\x1b[38;2;%d;%d;%dm\xe2\x96\xa0\x1b[0m", sw_r, sw_g, sw_b);
+                            if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                        }
+                    }
+                    printed_cols++;
+                }
+                swatch_at = (size_t)-1;
+                if (y >= text_rows) break;
+            }
+            if (swatch_at == (size_t)-1) {
+                size_t cend = 0;
+                int cr = 0, cg = 0, cb = 0;
+                if ((l->data[i] == '#' || l->data[i] == 'r' || l->data[i] == 'R') && color_literal_at(l, i, &cend, &cr, &cg, &cb)) {
+                    swatch_at = cend;
+                    sw_r = cr; sw_g = cg; sw_b = cb;
+                }
+            }
+            bool sel = is_cell_selected(w, filerow, i);
+            bool hl = false;
+            for (int h = 0; h < hl_count; h++) {
+                if (i >= hl_spans[h][0] && i < hl_spans[h][1]) { hl = true; break; }
+            }
+            size_t next_i = utf8_next(l->data, l->len, i);
+            if (i >= tok_end && !in_str && !in_cmt) { cur_col = NULL; cur_col_len = 0; }
+            const char *scol = syntax_color_at(lang, l, i, &in_str, &str_delim, &in_cmt, &tok_end);
+            if (scol) { cur_col = scol; cur_col_len = strlen(scol); }
+            else if (in_str && i >= tok_end) { cur_col = "\x1b[38;5;114m"; cur_col_len = 11; }
+
+            if (l->data[i] == '\t') {
+                size_t adv = TAB_WIDTH - (vcol % TAB_WIDTH);
+                for (size_t s = 0; s < adv && y < text_rows; s++) {
+                    if (printed_cols >= text_cols) {
+                        if (sub_row >= skip_sub) {
+                            if (in_sel) { ab_append(ab, "\x1b[0m", 4); in_sel = false; }
+                            else if (is_cur_line) ab_append(ab, "\x1b[0m", 4);
+                            y++;
+                            if (y >= text_rows) break;
+                        }
+                        sub_row++;
+                        printed_cols = 0;
+                        row_started = false;
+                    }
+                    if (sub_row >= skip_sub) {
+                        if (!row_started) {
+                            ab_printf(ab, "\x1b[%d;%dH", w->top + y + 1, w->left + 1);
+                            if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                            if ((gw) > 0) ab_append_spaces(ab, (size_t)(gw));
+                            row_started = true;
+                        }
+                        if (sel && !in_sel) { ab_append(ab, "\x1b[48;5;24;38;5;255m", 19); in_sel = true; }
+                        else if (!sel && in_sel) {
+                            ab_append(ab, "\x1b[0m", 4);
+                            if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                            in_sel = false;
+                        }
+                        bool mc_cur = (s == 0 && E.mc_active && w == E.cur_win && is_mc_cursor_at(b, filerow, i));
+                        bool mc_mk = (s == 0 && !E.mc_active && w == E.cur_win && is_mc_mark_at(b, filerow, i));
+                        bool mc_bar = (mc_cur && E.mode == MODE_INSERT && !(filerow == w->row && i == w->col));
+                        bool mc_blk = (mc_cur && E.mode != MODE_INSERT);
+                        if (mc_bar) {
+                            ab_str(ab, "\x1b[38;5;211;1m\xe2\x96\x8f\x1b[0m");
+                            if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                        } else {
+                            if (mc_blk) ab_append(ab, "\x1b[48;5;212;38;5;232;1m", 22);
+                            else if (mc_mk) ab_append(ab, "\x1b[48;5;35;38;5;232;1m", 21);
+                            else if (hl && (!sel || sub_vis_preview)) ab_append(ab, "\x1b[48;5;220;38;5;232;1m", 22);
+                            ab_append(ab, " ", 1);
+                            if (mc_blk || mc_mk || (hl && (!sel || sub_vis_preview))) {
+                                ab_append(ab, "\x1b[0m", 4);
+                                if (in_sel) ab_append(ab, "\x1b[48;5;24;38;5;255m", 19);
+                                else if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                            }
+                        }
+                    }
+                    printed_cols++;
+                    vcol++;
+                }
+            } else {
+                if (printed_cols >= text_cols) {
+                    if (sub_row >= skip_sub) {
+                        if (in_sel) { ab_append(ab, "\x1b[0m", 4); in_sel = false; }
+                        else if (is_cur_line) ab_append(ab, "\x1b[0m", 4);
+                        y++;
+                        if (y >= text_rows) break;
+                    }
+                    sub_row++;
+                    printed_cols = 0;
+                    row_started = false;
+                }
+                if (sub_row >= skip_sub) {
+                    if (!row_started) {
+                        ab_printf(ab, "\x1b[%d;%dH", w->top + y + 1, w->left + 1);
+                        if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                        if ((gw) > 0) ab_append_spaces(ab, (size_t)(gw));
+                        row_started = true;
+                    }
+                    if (sel && !in_sel) { ab_append(ab, "\x1b[48;5;24;38;5;255m", 19); in_sel = true; }
+                    else if (!sel && in_sel) {
+                        ab_append(ab, "\x1b[0m", 4);
+                        if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                        in_sel = false;
+                    }
+                    bool mc_cur = (E.mc_active && w == E.cur_win && is_mc_cursor_at(b, filerow, i));
+                    bool mc_mk = (!E.mc_active && w == E.cur_win && is_mc_mark_at(b, filerow, i));
+                    bool mc_bar = (mc_cur && E.mode == MODE_INSERT && !(filerow == w->row && i == w->col));
+                    bool mc_blk = (mc_cur && E.mode != MODE_INSERT);
+                    bool mc_bar_space = (mc_bar && next_i - i == 1 && l->data[i] == ' ');
+                    if (mc_bar_space) {
+                        ab_str(ab, "\x1b[38;5;211;1m\xe2\x96\x8f\x1b[0m");
+                        if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                    } else {
+                        if (mc_blk) ab_append(ab, "\x1b[48;5;212;38;5;232;1m", 22);
+                        else if (mc_bar) ab_append(ab, "\x1b[48;5;211;38;5;232;1m", 22);
+                        else if (mc_mk) ab_append(ab, "\x1b[48;5;35;38;5;232;1m", 21);
+                        else if (hl && (!sel || sub_vis_preview)) ab_append(ab, "\x1b[48;5;220;38;5;232;1m", 22);
+                        else if (!sel && cur_col) ab_append(ab, cur_col, cur_col_len);
+                        if (next_i - i == 1 && (((unsigned char)l->data[i] < 0x20) || (unsigned char)l->data[i] == 0x7f)) {
+                            ab_append(ab, ".", 1);
+                        } else {
+                            ab_append(ab, l->data + i, next_i - i);
+                        }
+                        if (mc_blk || mc_bar || mc_mk || (hl && (!sel || sub_vis_preview)) || (!sel && cur_col)) {
+                            ab_append(ab, "\x1b[0m", 4);
+                            if (in_sel) ab_append(ab, "\x1b[48;5;24;38;5;255m", 19);
+                            else if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                        }
+                    }
+                }
+                printed_cols++;
+                vcol++;
+            }
+            i = next_i;
+        }
+
+        if (swatch_at == l->len && y < text_rows) {
+            for (int k = 0; k < 2 && y < text_rows; k++) {
+                if (printed_cols >= text_cols) {
+                    if (sub_row >= skip_sub) {
+                        if (in_sel) { ab_append(ab, "\x1b[0m", 4); in_sel = false; }
+                        else if (is_cur_line) ab_append(ab, "\x1b[0m", 4);
+                        y++;
+                        if (y >= text_rows) break;
+                    }
+                    sub_row++;
+                    printed_cols = 0;
+                    row_started = false;
+                }
+                if (sub_row >= skip_sub) {
+                    if (!row_started) {
+                        ab_printf(ab, "\x1b[%d;%dH", w->top + y + 1, w->left + 1);
+                        if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                        if ((gw) > 0) ab_append_spaces(ab, (size_t)(gw));
+                        row_started = true;
+                    }
+                    if (in_sel) {
+                        ab_append(ab, "\x1b[0m", 4);
+                        if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                        in_sel = false;
+                    }
+                    if (k == 0) {
+                        ab_append(ab, " ", 1);
+                    } else {
+                        ab_printf(ab, "\x1b[38;2;%d;%d;%dm\xe2\x96\xa0\x1b[0m", sw_r, sw_g, sw_b);
+                        if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                    }
+                }
+                printed_cols++;
+            }
+        }
+        if (y < text_rows) {
+            if (!row_started) {
+                ab_printf(ab, "\x1b[%d;%dH", w->top + y + 1, w->left + 1);
+                if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                if ((gw) > 0) ab_append_spaces(ab, (size_t)(gw));
+            }
+            bool vblock_empty_sel = false;
+            if (w == E.cur_win && vmode == MODE_VISUAL_BLOCK && printed_cols == 0) {
+                size_t sr = 0, er = 0, svc = 0, evc = 0;
+                visual_block_bounds(&sr, &er, &svc, &evc);
+                if (filerow >= sr && filerow <= er && svc == 0) vblock_empty_sel = true;
+            }
+            if (w == E.cur_win && ((vmode == MODE_VISUAL_LINE && is_cell_selected(w, filerow, 0) && printed_cols == 0) || vblock_empty_sel)) {
+                ab_append(ab, "\x1b[48;5;24;38;5;255m \x1b[0m", 24);
+                if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                printed_cols = 1;
+                in_sel = false;
+            }
+            if (in_sel) {
+                ab_append(ab, "\x1b[0m", 4);
+                if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+            }
+            if (E.mc_active && w == E.cur_win && is_mc_cursor_at(b, filerow, l->len) && printed_cols < text_cols) {
+                if (E.mode == MODE_INSERT) {
+                    if (!(filerow == w->row && l->len == w->col)) {
+                        ab_str(ab, "\x1b[38;5;211;1m\xe2\x96\x8f\x1b[0m");
+                        if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                        printed_cols++;
                     }
                 } else {
-                    tmp[tl++] = *p++;
-                    tmp[tl++] = *p;
-                    tmp[tl] = '\0';
-                    es_emit_escaped(tmp, &stop, es_pbuf_emit, &out);
+                    ab_append(ab, "\x1b[48;5;212;38;5;232;1m \x1b[0m", 27);
+                    if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                    printed_cols++;
                 }
-                continue;
+            } else if (!E.mc_active && w == E.cur_win && is_mc_mark_at(b, filerow, l->len) && printed_cols < text_cols) {
+                ab_append(ab, "\x1b[48;5;35;38;5;232;1m \x1b[0m", 26);
+                if (is_cur_line) ab_append(ab, line_bg, line_bg_len);
+                printed_cols++;
             }
-            if (*p != '%') {
-                es_pbuf_push(&out, p, 1);
-                continue;
+            for (int k = printed_cols; k < text_cols; k++) {
+                ab_append(ab, " ", 1);
             }
-            p++;
-            if (*p == '%') {
-                es_pbuf_push(&out, "%", 1);
-                continue;
-            }
-            char spec[64];
-            size_t sl = 0;
-            spec[sl++] = '%';
-            while (*p && strchr("-+ #0", *p) && sl < sizeof(spec) - 4) spec[sl++] = *p++;
-            while (*p && isdigit((unsigned char)*p) && sl < sizeof(spec) - 4) spec[sl++] = *p++;
-            if (*p == '.' && sl < sizeof(spec) - 4) {
-                spec[sl++] = *p++;
-                while (*p && isdigit((unsigned char)*p) && sl < sizeof(spec) - 4) spec[sl++] = *p++;
-            }
-            char conv = *p;
-            if (!conv) break;
-            const char *arg = (argi < argc) ? argv[argi++] : "";
-            char chunk[1024];
-            if (conv == 's') {
-                spec[sl++] = 's';
-                spec[sl] = '\0';
-                int n = snprintf(chunk, sizeof(chunk), spec, arg);
-                if (n > 0) es_pbuf_push(&out, chunk, (size_t)(n < (int)sizeof(chunk) ? n : (int)sizeof(chunk) - 1));
-            } else if (conv == 'c') {
-                char ch = arg[0];
-                es_pbuf_push(&out, &ch, 1);
-            } else if (conv == 'd' || conv == 'i') {
-                spec[sl++] = 'l'; spec[sl++] = 'l'; spec[sl++] = conv; spec[sl] = '\0';
-                char *ep = NULL;
-                long long v = arg[0] ? strtoll(arg, &ep, 0) : 0;
-                if (arg[0] && ep && *ep != '\0') rc = ES_EXIT_FAIL;
-                int n = snprintf(chunk, sizeof(chunk), spec, v);
-                if (n > 0) es_pbuf_push(&out, chunk, (size_t)(n < (int)sizeof(chunk) ? n : (int)sizeof(chunk) - 1));
-            } else if (conv == 'u' || conv == 'x' || conv == 'X' || conv == 'o') {
-                spec[sl++] = 'l'; spec[sl++] = 'l'; spec[sl++] = conv; spec[sl] = '\0';
-                char *ep = NULL;
-                unsigned long long v = arg[0] ? strtoull(arg, &ep, 0) : 0;
-                if (arg[0] && ep && *ep != '\0') rc = ES_EXIT_FAIL;
-                int n = snprintf(chunk, sizeof(chunk), spec, v);
-                if (n > 0) es_pbuf_push(&out, chunk, (size_t)(n < (int)sizeof(chunk) ? n : (int)sizeof(chunk) - 1));
-            } else if (conv == 'f' || conv == 'F' || conv == 'e' || conv == 'E' || conv == 'g' || conv == 'G') {
-                spec[sl++] = conv; spec[sl] = '\0';
-                char *ep = NULL;
-                double v = arg[0] ? strtod(arg, &ep) : 0.0;
-                if (arg[0] && ep && *ep != '\0') rc = ES_EXIT_FAIL;
-                int n = snprintf(chunk, sizeof(chunk), spec, v);
-                if (n > 0) es_pbuf_push(&out, chunk, (size_t)(n < (int)sizeof(chunk) ? n : (int)sizeof(chunk) - 1));
-            } else {
-                es_pbuf_push(&out, "%", 1);
-                es_pbuf_push(&out, &conv, 1);
-            }
+            if (is_cur_line) ab_append(ab, "\x1b[0m", 4);
+            y++;
+        } else if (in_sel || is_cur_line) {
+            ab_append(ab, "\x1b[0m", 4);
         }
-        if (argi == start_argi) break;
-    } while (argi < argc && !stop);
-    if (dest_var && dest_var[0]) {
-        es_set_var(dest_var, out.buf ? out.buf : "", 0);
-    } else if (out.buf && out.len > 0) {
-        fwrite(out.buf, 1, out.len, stdout);
-        fflush(stdout);
+
+        filerow++;
+        skip_sub = 0;
     }
-    free(out.buf);
-    return rc;
+
+    int srow = w->top + text_rows + 1;
+    ab_printf(ab, "\x1b[%d;%dH", srow, w->left + 1);
+    bool active_ed = (w == E.cur_win && !E.term_focused && !E.tree_focused);
+    const char *mstr = "NORMAL";
+    const char *mcol = "\x1b[48;5;63;38;5;231;1m";
+    if (active_ed) {
+        switch (E.mode) {
+            case MODE_INSERT: mstr = "INSERT"; mcol = "\x1b[48;5;35;38;5;231;1m"; break;
+            case MODE_VISUAL: mstr = "VISUAL"; mcol = "\x1b[48;5;134;38;5;231;1m"; break;
+            case MODE_VISUAL_LINE: mstr = "V-LINE"; mcol = "\x1b[48;5;134;38;5;231;1m"; break;
+            case MODE_VISUAL_BLOCK: mstr = "V-BLOCK"; mcol = "\x1b[48;5;134;38;5;231;1m"; break;
+            case MODE_COMMAND: mstr = "COMMAND"; mcol = "\x1b[48;5;208;38;5;232;1m"; break;
+            case MODE_SEARCH: mstr = "SEARCH"; mcol = "\x1b[48;5;208;38;5;232;1m"; break;
+            default: mstr = "NORMAL"; mcol = "\x1b[48;5;63;38;5;231;1m"; break;
+        }
+    } else {
+        mcol = "\x1b[48;5;238;38;5;248m";
+    }
+
+    char mode_seg[48], file_seg[256], right_st[64];
+    if (active_ed && E.mc_active && b->num_mc_marks > 0) {
+        snprintf(mode_seg, sizeof(mode_seg), " %s [MC:%zu] ", mstr, b->num_mc_marks);
+    } else {
+        snprintf(mode_seg, sizeof(mode_seg), " %s ", mstr);
+    }
+    const char *fname = (b->filename && b->filename[0]) ? b->filename : "[No Name]";
+    if (b->git_branch[0]) snprintf(file_seg, sizeof(file_seg), " (%s) %s%s", b->git_branch, fname, b->dirty ? " [+]" : "");
+    else snprintf(file_seg, sizeof(file_seg), " %s%s", fname, b->dirty ? " [+]" : "");
+    int pct = (b->num_lines > 0) ? (int)(((w->row + 1) * 100) / b->num_lines) : 100;
+    snprintf(right_st, sizeof(right_st), " %zu:%zu (%d%%) ", w->row + 1, w->col + 1, pct);
+
+    int mlen = (int)strlen(mode_seg);
+    int flen = (int)strlen(file_seg);
+    int rlen = (int)strlen(right_st);
+    if (mlen > w->width) mlen = w->width;
+    ab_append(ab, mcol, strlen(mcol));
+    ab_append(ab, mode_seg, (size_t)mlen);
+    const char *fcol = active_ed ? "\x1b[0;38;5;254m" : "\x1b[0;38;5;245m";
+    ab_append(ab, fcol, strlen(fcol));
+    if (mlen + flen > w->width) flen = w->width - mlen;
+    if (flen > 0) ab_append(ab, file_seg, (size_t)flen);
+    int used = mlen + (flen > 0 ? flen : 0);
+    int pad = w->width - used - rlen;
+    if (pad > 0) {
+        if ((pad) > 0) ab_append_spaces(ab, (size_t)(pad));
+        const char *rcol = active_ed ? "\x1b[0;38;5;222m" : "\x1b[0;38;5;245m";
+        ab_append(ab, rcol, strlen(rcol));
+        ab_append(ab, right_st, (size_t)rlen);
+    } else {
+        if ((w->width) > (used)) ab_append_spaces(ab, (size_t)((w->width) - (used)));
+    }
+    ab_append(ab, "\x1b[0m", 4);
 }
 
-static int bi_command(int argc, char **argv) {
-    int mode_v = 0, mode_V = 0, i = 1;
-    while (i < argc && argv[i][0] == '-' && argv[i][1] != '\0') {
-        if (strcmp(argv[i], "--") == 0) { i++; break; }
-        int valid = 1;
-        for (int k = 1; argv[i][k]; k++) {
-            if (argv[i][k] == 'v') mode_v = 1;
-            else if (argv[i][k] == 'V') mode_V = 1;
-            else if (argv[i][k] == 'p') {}
-            else { valid = 0; break; }
+static void term_clear_cell(int y, int x) {
+    if (!E.term_cells || y < 0 || y >= E.term_rows || x < 0 || x >= E.term_cols) return;
+    size_t idx = (size_t)y * (size_t)E.term_cols + (size_t)x;
+    E.term_cells[idx].ch[0] = ' ';
+    E.term_cells[idx].ch[1] = '\0';
+    E.term_cells[idx].fg = -1;
+    E.term_cells[idx].bg = -1;
+    E.term_cells[idx].bold = false;
+}
+
+static void term_free_grid(void) {
+    free(E.term_cells);
+    E.term_cells = NULL;
+}
+
+static void term_alloc_grid(int rows, int cols) {
+    term_free_grid();
+    E.term_rows = rows > 1 ? rows : 2;
+    E.term_cols = cols > 4 ? cols : 4;
+    size_t total = (size_t)E.term_rows * (size_t)E.term_cols;
+    E.term_cells = calloc(total, sizeof(*E.term_cells));
+    if (!E.term_cells) die("calloc");
+    for (int y = 0; y < E.term_rows; y++) {
+        for (int x = 0; x < E.term_cols; x++) {
+            term_clear_cell(y, x);
         }
-        if (!valid) break;
-        i++;
     }
-    if (i >= argc) return ES_EXIT_OK;
-    if (mode_v || mode_V) {
-        int rc = ES_EXIT_OK;
-        for (; i < argc; i++) {
-            const char *name = argv[i];
-            if (es_is_builtin(name)) {
-                if (mode_V) printf("%s is a shell builtin\n", name);
-                else printf("%s\n", name);
-            } else if (es_get_func(name)) {
-                if (mode_V) printf("%s is a shell function\n", name);
-                else printf("%s\n", name);
+    E.term_cx = 0;
+    E.term_cy = 0;
+    E.term_fg = -1;
+    E.term_bg = -1;
+    E.term_bold = false;
+    E.term_esc_state = 0;
+    E.term_esc_len = 0;
+    E.term_utf8_len = 0;
+    E.term_utf8_need = 0;
+}
+
+static void term_close(void) {
+    if (E.term_open) {
+        if (E.term_fd >= 0) close(E.term_fd);
+        if (E.term_pid > 0) {
+            kill(E.term_pid, SIGTERM);
+            waitpid(E.term_pid, NULL, WNOHANG);
+        }
+        E.term_fd = -1;
+        E.term_pid = -1;
+        E.term_open = false;
+        E.term_focused = false;
+        term_free_grid();
+    }
+}
+
+static void term_scroll_up(int count) {
+    if (!E.term_cells || E.term_rows <= 0) return;
+    if (count <= 0) count = 1;
+    if (count >= E.term_rows) {
+        for (int y = 0; y < E.term_rows; y++)
+            for (int x = 0; x < E.term_cols; x++) term_clear_cell(y, x);
+        return;
+    }
+    size_t move_rows = (size_t)(E.term_rows - count);
+    memmove(E.term_cells, E.term_cells + (size_t)count * (size_t)E.term_cols,
+            move_rows * (size_t)E.term_cols * sizeof(*E.term_cells));
+    for (int y = E.term_rows - count; y < E.term_rows; y++) {
+        for (int x = 0; x < E.term_cols; x++) term_clear_cell(y, x);
+    }
+}
+
+static void term_scroll_down(int count) {
+    if (!E.term_cells || E.term_rows <= 0) return;
+    if (count <= 0) count = 1;
+    if (count >= E.term_rows) {
+        for (int y = 0; y < E.term_rows; y++)
+            for (int x = 0; x < E.term_cols; x++) term_clear_cell(y, x);
+        return;
+    }
+    size_t move_rows = (size_t)(E.term_rows - count);
+    memmove(E.term_cells + (size_t)count * (size_t)E.term_cols, E.term_cells,
+            move_rows * (size_t)E.term_cols * sizeof(*E.term_cells));
+    for (int y = 0; y < count; y++) {
+        for (int x = 0; x < E.term_cols; x++) term_clear_cell(y, x);
+    }
+}
+
+static void term_put_glyph(const char *g, size_t glen) {
+    if (!E.term_cells) return;
+    if (E.term_cx >= E.term_cols) {
+        E.term_cx = 0;
+        E.term_cy++;
+        if (E.term_cy >= E.term_rows) {
+            term_scroll_up(1);
+            E.term_cy = E.term_rows - 1;
+        }
+    }
+    size_t idx = (size_t)E.term_cy * (size_t)E.term_cols + (size_t)E.term_cx;
+    if (glen > 4) glen = 4;
+    memcpy(E.term_cells[idx].ch, g, glen);
+    E.term_cells[idx].ch[glen] = '\0';
+    E.term_cells[idx].fg = E.term_fg;
+    E.term_cells[idx].bg = E.term_bg;
+    E.term_cells[idx].bold = E.term_bold;
+    E.term_cx++;
+}
+
+static void term_handle_sgr(const int *p, int np) {
+    if (np == 0) {
+        E.term_fg = -1;
+        E.term_bg = -1;
+        E.term_bold = false;
+        return;
+    }
+    for (int i = 0; i < np; i++) {
+        int v = p[i];
+        if (v == 0) { E.term_fg = -1; E.term_bg = -1; E.term_bold = false; }
+        else if (v == 1) E.term_bold = true;
+        else if (v == 22) E.term_bold = false;
+        else if (v >= 30 && v <= 37) E.term_fg = v - 30;
+        else if (v == 39) E.term_fg = -1;
+        else if (v >= 40 && v <= 47) E.term_bg = v - 40;
+        else if (v == 49) E.term_bg = -1;
+        else if (v >= 90 && v <= 97) E.term_fg = (v - 90) + 8;
+        else if (v >= 100 && v <= 107) E.term_bg = (v - 100) + 8;
+        else if (v == 38 && i + 2 < np && p[i + 1] == 5) { E.term_fg = p[i + 2]; i += 2; }
+        else if (v == 48 && i + 2 < np && p[i + 1] == 5) { E.term_bg = p[i + 2]; i += 2; }
+        else if (v == 38 && i + 4 < np && p[i + 1] == 2) { i += 4; }
+        else if (v == 48 && i + 4 < np && p[i + 1] == 2) { i += 4; }
+    }
+}
+
+static void term_exec_csi(char final_ch) {
+    E.term_esc_buf[E.term_esc_len] = '\0';
+    const char *s = E.term_esc_buf;
+    char prefix = 0;
+    if (*s == '?' || *s == '>' || *s == '=' || *s == '!') prefix = *s++;
+
+    int p[16] = {0};
+    int np = 0;
+    bool in_num = false;
+    while (*s && np < 16) {
+        if (*s >= '0' && *s <= '9') {
+            if (!in_num) { p[np] = 0; in_num = true; }
+            p[np] = p[np] * 10 + (*s - '0');
+        } else if (*s == ';' || *s == ':') {
+            if (!in_num) p[np] = 0;
+            np++;
+            in_num = false;
+        }
+        s++;
+    }
+    if (in_num && np < 16) np++;
+
+    int p1 = (np >= 1 && p[0] > 0) ? p[0] : 1;
+    int p2 = (np >= 2 && p[1] > 0) ? p[1] : 1;
+
+    if (prefix == '>' && final_ch == 'c' && E.term_fd >= 0) {
+        ssize_t r = write(E.term_fd, "\x1b[>0;10;1c", 10);
+        (void)r;
+        return;
+    }
+    if (prefix) return;
+
+    switch (final_ch) {
+        case 'A':
+            E.term_cy -= p1;
+            if (E.term_cy < 0) E.term_cy = 0;
+            break;
+        case 'B':
+            E.term_cy += p1;
+            if (E.term_cy >= E.term_rows) E.term_cy = E.term_rows - 1;
+            break;
+        case 'C':
+            E.term_cx += p1;
+            if (E.term_cx >= E.term_cols) E.term_cx = E.term_cols - 1;
+            break;
+        case 'D':
+            E.term_cx -= p1;
+            if (E.term_cx < 0) E.term_cx = 0;
+            break;
+        case 'E':
+            E.term_cy += p1;
+            if (E.term_cy >= E.term_rows) E.term_cy = E.term_rows - 1;
+            E.term_cx = 0;
+            break;
+        case 'F':
+            E.term_cy -= p1;
+            if (E.term_cy < 0) E.term_cy = 0;
+            E.term_cx = 0;
+            break;
+        case 'G':
+            E.term_cx = p1 - 1;
+            if (E.term_cx < 0) E.term_cx = 0;
+            if (E.term_cx >= E.term_cols) E.term_cx = E.term_cols - 1;
+            break;
+        case 'd':
+            E.term_cy = p1 - 1;
+            if (E.term_cy < 0) E.term_cy = 0;
+            if (E.term_cy >= E.term_rows) E.term_cy = E.term_rows - 1;
+            break;
+        case 'H':
+        case 'f':
+            E.term_cy = p1 - 1;
+            E.term_cx = p2 - 1;
+            if (E.term_cy < 0) E.term_cy = 0;
+            if (E.term_cy >= E.term_rows) E.term_cy = E.term_rows - 1;
+            if (E.term_cx < 0) E.term_cx = 0;
+            if (E.term_cx >= E.term_cols) E.term_cx = E.term_cols - 1;
+            break;
+        case 'J': {
+            int mode = (np >= 1) ? p[0] : 0;
+            if (mode == 0) {
+                for (int x = E.term_cx; x < E.term_cols; x++) term_clear_cell(E.term_cy, x);
+                for (int y = E.term_cy + 1; y < E.term_rows; y++)
+                    for (int x = 0; x < E.term_cols; x++) term_clear_cell(y, x);
+            } else if (mode == 1) {
+                for (int y = 0; y < E.term_cy; y++)
+                    for (int x = 0; x < E.term_cols; x++) term_clear_cell(y, x);
+                for (int x = 0; x <= E.term_cx && x < E.term_cols; x++) term_clear_cell(E.term_cy, x);
+            } else if (mode == 2 || mode == 3) {
+                for (int y = 0; y < E.term_rows; y++)
+                    for (int x = 0; x < E.term_cols; x++) term_clear_cell(y, x);
+            }
+            break;
+        }
+        case 'K': {
+            int mode = (np >= 1) ? p[0] : 0;
+            if (mode == 0) {
+                for (int x = E.term_cx; x < E.term_cols; x++) term_clear_cell(E.term_cy, x);
+            } else if (mode == 1) {
+                for (int x = 0; x <= E.term_cx && x < E.term_cols; x++) term_clear_cell(E.term_cy, x);
+            } else if (mode == 2) {
+                for (int x = 0; x < E.term_cols; x++) term_clear_cell(E.term_cy, x);
+            }
+            break;
+        }
+        case BIND_PASTE_BEFORE: {
+            int cnt = p1;
+            if (E.term_cx + cnt > E.term_cols) cnt = E.term_cols - E.term_cx;
+            size_t row_off = (size_t)E.term_cy * (size_t)E.term_cols;
+            for (int x = E.term_cx; x < E.term_cols - cnt; x++) {
+                E.term_cells[row_off + (size_t)x] = E.term_cells[row_off + (size_t)(x + cnt)];
+            }
+            for (int x = E.term_cols - cnt; x < E.term_cols; x++) term_clear_cell(E.term_cy, x);
+            break;
+        }
+        case '@': {
+            int cnt = p1;
+            if (E.term_cx + cnt > E.term_cols) cnt = E.term_cols - E.term_cx;
+            size_t row_off = (size_t)E.term_cy * (size_t)E.term_cols;
+            for (int x = E.term_cols - 1; x >= E.term_cx + cnt; x--) {
+                E.term_cells[row_off + (size_t)x] = E.term_cells[row_off + (size_t)(x - cnt)];
+            }
+            for (int x = E.term_cx; x < E.term_cx + cnt; x++) term_clear_cell(E.term_cy, x);
+            break;
+        }
+        case 'X': {
+            int cnt = p1;
+            for (int x = E.term_cx; x < E.term_cx + cnt && x < E.term_cols; x++) {
+                term_clear_cell(E.term_cy, x);
+            }
+            break;
+        }
+        case 'S':
+            term_scroll_up(p1);
+            break;
+        case 'T':
+            term_scroll_down(p1);
+            break;
+        case 'm':
+            term_handle_sgr(p, np);
+            break;
+        case 's':
+            E.term_saved_cx = E.term_cx;
+            E.term_saved_cy = E.term_cy;
+            break;
+        case 'u':
+            E.term_cx = E.term_saved_cx;
+            E.term_cy = E.term_saved_cy;
+            break;
+        case 'c':
+            if (E.term_fd >= 0) {
+                ssize_t r = write(E.term_fd, "\x1b[?62;c", 7);
+                (void)r;
+            }
+            break;
+        case BIND_SEARCH_NEXT:
+            if (E.term_fd >= 0) {
+                if (np >= 1 && p[0] == 6) {
+                    char dsr[32];
+                    int dl = snprintf(dsr, sizeof(dsr), "\x1b[%d;%dR", E.term_cy + 1, E.term_cx + 1);
+                    if (dl > 0) { ssize_t r = write(E.term_fd, dsr, (size_t)dl); (void)r; }
+                } else if (np >= 1 && p[0] == 5) {
+                    ssize_t r = write(E.term_fd, "\x1b[0n", 4);
+                    (void)r;
+                }
+            }
+            break;
+    }
+}
+
+static void term_feed(const char *buf, size_t len) {
+    for (size_t i = 0; i < len; i++) {
+        unsigned char c = (unsigned char)buf[i];
+        if (E.term_esc_state == 0) {
+            if (c == 27) {
+                E.term_esc_state = 1;
+                E.term_esc_len = 0;
+                E.term_utf8_len = 0;
+                E.term_utf8_need = 0;
+            } else if (c == '\r') {
+                E.term_cx = 0;
+            } else if (c == '\n') {
+                E.term_cy++;
+                if (E.term_cy >= E.term_rows) {
+                    term_scroll_up(1);
+                    E.term_cy = E.term_rows - 1;
+                }
+            } else if (c == '\b' || c == 127) {
+                if (E.term_cx > 0) E.term_cx--;
+            } else if (c == '\t') {
+                int next = (E.term_cx + 4) & ~3;
+                while (E.term_cx < next && E.term_cx < E.term_cols) {
+                    term_put_glyph(" ", 1);
+                }
+            } else if (c >= 32 && c < 127) {
+                char g[2] = {(char)c, '\0'};
+                term_put_glyph(g, 1);
+            } else if (c >= 0xC0) {
+                E.term_utf8_buf[0] = c;
+                E.term_utf8_len = 1;
+                E.term_utf8_need = (int)utf8_char_len(c);
+            } else if ((c & 0xC0) == 0x80 && E.term_utf8_need > 0) {
+                if (E.term_utf8_len < 4) E.term_utf8_buf[E.term_utf8_len++] = c;
+                if (E.term_utf8_len >= E.term_utf8_need) {
+                    term_put_glyph((const char *)E.term_utf8_buf, (size_t)E.term_utf8_len);
+                    E.term_utf8_len = 0;
+                    E.term_utf8_need = 0;
+                }
+            }
+        } else if (E.term_esc_state == 1) {
+            if (c == '[') {
+                E.term_esc_state = 2;
+                E.term_esc_len = 0;
+            } else if (c == ']' || c == 'P' || c == 'X' || c == '^' || c == '_') {
+                E.term_esc_state = 3;
+                E.term_esc_len = 0;
+            } else if (c == '7') {
+                E.term_saved_cx = E.term_cx;
+                E.term_saved_cy = E.term_cy;
+                E.term_esc_state = 0;
+            } else if (c == '8') {
+                E.term_cx = E.term_saved_cx;
+                E.term_cy = E.term_saved_cy;
+                E.term_esc_state = 0;
+            } else if (c == 'M') {
+                if (E.term_cy > 0) E.term_cy--;
+                else term_scroll_down(1);
+                E.term_esc_state = 0;
+            } else if (c == '(' || c == ')' || c == '*' || c == '+') {
+                E.term_esc_state = 5;
             } else {
-                char *p = es_find_in_path(name);
-                if (p) {
-                    if (mode_V) printf("%s is %s\n", name, p);
-                    else printf("%s\n", p);
-                    free(p);
-                } else {
-                    if (mode_V) fprintf(stderr, "command: %s: not found\n", name);
-                    rc = ES_EXIT_FAIL;
+                E.term_esc_state = 0;
+            }
+        } else if (E.term_esc_state == 2) {
+            if (c >= 0x40 && c <= 0x7E) {
+                term_exec_csi((char)c);
+                E.term_esc_state = 0;
+                E.term_esc_len = 0;
+            } else if (E.term_esc_len + 1 < sizeof(E.term_esc_buf)) {
+                E.term_esc_buf[E.term_esc_len++] = (char)c;
+            }
+        } else if (E.term_esc_state == 3) {
+            if (c == 7) {
+                E.term_esc_state = 0;
+            } else if (c == 27) {
+                E.term_esc_state = 4;
+            }
+        } else if (E.term_esc_state == 4) {
+            if (c == '\\') E.term_esc_state = 0;
+            else E.term_esc_state = 3;
+        } else if (E.term_esc_state == 5) {
+            E.term_esc_state = 0;
+        }
+    }
+}
+
+static bool layout_get_cache_path(char *out, size_t cap) {
+    const char *home = getenv("HOME");
+    if (!home || !home[0]) return false;
+    char dir[PATH_MAX];
+    snprintf(dir, sizeof(dir), "%s/.cache", home);
+    mkdir(dir, 0755);
+    snprintf(dir, sizeof(dir), "%s/.cache/ete", home);
+    mkdir(dir, 0755);
+    snprintf(out, cap, "%s/.cache/ete/layout.cache", home);
+    return true;
+}
+
+static void layout_load_cache(void) {
+    char path[PATH_MAX];
+    if (!layout_get_cache_path(path, sizeof(path))) return;
+    FILE *fp = fopen(path, "r");
+    if (!fp) return;
+    char line[128];
+    while (fgets(line, sizeof(line), fp)) {
+        int val = 0;
+        if (sscanf(line, "tree_ratio=%d", &val) == 1) {
+            if (val >= 50 && val <= 950) E.tree_ratio = val;
+        } else if (sscanf(line, "term_ratio=%d", &val) == 1) {
+            if (val >= 50 && val <= 950) E.term_ratio = val;
+        }
+    }
+    fclose(fp);
+}
+
+static void layout_save_cache(void) {
+    char path[PATH_MAX];
+    if (!layout_get_cache_path(path, sizeof(path))) return;
+    FILE *fp = fopen(path, "w");
+    if (!fp) return;
+    fprintf(fp, "tree_ratio=%d\nterm_ratio=%d\n", E.tree_ratio, E.term_ratio);
+    fclose(fp);
+}
+
+static int get_side_panel_width_ex(bool is_tree, bool is_term) {
+    int ratio = is_tree ? E.tree_ratio : (is_term ? E.term_ratio : 0);
+    int tw;
+    if (ratio > 0 && E.screen_cols > 0) {
+        tw = (ratio * E.screen_cols + 500) / 1000;
+    } else {
+        tw = (E.side_width > 0) ? E.side_width : 30;
+        if (E.side_width <= 0 && tw > E.screen_cols / 3) tw = E.screen_cols / 3;
+    }
+    int max_w = E.screen_cols - 16;
+    if (max_w < 14) max_w = 14;
+    if (tw > max_w) tw = max_w;
+    if (tw < 14) tw = 14;
+    return tw;
+}
+
+static int get_side_panel_width(void) {
+    return get_side_panel_width_ex(E.tree_open, E.term_open);
+}
+
+static void resize_side_panel(int delta) {
+    if (!E.tree_open && !E.term_open) return;
+    int cur = get_side_panel_width();
+    int step = E.tree_open ? delta : -delta;
+    int nw = cur + step;
+    int max_w = E.screen_cols - 16;
+    if (max_w < 14) max_w = 14;
+    if (nw < 14) nw = 14;
+    if (nw > max_w) nw = max_w;
+    E.side_width = nw;
+    if (E.screen_cols > 0) {
+        int ratio = (nw * 1000 + E.screen_cols / 2) / E.screen_cols;
+        if (ratio < 50) ratio = 50;
+        if (ratio > 950) ratio = 950;
+        if (E.tree_open) E.tree_ratio = ratio;
+        if (E.term_open) E.term_ratio = ratio;
+        layout_save_cache();
+    }
+}
+
+static void tree_close_reset(void);
+static void term_toggle_right(void) {
+    if (E.term_open) {
+        term_close();
+        cmd_out_close();
+        return;
+    }
+    if (E.mode != MODE_NORMAL) return;
+    if (E.tree_open) {
+        tree_close_reset();
+    }
+    int tw = get_side_panel_width_ex(false, true);
+    int th = E.screen_rows - 2;
+    if (th < 2) th = 2;
+
+    int master = posix_openpt(O_RDWR | O_NOCTTY);
+    if (master < 0 || grantpt(master) != 0 || unlockpt(master) != 0) {
+        if (master >= 0) close(master);
+        set_status(true, "Failed to open PTY for terminal");
+        return;
+    }
+    char *sname = ptsname(master);
+    if (!sname) { close(master); return; }
+
+    pid_t pid = fork();
+    if (pid < 0) {
+        close(master);
+        set_status(true, "Failed to fork terminal");
+        return;
+    }
+    if (pid == 0) {
+        signal(SIGPIPE, SIG_DFL);
+        signal(SIGTTIN, SIG_DFL);
+        signal(SIGTTOU, SIG_DFL);
+        signal(SIGINT, SIG_DFL);
+        signal(SIGQUIT, SIG_DFL);
+        signal(SIGTERM, SIG_DFL);
+        setsid();
+        int slave = open(sname, O_RDWR);
+        if (slave < 0) _exit(127);
+        ioctl(slave, TIOCSCTTY, 0);
+        struct winsize ws = { (unsigned short)th, (unsigned short)tw, 0, 0 };
+        ioctl(slave, TIOCSWINSZ, &ws);
+        dup2(slave, STDIN_FILENO);
+        dup2(slave, STDOUT_FILENO);
+        dup2(slave, STDERR_FILENO);
+        if (slave > 2) close(slave);
+        close(master);
+        char fdir[PATH_MAX];
+        get_file_dir(E.cur_win->buf->filename, fdir, sizeof(fdir));
+        if (fdir[0]) { int r = chdir(fdir); (void)r; }
+        const char *sh = getenv("SHELL");
+        if (!sh || !sh[0] || access(sh, X_OK) != 0) sh = "/bin/sh";
+        setenv("TERM", "xterm-256color", 1);
+        setenv("COLORTERM", "truecolor", 1);
+        setenv("NVIM", "ete", 1);
+        execl(sh, sh, (char *)NULL);
+        _exit(127);
+    }
+
+    fcntl(master, F_SETFD, FD_CLOEXEC);
+    fcntl(master, F_SETFL, O_NONBLOCK);
+    struct winsize ws = { (unsigned short)th, (unsigned short)tw, 0, 0 };
+    ioctl(master, TIOCSWINSZ, &ws);
+
+    E.term_fd = master;
+    E.term_pid = pid;
+    E.term_open = true;
+    E.term_focused = true;
+    E.term_top = 0;
+    E.term_left = E.screen_cols - tw;
+    term_alloc_grid(th, tw);
+
+}
+
+static void term_poll(void) {
+    if (!E.term_open || E.term_fd < 0) return;
+    char buf[8192];
+    ssize_t n = 0;
+    bool eof_or_err = false;
+    int budget = 8;
+    while (budget-- > 0) {
+        n = read(E.term_fd, buf, sizeof(buf));
+        if (n > 0) {
+            term_feed(buf, (size_t)n);
+        } else if (n == 0) {
+            eof_or_err = true;
+            break;
+        } else if (errno == EINTR) {
+            continue;
+        } else if (errno == EAGAIN || errno == EWOULDBLOCK) {
+            break;
+        } else {
+            eof_or_err = true;
+            break;
+        }
+    }
+    if (eof_or_err) {
+        int st = 0;
+        if (waitpid(E.term_pid, &st, WNOHANG) > 0) {
+            if (WIFEXITED(st) && WEXITSTATUS(st) != 0) {
+                if (E.term_fd >= 0) close(E.term_fd);
+                E.term_fd = -1;
+                E.term_pid = -1;
+                set_status(true, "Terminal exited (%d) - press Ctrl+D to close", WEXITSTATUS(st));
+            } else {
+                term_close();
+                set_status(false, "Terminal exited");
+            }
+        }
+    }
+}
+
+static void term_render(ABuf *ab) {
+    if (!E.term_open || !E.term_cells) return;
+    int div_col = E.term_left;
+    for (int r = 0; r < E.screen_rows - 1; r++) {
+        ab_printf(ab, "\x1b[%d;%dH\x1b[38;5;37m│\x1b[0m", r + 1, div_col);
+    }
+    for (int y = 0; y < E.term_rows; y++) {
+        ab_printf(ab, "\x1b[%d;%dH", y + 1, E.term_left + 1);
+        int last_fg = -2, last_bg = -2;
+        bool last_bold = false;
+        for (int x = 0; x < E.term_cols; x++) {
+            size_t idx = (size_t)y * (size_t)E.term_cols + (size_t)x;
+            int fg = E.term_cells[idx].fg;
+            int bg = E.term_cells[idx].bg;
+            bool bld = E.term_cells[idx].bold;
+            if (fg != last_fg || bg != last_bg || bld != last_bold) {
+                ab_append(ab, "\x1b[0", 4);
+                if (bld) ab_append(ab, ";1", 2);
+                if (fg >= 0) ab_printf(ab, ";38;5;%d", fg);
+                if (bg >= 0) ab_printf(ab, ";48;5;%d", bg);
+                ab_append(ab, "m", 1);
+                last_fg = fg;
+                last_bg = bg;
+                last_bold = bld;
+            }
+            ab_append(ab, E.term_cells[idx].ch, strlen(E.term_cells[idx].ch));
+        }
+        ab_append(ab, "\x1b[0m", 4);
+    }
+    int srow = E.term_rows + 1;
+    ab_printf(ab, "\x1b[%d;%dH", srow, E.term_left + 1);
+    const char *mcol = E.term_focused ? "\x1b[48;5;37;38;5;231;1m" : "\x1b[48;5;238;38;5;248m";
+    const char *lbl = " TERMINAL ";
+    int llen = (int)strlen(lbl);
+    ab_append(ab, mcol, strlen(mcol));
+    ab_append(ab, lbl, (size_t)llen);
+    ab_append(ab, "\x1b[48;5;236;38;5;250m", 20);
+    if ((E.term_cols) > (llen)) ab_append_spaces(ab, (size_t)((E.term_cols) - (llen)));
+    ab_append(ab, "\x1b[0m", 4);
+}
+
+static bool comp_char_ok(FileLang lang, unsigned char c) {
+    if (isalnum(c) || c == '_') return true;
+    if ((lang == LANG_FISH || lang == LANG_ES || lang == LANG_SH || lang == LANG_MAKE) && c == '-') return true;
+    return false;
+}
+
+static void comp_add_cand(int *cnt, const char *cand, const char *kind) {
+    if (*cnt >= 16) return;
+    for (int k = 0; k < *cnt; k++) {
+        if (strcmp(E.comp_items[k], cand) == 0) return;
+    }
+    snprintf(E.comp_items[*cnt], sizeof(E.comp_items[0]), "%s", cand);
+    snprintf(E.comp_kinds[*cnt], sizeof(E.comp_kinds[0]), "%s", kind);
+    (*cnt)++;
+}
+
+static void comp_update_ex(size_t min_len) {
+    WinNode *w = E.cur_win;
+    FileLang lang = detect_buf_lang(w->buf);
+    Line *l = &w->buf->lines[w->row];
+    size_t end = w->col;
+    size_t start = end;
+    while (start > 0 && comp_char_ok(lang, (unsigned char)l->data[start - 1])) {
+        start--;
+    }
+    size_t plen = end - start;
+    if (plen < min_len) {
+        E.comp_open = false;
+        E.comp_count = 0;
+        return;
+    }
+    char prefix[64];
+    if (plen >= sizeof(prefix)) plen = sizeof(prefix) - 1;
+    memcpy(prefix, l->data + start, plen);
+    prefix[plen] = '\0';
+
+    if (E.lsp_active) {
+        lsp_did_change(w->buf);
+        lsp_request_pos("textDocument/completion", &E.lsp_comp_id);
+    }
+
+    unsigned char p0 = (unsigned char)prefix[0];
+    unsigned char p0_low = ascii_lower_byte(p0);
+    int cnt = 0;
+    for (int pass = 0; pass < 2 && cnt < 16; pass++) {
+        for (size_t bi = 0; bi < E.num_buffers && cnt < 16; bi++) {
+            Buffer *sb = E.buffers[bi];
+            for (size_t r = 0; r < sb->num_lines && cnt < 16; r++) {
+                Line *bl = &sb->lines[r];
+                size_t i = 0;
+                while (i < bl->len && cnt < 16) {
+                    unsigned char ch = (unsigned char)bl->data[i];
+                    if (isalpha(ch) || ch == '_') {
+                        size_t j = i;
+                        while (j < bl->len && comp_char_ok(lang, (unsigned char)bl->data[j])) j++;
+                        size_t wlen = j - i;
+                        if (!(sb == w->buf && r == w->row && i == start) && wlen > plen && wlen < 63) {
+                            bool match = (pass == 0)
+                                ? (ch == p0 && (plen == 1 || memcmp(bl->data + i, prefix, plen) == 0))
+                                : (ascii_lower_byte(ch) == p0_low && (plen == 1 || strncasecmp(bl->data + i, prefix, plen) == 0));
+                            if (match) {
+                                char cand[64];
+                                memcpy(cand, bl->data + i, wlen);
+                                cand[wlen] = '\0';
+                                comp_add_cand(&cnt, cand, "BUF");
+                            }
+                        }
+                        i = j;
+                    } else {
+                        i++;
+                    }
                 }
             }
         }
-        fflush(stdout);
-        return rc;
     }
-    char *path = es_find_in_path(argv[i]);
-    if (!path) {
-        fprintf(stderr, "command: %s: not found\n", argv[i]);
-        return 127;
+
+    static const char *c_kws[] = {
+        "return","struct","typedef","static","const","sizeof","switch","default",
+        "continue","unsigned","fprintf","snprintf","printf","malloc","calloc",
+        "realloc","strlen","memcpy","memmove","memset","strcmp","strncmp","strdup",
+        "while","break","include","define","ifdef","endif","uint8_t","size_t",NULL
+    };
+    static const char *fish_kws[] = {
+        "function","end","if","else","for","while","switch","case","return",
+        "set","echo","printf","test","alias","source","disown","fish_add_path",
+        "set_color","fish_git_prompt","prompt_pwd","status","string","contains",
+        "command","builtin","functions","complete",NULL
+    };
+    static const char *sh_kws[] = {
+        "function","elif","then","done","esac","local","export","readonly",
+        "source","printf","return","continue","break","while","until","select",NULL
+    };
+    static const char *make_kws[] = {
+        "PHONY","ifeq","ifneq","ifdef","ifndef","endif","include","wildcard",
+        "patsubst","shell","clean","install","all","CFLAGS","LDFLAGS",NULL
+    };
+    static const char *py_kws[] = {
+        "def","class","import","from","return","yield","async","await","lambda",
+        "elif","except","finally","raise","assert","enumerate","isinstance","range",
+        "sorted","print","True","False","None","self",NULL
+    };
+    const char *const *lang_kws = c_kws;
+    static const char *es_comp_kws[] = {
+        "fn","function","end","fi","if","then","else","for","in","while","do",
+        "done","switch","case","break","continue","return","and","or","not",
+        "begin","set","export","unset","env","echo","test","alias","unalias",
+        "source","include","cd","z","ls","pwd","exit","read","check","REPLY",
+        "history","clear","type","which","help","true","false","jobs","fg","bg",
+        "disown","set_color","fish_git_prompt","prompt_pwd","functions","abbr",
+        "bind","binds","commandline","count","has","exists","is_interactive",
+        "zoxide","__zoxide_z",NULL
+    };
+    if (lang == LANG_FISH) lang_kws = fish_kws;
+    else if (lang == LANG_ES) lang_kws = es_comp_kws;
+    else if (lang == LANG_SH) lang_kws = sh_kws;
+    else if (lang == LANG_MAKE) lang_kws = make_kws;
+    else if (lang == LANG_PY) lang_kws = py_kws;
+
+    for (int i = 0; lang_kws[i] && cnt < 16; i++) {
+        if (strlen(lang_kws[i]) > plen && strncasecmp(lang_kws[i], prefix, plen) == 0) {
+            comp_add_cand(&cnt, lang_kws[i], "KW");
+        }
+    }
+
+    E.comp_count = cnt;
+    E.comp_sel = 0;
+    E.comp_open = (cnt > 0);
+}
+
+static int cmp_str_ptr(const void *a, const void *b) {
+    int c = strcasecmp(*(const char *const *)a, *(const char *const *)b);
+    return c != 0 ? c : strcmp(*(const char *const *)a, *(const char *const *)b);
+}
+
+static void comp_fill_path_candidates(const char *raw_prefix) {
+    char dir_part[PATH_MAX];
+    const char *file_part = raw_prefix;
+    const char *slash = strrchr(raw_prefix, '/');
+    if (slash) {
+        size_t dlen = (size_t)(slash - raw_prefix + 1);
+        if (dlen >= sizeof(dir_part)) dlen = sizeof(dir_part) - 1;
+        memcpy(dir_part, raw_prefix, dlen);
+        dir_part[dlen] = '\0';
+        file_part = slash + 1;
+    } else {
+        dir_part[0] = '\0';
+    }
+
+    char fs_dir[PATH_MAX];
+    resolve_path_from_cur_file(dir_part, fs_dir, sizeof(fs_dir));
+
+    DIR *d = opendir(fs_dir);
+    if (!d) {
+        E.comp_open = false;
+        E.comp_count = 0;
+        return;
+    }
+
+    char *cands[64];
+    bool is_dirs[64];
+    int n = 0;
+    size_t flen = strlen(file_part);
+    bool icase = pat_is_icase(file_part);
+    struct dirent *de;
+    while ((de = readdir(d)) != NULL && n < 64) {
+        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+        if (file_part[0] != '.' && de->d_name[0] == '.') continue;
+        if (flen > 0) {
+            int cmp = icase ? strncasecmp(de->d_name, file_part, flen)
+                            : strncmp(de->d_name, file_part, flen);
+            if (cmp != 0) continue;
+        }
+        char full[PATH_MAX + 300];
+        if (strcmp(fs_dir, "/") == 0) snprintf(full, sizeof(full), "/%s", de->d_name);
+        else {
+            size_t fl = strlen(fs_dir);
+            if (fl > 0 && fs_dir[fl - 1] == '/') snprintf(full, sizeof(full), "%s%s", fs_dir, de->d_name);
+            else snprintf(full, sizeof(full), "%s/%s", fs_dir, de->d_name);
+        }
+        struct stat st;
+        bool isdir = (stat(full, &st) == 0 && S_ISDIR(st.st_mode));
+        size_t nl = strlen(de->d_name);
+        char *item = malloc(nl + 2);
+        if (!item) continue;
+        memcpy(item, de->d_name, nl);
+        if (isdir) { item[nl] = '/'; item[nl + 1] = '\0'; }
+        else item[nl] = '\0';
+        cands[n] = item;
+        is_dirs[n] = isdir;
+        (void)is_dirs[n];
+        n++;
+    }
+    closedir(d);
+
+    if (n > 1) qsort(cands, (size_t)n, sizeof(char *), cmp_str_ptr);
+    int cnt = 0;
+    for (int i = 0; i < n && cnt < 16; i++) {
+        size_t cl = strlen(cands[i]);
+        bool isdir = (cl > 0 && cands[i][cl - 1] == '/');
+        snprintf(E.comp_items[cnt], sizeof(E.comp_items[0]), "%s", cands[i]);
+        snprintf(E.comp_kinds[cnt], sizeof(E.comp_kinds[0]), "%s", isdir ? "DIR" : "FILE");
+        cnt++;
+    }
+    for (int i = 0; i < n; i++) free(cands[i]);
+
+    E.comp_count = cnt;
+    E.comp_sel = 0;
+    E.comp_open = (cnt > 0);
+}
+
+static bool insert_extract_path_prefix(const Line *l, size_t col, size_t *out_tok_start, size_t *out_file_start, char *out, size_t cap) {
+    if (col > l->len) col = l->len;
+    size_t s = col;
+    while (s > 0) {
+        unsigned char c = (unsigned char)l->data[s - 1];
+        if (isspace(c) || strchr("\"'()[]{},;=<>|&", c)) break;
+        s--;
+    }
+    size_t len = col - s;
+    if (len == 0 || len >= cap) return false;
+    memcpy(out, l->data + s, len);
+    out[len] = '\0';
+    const char *sl = strrchr(out, '/');
+    if (!sl) return false;
+    *out_tok_start = s;
+    *out_file_start = s + (size_t)(sl - out + 1);
+    return true;
+}
+
+static void comp_update_path_insert(void) {
+    WinNode *w = E.cur_win;
+    Line *l = &w->buf->lines[w->row];
+    size_t ts = 0, fs = 0;
+    char pref[PATH_MAX];
+    if (!insert_extract_path_prefix(l, w->col, &ts, &fs, pref, sizeof(pref))) {
+        E.comp_open = false;
+        E.comp_count = 0;
+        return;
+    }
+    comp_fill_path_candidates(pref);
+}
+
+static int cmd_get_path_arg_offset(const char *cmd) {
+    const char *p = cmd;
+    int off = 0;
+    while (p[off] == ' ') off++;
+    static const char *cmds[] = {"open ", "o ", "e ", "sp ", "vsp ", "w ", NULL};
+    for (int i = 0; cmds[i]; i++) {
+        size_t cl = strlen(cmds[i]);
+        if (strncmp(p + off, cmds[i], cl) == 0) {
+            off += (int)cl;
+            while (p[off] == ' ') off++;
+            return off;
+        }
+    }
+    return -1;
+}
+
+static void comp_update_path_cmd(void) {
+    int arg_off = cmd_get_path_arg_offset(E.cmd_buf);
+    if (arg_off < 0) {
+        E.comp_open = false;
+        E.comp_count = 0;
+        return;
+    }
+    comp_fill_path_candidates(E.cmd_buf + arg_off);
+}
+
+static void comp_accept(void) {
+    if (!E.comp_open || E.comp_count <= 0) return;
+    WinNode *w = E.cur_win;
+    Line *l = &w->buf->lines[w->row];
+    size_t ts = 0, fs = 0;
+    char pref[PATH_MAX];
+    bool is_path = insert_extract_path_prefix(l, w->col, &ts, &fs, pref, sizeof(pref));
+    size_t end = w->col;
+    size_t start = end;
+    if (is_path) {
+        start = fs;
+    } else {
+        FileLang lang = detect_buf_lang(w->buf);
+        while (start > 0 && comp_char_ok(lang, (unsigned char)l->data[start - 1])) {
+            start--;
+        }
+    }
+    const char *word = E.comp_items[E.comp_sel];
+    size_t wlen = strlen(word);
+    bool is_dir = (wlen > 0 && word[wlen - 1] == '/');
+    line_delete_range(l, start, end - start);
+    line_insert_bytes(l, start, word, wlen);
+    w->col = start + wlen;
+    w->pref_col = w->col;
+    w->buf->dirty = true; w->buf->edit_seq++;
+    E.comp_open = false;
+    if (is_path && is_dir) comp_update_path_insert();
+}
+
+static void render_cmd_out_panel(ABuf *ab) {
+    if (!E.cmd_out_open) return;
+    int box_w = (E.screen_cols * 4) / 5;
+    if (box_w < 42) box_w = 42;
+    if (box_w > E.screen_cols - 2) box_w = E.screen_cols - 2;
+    if (box_w < 16) return;
+    int inner_w = box_w - 2;
+    int left_col = (E.screen_cols - box_w) / 2 + 1;
+
+    int max_body = (E.screen_rows * 3) / 5;
+    if (max_body < 5) max_body = 5;
+    if (max_body > E.screen_rows - 4) max_body = E.screen_rows - 4;
+    if (max_body < 1) max_body = 1;
+    int body_h = (int)E.cmd_out_count;
+    if (body_h < 3) body_h = 3;
+    if (body_h > max_body) body_h = max_body;
+    int total_h = body_h + 2;
+    int top_row = (E.screen_rows - total_h) / 2 + 1;
+    if (top_row < 1) top_row = 1;
+
+    ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;211m\xe2\x95\xad", top_row, left_col);
+    for (int hdr_used = 0; hdr_used < inner_w; hdr_used++) {
+        ab_str(ab, "\xe2\x94\x80");
+    }
+    ab_str(ab, "\xe2\x95\xae\x1b[0m");
+
+    int text_w = inner_w - 2;
+    for (int y = 0; y < body_h; y++) {
+        size_t idx = E.cmd_out_off + (size_t)y;
+        ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;211m\xe2\x94\x82\x1b[38;5;252m ", top_row + 1 + y, left_col);
+        int col = 0;
+        if (idx < E.cmd_out_count) {
+            const char *ln = E.cmd_out_lines[idx];
+            for (const char *p = ln; *p && col < text_w; ) {
+                unsigned char c = (unsigned char)*p;
+                if (c == '\t') {
+                    int adv = TAB_WIDTH - (col % TAB_WIDTH);
+                    for (int s = 0; s < adv && col < text_w; s++) {
+                        ab_append(ab, " ", 1);
+                        col++;
+                    }
+                    p++;
+                } else if (c < 0x20 || c == 0x7f) {
+                    ab_append(ab, ".", 1);
+                    col++;
+                    p++;
+                } else {
+                    size_t clen = 1;
+                    if ((c & 0xE0) == 0xC0) clen = 2;
+                    else if ((c & 0xF0) == 0xE0) clen = 3;
+                    else if ((c & 0xF8) == 0xF0) clen = 4;
+                    ab_append(ab, p, clen);
+                    p += clen;
+                    col++;
+                }
+            }
+        }
+        while (col < text_w) {
+            ab_append(ab, " ", 1);
+            col++;
+        }
+        ab_str(ab, " \x1b[38;5;211m\xe2\x94\x82\x1b[0m");
+    }
+
+    ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;211m\xe2\x95\xb0", top_row + 1 + body_h, left_col);
+    for (int ftr_used = 0; ftr_used < inner_w; ftr_used++) {
+        ab_str(ab, "\xe2\x94\x80");
+    }
+    ab_str(ab, "\xe2\x95\xaf\x1b[0m");
+}
+
+static const char *const help_lines[] = {
+    "=== NAVIGATION ===",
+    "  h / j / k / l, Arrows   Move cursor (wraps at line ends)",
+    "  Ctrl+Left / Ctrl+Right  Jump by word",
+    "  w / W, e / E / Ctrl+L   Word forward / word end",
+    "  b / B / Ctrl+H          Word backward",
+    "  0 / Tab / Home          Line start",
+    "  ^ / q                   First non-blank char",
+    "  $ / Ctrl+A / End        Line end",
+    "  gg / G, [[ / ]]         Top / bottom of file",
+    "  { / }                   Previous / next paragraph",
+    "  H / M / L               Top / middle / bottom of screen",
+    "  Ctrl+B / PageUp         Page up",
+    "  Ctrl+F / PageDown       Page down",
+    "  f<c> / F<c>             Find char forward / backward on line",
+    "  Space h / j / k / l     Move focus between split panes",
+    "  Space i / u             Vertical / horizontal split",
+    "  Space c                 Create new tab",
+    "  Space n / Space p       Next / previous tab",
+    "  Space 1..9              Switch to tab by number",
+    "  Space x                 Close current split pane or tab",
+    "  Space c h               Open this keybindings window (/, n, N search)",
+    "  m                       Open file manager",
+    "",
+    "=== FILE MANAGER (m) ===",
+    "  j / k / g / G           Move down / up / top / bottom",
+    "  Enter / l, h / BS       Open file or enter dir / parent dir",
+    "  / , n / N               Search files / next / prev match",
+    "  : or ;                  Run command (rm, cp, mv, mkdir, touch, cd, open, pwd)",
+    "  d / r / c / a / + / x   Quick rm / mv / cp / touch / mkdir / chmod +x",
+    "  L / . / R               Quick ln -s / toggle dotfiles / refresh",
+    "  q / Esc / m             Close file manager",
+    "",
+    "=== EDITING (NORMAL) ===",
+    "  i / a / I / A           Enter Insert mode",
+    "  o / O                   Open line below / above in Insert mode",
+    "  Enter                   Insert empty line above (stay in Normal)",
+    "  Ctrl+O                  Insert empty line below (stay in Normal)",
+    "  s / S                   Substitute char / line",
+    "  x                       Delete char under cursor or empty line",
+    "  z                       Toggle case (char in Normal, selection in Visual)",
+    "  dd / dw / d$ / c / y    Delete / change / yank (with motion)",
+    "  D                       Delete line contents (keep empty line)",
+    "  yy / Y                  Yank line(s)",
+    "  p / P                   Paste after / before",
+    "  Ctrl+X                  Paste from clipboard",
+    "  Ctrl+C                  Copy entire file to clipboard",
+    "  Ctrl+W / Ctrl+E         Delete word back / forward",
+    "  Ctrl+J / Ctrl+K         Move current line down / up",
+    "  > / <                   Indent / unindent line(s)",
+    "  gc                      Comment / uncomment line(s)",
+    "  u / Ctrl+Z              Undo",
+    "  Ctrl+R                  Redo",
+    "",
+    "=== INSERT MODE ===",
+    "  Esc                     Return to Normal mode",
+    "  Ctrl+X                  Paste from clipboard",
+    "  Ctrl+W / Ctrl+E         Delete word back / forward",
+    "  Ctrl+Z / Ctrl+R         Undo / Redo",
+    "  Ctrl+Left / Ctrl+Right  Jump by word",
+    "  Ctrl+H / J / K / L      Move cursor",
+    "  Ctrl+N / Ctrl+P         Manual completion menu",
+    "  Ctrl+U / Ctrl+Q         Marks menu / Force quit",
+    "",
+    "=== VISUAL MODE (v / V / Ctrl+V) ===",
+    "  v / V / Ctrl+V          Charwise / Linewise / Vertical Block Visual mode",
+    "  I / A (in V-Block)      Insert before / after block on all selected lines",
+    "  gv                      Re-select last visual selection",
+    "  d / x / c / s / y       Delete / change / yank selection",
+    "  p / P / Ctrl+X          Replace selection with clipboard",
+    "  > / <                   Indent / unindent lines (keeps selection)",
+    "  gc                      Comment / uncomment selected lines",
+    "  Ctrl+J / Ctrl+K         Move selected lines down / up",
+    "  :/old/new               Replace all occurrences in selection",
+    "",
+    "=== SEARCH & REPLACE ===",
+    "  /text                   Incremental search",
+    "  n / N                   Next / previous match",
+    "  :/old/new               Replace all occurrences in file",
+    "",
+    "=== MARKS, TREE, TERMINAL & COMMANDS ===",
+    "  . / Space a             Add bookmark mark at cursor",
+    "  Space s                 Toggle multicursor mode on all marks",
+    "  Space d                 Clear all marks",
+    "  Ctrl+U                  Marks menu (l/Enter jump, h del, Ctrl+X clear)",
+    "  Ctrl+N                  Toggle file tree (Normal mode only)",
+    "  Ctrl+D                  Toggle right terminal (Normal mode only)",
+    "  Alt+H / Alt+L           Resize side panel",
+    "  : / ;                   Command mode",
+    "  :w  :q  :close  :wq     Save / close / quit",
+    "  :open / :e <file>       Open file in current pane",
+    "  :sp  :vsp               Horizontal / vertical split",
+    "  :!cmd                   Run shell command",
+    "  :lsp <cmd>  :lsp-stop   Start / stop LSP server",
+    "  K                       Open manual (man) for word in terminal",
+    "  Ctrl+Q                  Force quit"
+};
+
+static size_t help_line_count(void) {
+    return sizeof(help_lines) / sizeof(help_lines[0]);
+}
+
+static void help_find_match(size_t start_line, int dir) {
+    if (!E.help_query[0]) {
+        E.help_has_match = false;
+        return;
+    }
+    size_t total = help_line_count();
+    if (total == 0) return;
+    int box_h = (E.screen_rows * 4) / 5;
+    if (box_h < 12) box_h = 12;
+    if (box_h > E.screen_rows - 2) box_h = E.screen_rows - 2;
+    int inner_h = box_h - 2;
+    if (inner_h < 1) inner_h = 1;
+    size_t max_off = (total > (size_t)inner_h) ? (total - (size_t)inner_h) : 0;
+
+    for (size_t step = 0; step < total; step++) {
+        size_t idx = (dir >= 0)
+            ? ((start_line + step) % total)
+            : ((start_line + total - (step % total)) % total);
+        size_t ms = 0, me = 0;
+        if (find_in_line(help_lines[idx], 0, E.help_query, true, &ms, &me)) {
+            E.help_has_match = true;
+            E.help_match_line = idx;
+            if (idx < E.help_off || idx >= E.help_off + (size_t)inner_h) {
+                E.help_off = (idx > (size_t)(inner_h / 2)) ? (idx - (size_t)(inner_h / 2)) : 0;
+                if (E.help_off > max_off) E.help_off = max_off;
+            }
+            return;
+        }
+    }
+    E.help_has_match = false;
+}
+
+static int fm_cmp_entry(const void *a, const void *b) {
+    const FMEntry *ea = (const FMEntry *)a;
+    const FMEntry *eb = (const FMEntry *)b;
+    if (strcmp(ea->name, "..") == 0) return -1;
+    if (strcmp(eb->name, "..") == 0) return 1;
+    if (ea->is_dir != eb->is_dir) return ea->is_dir ? -1 : 1;
+    int c = strcasecmp(ea->name, eb->name);
+    return c != 0 ? c : strcmp(ea->name, eb->name);
+}
+
+static void fm_rebuild(void) {
+    free(E.fm_items);
+    E.fm_items = NULL;
+    E.fm_count = 0;
+    DIR *d = opendir(E.fm_dir);
+    if (!d) return;
+    size_t cap = 64;
+    FMEntry *items = malloc(cap * sizeof(FMEntry));
+    if (!items) { closedir(d); return; }
+    size_t cnt = 0;
+
+    struct dirent *de;
+    while ((de = readdir(d)) != NULL) {
+        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+        if (!E.fm_show_hidden && de->d_name[0] == '.') continue;
+        if (cnt >= cap) {
+            cap *= 2;
+            FMEntry *ni = realloc(items, cap * sizeof(FMEntry));
+            if (!ni) break;
+            items = ni;
+        }
+        char full[PATH_MAX + 300];
+        if (strcmp(E.fm_dir, "/") == 0) snprintf(full, sizeof(full), "/%s", de->d_name);
+        else snprintf(full, sizeof(full), "%s/%s", E.fm_dir, de->d_name);
+        struct stat st;
+        bool isdir = false;
+        off_t sz = 0;
+        if (stat(full, &st) == 0) {
+            isdir = S_ISDIR(st.st_mode);
+            sz = st.st_size;
+        }
+        memset(&items[cnt], 0, sizeof(FMEntry));
+        snprintf(items[cnt].name, sizeof(items[cnt].name), "%s", de->d_name);
+        items[cnt].is_dir = isdir;
+        items[cnt].size = sz;
+        cnt++;
+    }
+    closedir(d);
+    if (cnt > 1) qsort(items, cnt, sizeof(FMEntry), fm_cmp_entry);
+    E.fm_items = items;
+    E.fm_count = cnt;
+    if (E.fm_sel >= E.fm_count) E.fm_sel = E.fm_count > 0 ? E.fm_count - 1 : 0;
+    if (E.fm_off > E.fm_sel) E.fm_off = E.fm_sel;
+}
+
+static void fm_open_panel(void) {
+    char dir[PATH_MAX];
+    resolve_path_from_cur_file("", dir, sizeof(dir));
+    char rp[PATH_MAX];
+    if (realpath(dir, rp)) snprintf(E.fm_dir, sizeof(E.fm_dir), "%s", rp);
+    else snprintf(E.fm_dir, sizeof(E.fm_dir), "%s", dir);
+    E.fm_sel = 0;
+    E.fm_off = 0;
+    E.fm_cmd_active = false;
+    E.fm_cmd_len = 0;
+    E.fm_cmd[0] = '\0';
+    E.fm_search_active = false;
+    E.fm_qlen = 0;
+    E.fm_query[0] = '\0';
+    E.fm_msg[0] = '\0';
+    E.fm_msg_err = false;
+    fm_rebuild();
+    E.fm_open = true;
+}
+
+static void fm_close(void) {
+    E.fm_open = false;
+    E.fm_cmd_active = false;
+    E.fm_search_active = false;
+    free(E.fm_items);
+    E.fm_items = NULL;
+    E.fm_count = 0;
+}
+
+static void fm_enter_dir(const char *sub) {
+    char prev_name[256];
+    prev_name[0] = '\0';
+    if (strcmp(sub, "..") == 0) {
+        const char *sl = strrchr(E.fm_dir, '/');
+        if (sl && sl[1]) snprintf(prev_name, sizeof(prev_name), "%.255s", sl + 1);
+    }
+    char cand[PATH_MAX + 300];
+    if (sub[0] == '/') snprintf(cand, sizeof(cand), "%s", sub);
+    else if (strcmp(E.fm_dir, "/") == 0) snprintf(cand, sizeof(cand), "/%s", sub);
+    else snprintf(cand, sizeof(cand), "%s/%s", E.fm_dir, sub);
+    char rp[PATH_MAX];
+    if (realpath(cand, rp)) snprintf(E.fm_dir, sizeof(E.fm_dir), "%s", rp);
+    else snprintf(E.fm_dir, sizeof(E.fm_dir), "%.4095s", cand);
+    E.fm_sel = 0;
+    E.fm_off = 0;
+    fm_rebuild();
+    if (prev_name[0]) {
+        for (size_t i = 0; i < E.fm_count; i++) {
+            if (E.fm_items[i].is_dir && strcmp(E.fm_items[i].name, prev_name) == 0) {
+                E.fm_sel = i;
+                break;
+            }
+        }
+    }
+}
+
+static void fm_find_match(size_t start_idx, int dir) {
+    if (!E.fm_query[0] || E.fm_count == 0) return;
+    bool icase = pat_is_icase(E.fm_query);
+    for (size_t step = 0; step < E.fm_count; step++) {
+        size_t idx = (dir >= 0)
+            ? (start_idx + step) % E.fm_count
+            : (start_idx + E.fm_count - (step % E.fm_count)) % E.fm_count;
+        size_t ms = 0, me = 0;
+        if (find_in_line(E.fm_items[idx].name, 0, E.fm_query, icase, &ms, &me)) {
+            E.fm_sel = idx;
+            E.fm_msg[0] = '\0';
+            return;
+        }
+    }
+    snprintf(E.fm_msg, sizeof(E.fm_msg), "Pattern not found: %.220s", E.fm_query);
+    E.fm_msg_err = true;
+}
+
+static void fm_exec_cmd(const char *raw_cmd) {
+    if (!raw_cmd) return;
+    while (*raw_cmd == ' ') raw_cmd++;
+    if (!raw_cmd[0]) return;
+
+    if (strcmp(raw_cmd, "q") == 0 || strcmp(raw_cmd, "quit") == 0) {
+        fm_close();
+        return;
+    }
+    if (strcmp(raw_cmd, "pwd") == 0) {
+        snprintf(E.fm_msg, sizeof(E.fm_msg), "%.250s", E.fm_dir);
+        E.fm_msg_err = false;
+        return;
+    }
+    if (strcmp(raw_cmd, "cd") == 0 || strncmp(raw_cmd, "cd ", 3) == 0) {
+        const char *arg = (raw_cmd[2] == ' ') ? raw_cmd + 3 : "";
+        while (*arg == ' ') arg++;
+        char target[PATH_MAX + 512];
+        if (!arg[0] || strcmp(arg, "~") == 0) {
+            const char *home = getenv("HOME");
+            snprintf(target, sizeof(target), "%s", (home && home[0]) ? home : "/");
+        } else if (arg[0] == '~' && arg[1] == '/') {
+            const char *home = getenv("HOME");
+            snprintf(target, sizeof(target), "%s%s", (home && home[0]) ? home : "", arg + 1);
+        } else if (arg[0] == '/') {
+            snprintf(target, sizeof(target), "%s", arg);
+        } else {
+            if (strcmp(E.fm_dir, "/") == 0) snprintf(target, sizeof(target), "/%s", arg);
+            else snprintf(target, sizeof(target), "%s/%s", E.fm_dir, arg);
+        }
+        struct stat st;
+        if (stat(target, &st) == 0 && S_ISDIR(st.st_mode)) {
+            fm_enter_dir(target);
+            snprintf(E.fm_msg, sizeof(E.fm_msg), "%.250s", E.fm_dir);
+            E.fm_msg_err = false;
+        } else {
+            snprintf(E.fm_msg, sizeof(E.fm_msg), "No such directory: %.220s", arg);
+            E.fm_msg_err = true;
+        }
+        return;
+    }
+    if (strncmp(raw_cmd, "open ", 5) == 0 || strncmp(raw_cmd, "e ", 2) == 0) {
+        const char *arg = (raw_cmd[0] == 'o') ? raw_cmd + 5 : raw_cmd + 2;
+        while (*arg == ' ') arg++;
+        if (arg[0]) {
+            char full[PATH_MAX + 300];
+            if (arg[0] == '/') snprintf(full, sizeof(full), "%s", arg);
+            else if (strcmp(E.fm_dir, "/") == 0) snprintf(full, sizeof(full), "/%s", arg);
+            else snprintf(full, sizeof(full), "%s/%s", E.fm_dir, arg);
+            fm_close();
+            open_file_in_current_win(full);
+            return;
+        }
+    }
+
+    char expanded[1024];
+    size_t ei = 0;
+    const char *sel_name = (E.fm_count > 0 && E.fm_sel < E.fm_count) ? E.fm_items[E.fm_sel].name : "";
+    for (size_t i = 0; raw_cmd[i] && ei + 4 < sizeof(expanded); i++) {
+        if (raw_cmd[i] == '%' && (i == 0 || raw_cmd[i - 1] == ' ') &&
+            (raw_cmd[i + 1] == '\0' || raw_cmd[i + 1] == ' ')) {
+            expanded[ei++] = '\'';
+            for (size_t k = 0; sel_name[k] && ei + 6 < sizeof(expanded); k++) {
+                if (sel_name[k] == '\'') {
+                    memcpy(expanded + ei, "'\\''", 4);
+                    ei += 4;
+                } else {
+                    expanded[ei++] = sel_name[k];
+                }
+            }
+            expanded[ei++] = '\'';
+        } else {
+            expanded[ei++] = raw_cmd[i];
+        }
+    }
+    expanded[ei] = '\0';
+
+    int pfd[2];
+    if (pipe(pfd) != 0) {
+        snprintf(E.fm_msg, sizeof(E.fm_msg), "pipe failed");
+        E.fm_msg_err = true;
+        return;
     }
     pid_t pid = fork();
+    if (pid < 0) {
+        close(pfd[0]);
+        close(pfd[1]);
+        snprintf(E.fm_msg, sizeof(E.fm_msg), "fork failed");
+        E.fm_msg_err = true;
+        return;
+    }
     if (pid == 0) {
-        execv(path, &argv[i]);
-        _exit(126);
+        close(pfd[0]);
+        dup2(pfd[1], STDOUT_FILENO);
+        dup2(pfd[1], STDERR_FILENO);
+        close(pfd[1]);
+        if (chdir(E.fm_dir) != 0) _exit(127);
+        execl("/bin/sh", "sh", "-c", expanded, NULL);
+        _exit(127);
     }
-    free(path);
-    if (pid < 0) return ES_EXIT_FAIL;
-    int st = 0;
-    if (es_waitpid_retry(pid, &st, 0) < 0) return ES_EXIT_FAIL;
-    if (WIFEXITED(st)) return WEXITSTATUS(st);
-    if (WIFSIGNALED(st)) return 128 + WTERMSIG(st);
-    return ES_EXIT_FAIL;
-}
-
-static int es_ulimit_print_one(int res, unsigned long long div, int hard) {
-    struct rlimit rl;
-    if (getrlimit(res, &rl) != 0) {
-        fprintf(stderr, "ulimit: %s\n", strerror(errno));
-        return ES_EXIT_FAIL;
+    close(pfd[1]);
+    char out[256];
+    size_t olen = 0;
+    ssize_t n;
+    while (olen + 1 < sizeof(out) && (n = read(pfd[0], out + olen, sizeof(out) - 1 - olen)) > 0) {
+        olen += (size_t)n;
     }
-    rlim_t val = hard ? rl.rlim_max : rl.rlim_cur;
-    if (val == RLIM_INFINITY) {
-        printf("unlimited\n");
+    out[olen] = '\0';
+    close(pfd[0]);
+    for (size_t i = 0; i < olen; i++) {
+        if (out[i] == '\n' || out[i] == '\r') out[i] = ' ';
+    }
+    int status = 0;
+    waitpid(pid, &status, 0);
+    fm_rebuild();
+    if (WIFEXITED(status) && WEXITSTATUS(status) == 0) {
+        snprintf(E.fm_msg, sizeof(E.fm_msg), "OK: %.240s", raw_cmd);
+        E.fm_msg_err = false;
     } else {
-        printf("%llu\n", (unsigned long long)(val / (div > 0 ? div : 1)));
+        snprintf(E.fm_msg, sizeof(E.fm_msg), "%s", out[0] ? out : "Command failed");
+        E.fm_msg_err = true;
     }
-    return ES_EXIT_OK;
 }
 
-static int es_ulimit_set_one(int res, unsigned long long mult, int set_hard, int set_soft, const char *arg) {
-    struct rlimit rl;
-    if (getrlimit(res, &rl) != 0) {
-        fprintf(stderr, "ulimit: %s\n", strerror(errno));
-        return ES_EXIT_FAIL;
-    }
-    rlim_t nv;
-    if (strcmp(arg, "unlimited") == 0) {
-        nv = RLIM_INFINITY;
-    } else {
-        char *ep = NULL;
-        unsigned long long raw = strtoull(arg, &ep, 10);
-        if (!arg[0] || !ep || *ep != '\0') {
-            fprintf(stderr, "ulimit: %s: invalid number\n", arg);
-            return ES_EXIT_FAIL;
-        }
-        nv = (rlim_t)(raw * (mult > 0 ? mult : 1));
-    }
-    if (set_soft) rl.rlim_cur = nv;
-    if (set_hard) rl.rlim_max = nv;
-    if (setrlimit(res, &rl) != 0) {
-        fprintf(stderr, "ulimit: cannot modify limit: %s\n", strerror(errno));
-        return ES_EXIT_FAIL;
-    }
-    return ES_EXIT_OK;
+static void fm_format_size(off_t sz, char *out, size_t cap) {
+    if (sz < 1024) snprintf(out, cap, "%ldB", (long)sz);
+    else if (sz < 1024 * 1024) snprintf(out, cap, "%.1fK", (double)sz / 1024.0);
+    else if (sz < 1024L * 1024L * 1024L) snprintf(out, cap, "%.1fM", (double)sz / (1024.0 * 1024.0));
+    else snprintf(out, cap, "%.1fG", (double)sz / (1024.0 * 1024.0 * 1024.0));
 }
 
-static int bi_ulimit(int argc, char **argv) {
-    static const struct {
-        char flag;
-        int res;
-        unsigned long long scale;
-        const char *label;
-    } opts[] = {
-        { 'c', RLIMIT_CORE, 512, "core file size              (blocks, -c) " },
-        { 'd', RLIMIT_DATA, 1024, "data seg size               (kbytes, -d) " },
-#ifdef RLIMIT_NICE
-        { 'e', RLIMIT_NICE, 1, "scheduling priority                 (-e) " },
-#endif
-        { 'f', RLIMIT_FSIZE, 512, "file size                   (blocks, -f) " },
-#ifdef RLIMIT_SIGPENDING
-        { 'i', RLIMIT_SIGPENDING, 1, "pending signals                     (-i) " },
-#endif
-#ifdef RLIMIT_MEMLOCK
-        { 'l', RLIMIT_MEMLOCK, 1024, "max locked memory           (kbytes, -l) " },
-#endif
-#ifdef RLIMIT_RSS
-        { 'm', RLIMIT_RSS, 1024, "max memory size             (kbytes, -m) " },
-#endif
-        { 'n', RLIMIT_NOFILE, 1, "open files                          (-n) " },
-#ifdef RLIMIT_MSGQUEUE
-        { 'q', RLIMIT_MSGQUEUE, 1, "POSIX message queues         (bytes, -q) " },
-#endif
-#ifdef RLIMIT_RTPRIO
-        { 'r', RLIMIT_RTPRIO, 1, "real-time priority                  (-r) " },
-#endif
-        { 's', RLIMIT_STACK, 1024, "stack size                  (kbytes, -s) " },
-        { 't', RLIMIT_CPU, 1, "cpu time                   (seconds, -t) " },
-#ifdef RLIMIT_NPROC
-        { 'u', RLIMIT_NPROC, 1, "max user processes                  (-u) " },
-#endif
-        { 'v', RLIMIT_AS, 1024, "virtual memory              (kbytes, -v) " },
-#ifdef RLIMIT_LOCKS
-        { 'x', RLIMIT_LOCKS, 1, "file locks                          (-x) " },
-#endif
-        { 0, 0, 0, NULL }
-    };
-    int hard = 0, soft = 0, all = 0;
-    char req = 'f';
-    int i = 1;
-    while (i < argc && argv[i][0] == '-' && argv[i][1] != '\0') {
-        if (strcmp(argv[i], "--") == 0) { i++; break; }
-        for (int k = 1; argv[i][k]; k++) {
-            char c = argv[i][k];
-            if (c == 'H') hard = 1;
-            else if (c == 'S') soft = 1;
-            else if (c == 'a') all = 1;
-            else if (c == 'p') req = 'p';
-            else req = c;
-        }
-        i++;
-    }
-    if (all) {
-        for (int j = 0; opts[j].flag; j++) {
-            struct rlimit rl;
-            if (getrlimit(opts[j].res, &rl) == 0) {
-                rlim_t val = hard ? rl.rlim_max : rl.rlim_cur;
-                printf("%s", opts[j].label);
-                if (val == RLIM_INFINITY) printf("unlimited\n");
-                else printf("%llu\n", (unsigned long long)(val / opts[j].scale));
-            }
-        }
-        printf("pipe size                (512 bytes, -p) 8\n");
-        return ES_EXIT_OK;
-    }
-    if (req == 'p') {
-        if (i < argc) return ES_EXIT_FAIL;
-        printf("8\n");
-        return ES_EXIT_OK;
-    }
-    for (int j = 0; opts[j].flag; j++) {
-        if (opts[j].flag == req) {
-            if (i < argc) {
-                int sh = hard, ss = soft;
-                if (!sh && !ss) { sh = 1; ss = 1; }
-                return es_ulimit_set_one(opts[j].res, opts[j].scale, sh, ss, argv[i]);
-            }
-            return es_ulimit_print_one(opts[j].res, opts[j].scale, hard);
-        }
-    }
-    fprintf(stderr, "ulimit: -%c: invalid option\n", req);
-    return ES_EXIT_FAIL;
-}
+static void render_fm_panel(ABuf *ab) {
+    if (!E.fm_open) return;
+    int box_w = (E.screen_cols * 4) / 5;
+    if (box_w < 56) box_w = 56;
+    if (box_w > E.screen_cols - 2) box_w = E.screen_cols - 2;
+    if (box_w < 24) return;
+    int box_h = (E.screen_rows * 3) / 4;
+    if (box_h < 12) box_h = 12;
+    if (box_h > E.screen_rows - 2) box_h = E.screen_rows - 2;
+    if (box_h < 6) return;
 
-static int bi_umask(int argc, char **argv) {
-    int sym = 0, i = 1;
-    if (i < argc && strcmp(argv[i], "-S") == 0) { sym = 1; i++; }
-    if (i >= argc) {
-        mode_t cur = umask(0);
-        umask(cur);
-        if (sym) {
-            printf("u=%s%s%s,g=%s%s%s,o=%s%s%s\n",
-                !(cur & 0400) ? "r" : "", !(cur & 0200) ? "w" : "", !(cur & 0100) ? "x" : "",
-                !(cur & 0040) ? "r" : "", !(cur & 0020) ? "w" : "", !(cur & 0010) ? "x" : "",
-                !(cur & 0004) ? "r" : "", !(cur & 0002) ? "w" : "", !(cur & 0001) ? "x" : "");
-        } else {
-            printf("%04o\n", (unsigned)(cur & 0777));
-        }
-        return ES_EXIT_OK;
-    }
-    char *ep = NULL;
-    unsigned long m = strtoul(argv[i], &ep, 8);
-    if (!argv[i][0] || !ep || *ep != '\0' || m > 0777) {
-        fprintf(stderr, "umask: %s: invalid octal mode\n", argv[i]);
-        return ES_EXIT_FAIL;
-    }
-    umask((mode_t)m);
-    return ES_EXIT_OK;
-}
+    int top = (E.screen_rows - box_h) / 2;
+    int left = (E.screen_cols - box_w) / 2;
+    int inner_w = box_w - 2;
+    int list_h = box_h - 3;
+    if (list_h < 1) list_h = 1;
 
-static int bi_kill(int argc, char **argv) {
-    if (argc < 2) {
-        fprintf(stderr, "kill: usage: kill [-s sig | -SIG | -l] pid|%%job...\n");
-        return ES_EXIT_FAIL;
-    }
-    int sig = SIGTERM;
-    int i = 1;
-    if (strcmp(argv[i], "-l") == 0) {
-        printf("1) SIGHUP 2) SIGINT 3) SIGQUIT 6) SIGABRT 9) SIGKILL 14) SIGALRM 15) SIGTERM 18) SIGCONT 19) SIGSTOP\n");
-        return ES_EXIT_OK;
-    }
-    if (strcmp(argv[i], "-s") == 0 && i + 1 < argc) {
-        const char *sn = argv[i + 1];
-        if (strcasecmp(sn, "KILL") == 0 || strcasecmp(sn, "SIGKILL") == 0) sig = SIGKILL;
-        else if (strcasecmp(sn, "TERM") == 0 || strcasecmp(sn, "SIGTERM") == 0) sig = SIGTERM;
-        else if (strcasecmp(sn, "INT") == 0 || strcasecmp(sn, "SIGINT") == 0) sig = SIGINT;
-        else if (strcasecmp(sn, "HUP") == 0 || strcasecmp(sn, "SIGHUP") == 0) sig = SIGHUP;
-        else if (strcasecmp(sn, "STOP") == 0 || strcasecmp(sn, "SIGSTOP") == 0) sig = SIGSTOP;
-        else if (strcasecmp(sn, "CONT") == 0 || strcasecmp(sn, "SIGCONT") == 0) sig = SIGCONT;
-        else if (strcasecmp(sn, "USR1") == 0 || strcasecmp(sn, "SIGUSR1") == 0) sig = SIGUSR1;
-        else if (strcasecmp(sn, "USR2") == 0 || strcasecmp(sn, "SIGUSR2") == 0) sig = SIGUSR2;
-        else sig = atoi(sn);
-        i += 2;
-    } else if (argv[i][0] == '-' && argv[i][1] != '\0' && strcmp(argv[i], "--") != 0) {
-        const char *sn = argv[i] + 1;
-        if (isdigit((unsigned char)sn[0])) sig = atoi(sn);
-        else if (strcasecmp(sn, "KILL") == 0 || strcasecmp(sn, "SIGKILL") == 0) sig = SIGKILL;
-        else if (strcasecmp(sn, "TERM") == 0 || strcasecmp(sn, "SIGTERM") == 0) sig = SIGTERM;
-        else if (strcasecmp(sn, "INT") == 0 || strcasecmp(sn, "SIGINT") == 0) sig = SIGINT;
-        else if (strcasecmp(sn, "HUP") == 0 || strcasecmp(sn, "SIGHUP") == 0) sig = SIGHUP;
-        else if (strcasecmp(sn, "STOP") == 0 || strcasecmp(sn, "SIGSTOP") == 0) sig = SIGSTOP;
-        else if (strcasecmp(sn, "CONT") == 0 || strcasecmp(sn, "SIGCONT") == 0) sig = SIGCONT;
-        else if (strcasecmp(sn, "USR1") == 0 || strcasecmp(sn, "SIGUSR1") == 0) sig = SIGUSR1;
-        else if (strcasecmp(sn, "USR2") == 0 || strcasecmp(sn, "SIGUSR2") == 0) sig = SIGUSR2;
-        i++;
-    } else if (strcmp(argv[i], "--") == 0) {
-        i++;
-    }
-    int rc = ES_EXIT_OK;
-    for (; i < argc; i++) {
-        pid_t pid = 0;
-        if (argv[i][0] == '%') {
-            int jid = atoi(argv[i] + 1);
-            for (int j = 0; j < ES_MAX_JOBS; j++) {
-                if (g_es.jobs[j].active && g_es.jobs[j].id == jid) { pid = g_es.jobs[j].pid; break; }
-            }
-            if (pid <= 0) {
-                fprintf(stderr, "kill: %s: no such job\n", argv[i]);
-                rc = ES_EXIT_FAIL;
-                continue;
-            }
-        } else {
-            pid = (pid_t)atol(argv[i]);
-        }
-        if (kill(pid, sig) != 0) {
-            fprintf(stderr, "kill: (%ld): %s\n", (long)pid, strerror(errno));
-            rc = ES_EXIT_FAIL;
-        }
-    }
-    return rc;
-}
+    if (E.fm_sel < E.fm_off) E.fm_off = E.fm_sel;
+    if (E.fm_sel >= E.fm_off + (size_t)list_h) E.fm_off = E.fm_sel - (size_t)list_h + 1;
 
-static int bi_wait(int argc, char **argv) {
-    if (argc < 2) {
-        int rc = ES_EXIT_OK;
-        for (int j = 0; j < ES_MAX_JOBS; j++) {
-            if (g_es.jobs[j].active) {
-                int st = 0;
-                es_waitpid_retry(g_es.jobs[j].pid, &st, 0);
-                g_es.jobs[j].active = 0;
-                free(g_es.jobs[j].cmd);
-                g_es.jobs[j].cmd = NULL;
-                rc = WIFEXITED(st) ? WEXITSTATUS(st) : ES_EXIT_FAIL;
-            }
-        }
-        return rc;
-    }
-    int rc = ES_EXIT_OK;
-    for (int i = 1; i < argc; i++) {
-        pid_t pid = 0;
-        int jidx = -1;
-        if (argv[i][0] == '%') {
-            int jid = atoi(argv[i] + 1);
-            for (int j = 0; j < ES_MAX_JOBS; j++) {
-                if (g_es.jobs[j].active && g_es.jobs[j].id == jid) { pid = g_es.jobs[j].pid; jidx = j; break; }
-            }
-        } else {
-            pid = (pid_t)atol(argv[i]);
-            for (int j = 0; j < ES_MAX_JOBS; j++) {
-                if (g_es.jobs[j].active && g_es.jobs[j].pid == pid) { jidx = j; break; }
-            }
-        }
-        if (pid > 0) {
-            int st = 0;
-            if (es_waitpid_retry(pid, &st, 0) >= 0) {
-                rc = WIFEXITED(st) ? WEXITSTATUS(st) : (WIFSIGNALED(st) ? 128 + WTERMSIG(st) : ES_EXIT_FAIL);
-            }
-            if (jidx >= 0) {
-                g_es.jobs[jidx].active = 0;
-                free(g_es.jobs[jidx].cmd);
-                g_es.jobs[jidx].cmd = NULL;
-            }
-        }
-    }
-    return rc;
-}
+    char title[PATH_MAX + 16];
+    snprintf(title, sizeof(title), " %s ", E.fm_dir);
+    int tlen = (int)strlen(title);
+    if (tlen > inner_w) tlen = inner_w;
+    ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;212;1m\xe2\x95\xad", top + 1, left + 1);
+    ab_append(ab, title, (size_t)tlen);
+    for (int i = tlen; i < inner_w; i++) ab_str(ab, "\xe2\x94\x80");
+    ab_str(ab, "\xe2\x95\xae\x1b[0m");
 
-static int bi_pushd(int argc, char **argv) {
-    char oldpwd[ES_MAX_PATH];
-    if (!getcwd(oldpwd, sizeof(oldpwd))) return ES_EXIT_FAIL;
-    if (argc < 2) {
-        if (g_dir_stack_count <= 0) {
-            fprintf(stderr, "pushd: no other directory\n");
-            return ES_EXIT_FAIL;
-        }
-        char *top = g_dir_stack[g_dir_stack_count - 1];
-        if (cd_to(top) != 0) {
-            fprintf(stderr, "pushd: %s: %s\n", top, strerror(errno));
-            return ES_EXIT_FAIL;
-        }
-        g_dir_stack[g_dir_stack_count - 1] = strdup(oldpwd);
-        free(top);
-    } else {
-        if (cd_to(argv[1]) != 0) {
-            fprintf(stderr, "pushd: %s: %s\n", argv[1], strerror(errno));
-            return ES_EXIT_FAIL;
-        }
-        if (g_dir_stack_count < 64) {
-            g_dir_stack[g_dir_stack_count++] = strdup(oldpwd);
-        }
-    }
-    char cur[ES_MAX_PATH];
-    if (getcwd(cur, sizeof(cur))) printf("%s", cur);
-    for (int i = g_dir_stack_count - 1; i >= 0; i--) printf(" %s", g_dir_stack[i]);
-    putchar('\n');
-    return ES_EXIT_OK;
-}
+    bool has_q = (E.fm_query[0] != '\0');
+    bool q_icase = pat_is_icase(E.fm_query);
 
-static int bi_popd(void) {
-    if (g_dir_stack_count <= 0) {
-        fprintf(stderr, "popd: directory stack empty\n");
-        return ES_EXIT_FAIL;
-    }
-    char *top = g_dir_stack[--g_dir_stack_count];
-    int rc = cd_to(top);
-    if (rc != 0) fprintf(stderr, "popd: %s: %s\n", top, strerror(errno));
-    free(top);
-    if (rc == 0) {
-        char cur[ES_MAX_PATH];
-        if (getcwd(cur, sizeof(cur))) printf("%s", cur);
-        for (int i = g_dir_stack_count - 1; i >= 0; i--) printf(" %s", g_dir_stack[i]);
-        putchar('\n');
-    }
-    return rc == 0 ? ES_EXIT_OK : ES_EXIT_FAIL;
-}
+    for (int r = 0; r < list_h; r++) {
+        ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;212;1m\xe2\x94\x82\x1b[0m", top + 2 + r, left + 1);
+        size_t idx = E.fm_off + (size_t)r;
+        if (idx < E.fm_count) {
+            FMEntry *e = &E.fm_items[idx];
+            bool sel = (idx == E.fm_sel);
+            const char *bg = sel ? "\x1b[48;5;238m" : "\x1b[48;5;235m";
+            const char *fg = e->is_dir ? "\x1b[38;5;212;1m" : (sel ? "\x1b[38;5;255;1m" : "\x1b[38;5;252m");
+            char szbuf[24];
+            if (e->is_dir) snprintf(szbuf, sizeof(szbuf), "<DIR>");
+            else fm_format_size(e->size, szbuf, sizeof(szbuf));
+            int szlen = (int)strlen(szbuf);
+            char namebuf[300];
+            snprintf(namebuf, sizeof(namebuf), " %s%s%s", e->is_dir ? "[D] " : "    ", e->name, (e->is_dir && strcmp(e->name, "..") != 0) ? "/" : "");
+            int max_n = inner_w - szlen - 2;
+            if (max_n < 4) max_n = 4;
+            int nlen = (int)strlen(namebuf);
+            if (nlen > max_n) nlen = max_n;
 
-static int bi_dirs(void) {
-    char cur[ES_MAX_PATH];
-    if (getcwd(cur, sizeof(cur))) printf("%s", cur);
-    for (int i = g_dir_stack_count - 1; i >= 0; i--) printf(" %s", g_dir_stack[i]);
-    putchar('\n');
-    return ES_EXIT_OK;
-}
-
-static int bi_shift(int argc, char **argv) {
-    int n = (argc >= 2) ? atoi(argv[1]) : 1;
-    if (n < 0) return ES_EXIT_FAIL;
-    char *cnt_s = es_get_var("#");
-    int cnt = cnt_s ? atoi(cnt_s) : 0;
-    if (n > cnt) return ES_EXIT_FAIL;
-    for (int i = 1; i <= cnt - n; i++) {
-        char src_k[16], dst_k[16];
-        snprintf(src_k, sizeof(src_k), "%d", i + n);
-        snprintf(dst_k, sizeof(dst_k), "%d", i);
-        char *v = es_get_var(src_k);
-        if (v) es_set_var(dst_k, v, 0);
-        else es_unset_var(dst_k);
-    }
-    for (int i = cnt - n + 1; i <= cnt; i++) {
-        char k[16];
-        snprintf(k, sizeof(k), "%d", i);
-        es_unset_var(k);
-    }
-    char ncnt[16];
-    snprintf(ncnt, sizeof(ncnt), "%d", cnt - n);
-    es_set_var("#", ncnt, 0);
-    return ES_EXIT_OK;
-}
-
-static int es_run_builtin(int argc, char **argv) {
-    const char *cmd = argv[0];
-    if (strcmp(cmd, "cd") == 0) return bi_cd(argc, argv);
-    if (strcmp(cmd, "z") == 0) return bi_z(argc, argv);
-    if (strcmp(cmd, "ls") == 0) return es_run_ls(argc, argv);
-    if (strcmp(cmd, "pwd") == 0) return bi_pwd();
-    if (strcmp(cmd, "exit") == 0) return bi_exit(argc, argv);
-    if (strcmp(cmd, "echo") == 0) return g_es.reloading_config ? ES_EXIT_OK : bi_echo(argc, argv);
-    if (strcmp(cmd, "set") == 0) return bi_set(argc, argv);
-    if (strcmp(cmd, "export") == 0) return bi_export(argc, argv);
-    if (strcmp(cmd, "unset") == 0) {
-        for (int i = 1; i < argc; i++) es_unset_var(argv[i]);
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "env") == 0) {
-        for (char **e = environ; *e; e++) printf("%s\n", *e);
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "alias") == 0) return bi_alias(argc, argv);
-    if (strcmp(cmd, "unalias") == 0) {
-        for (int i = 1; i < argc; i++) es_unset_alias(argv[i]);
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "include") == 0) {
-        if (argc < 2) {
-            fprintf(stderr, "include: filename required\n");
-            return ES_EXIT_SYNTAX;
-        }
-        if (g_es.depth >= ES_MAX_DEPTH) {
-            fprintf(stderr, "include: max depth exceeded\n");
-            return ES_EXIT_FAIL;
-        }
-        int rc = ES_EXIT_OK;
-        for (int i = 1; i < argc; i++) {
-            char resolved[ES_MAX_PATH * 2];
-            if (argv[i][0] == '/' || !g_es.script_dir || !g_es.script_dir[0]) {
-                snprintf(resolved, sizeof(resolved), "%s", argv[i]);
-            } else {
-                snprintf(resolved, sizeof(resolved), "%s/%s", g_es.script_dir, argv[i]);
-            }
-            g_es.depth++;
-            rc = es_exec_script(resolved);
-            g_es.depth--;
-        }
-        return rc;
-    }
-    if (strcmp(cmd, "source") == 0 || strcmp(cmd, ".") == 0) {
-        if (argc < 2) {
-            if (!isatty(STDIN_FILENO)) {
-                return ES_EXIT_OK;
-            }
-            fprintf(stderr, "source: filename required\n");
-            return ES_EXIT_SYNTAX;
-        }
-        return es_exec_script(argv[1]);
-    }
-    if (strcmp(cmd, "history") == 0) {
-        for (int i = 0; i < g_es.history_count; i++) printf("%4d  %s\n", i + 1, g_es.history[i]);
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "clear") == 0) {
-        if (!g_es.reloading_config) {
-            printf("\x1b[2J\x1b[H");
-            fflush(stdout);
-        }
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "type") == 0) {
-        int rc = ES_EXIT_OK;
-        for (int i = 1; i < argc; i++) {
-            char *al = es_get_alias(argv[i]);
-            if (al) printf("%s is aliased to '%s'\n", argv[i], al);
-            else if (es_is_builtin(argv[i])) printf("%s is a shell builtin\n", argv[i]);
-            else if (es_get_func(argv[i])) printf("%s is a shell function\n", argv[i]);
-            else {
-                char *p = es_find_in_path(argv[i]);
-                if (p) { printf("%s is %s\n", argv[i], p); free(p); }
-                else { printf("%s: not found\n", argv[i]); rc = ES_EXIT_FAIL; }
-            }
-        }
-        return rc;
-    }
-    if (strcmp(cmd, "which") == 0) {
-        int rc = ES_EXIT_OK;
-        for (int i = 1; i < argc; i++) {
-            char *p = es_find_in_path(argv[i]);
-            if (p) { printf("%s\n", p); free(p); }
-            else rc = ES_EXIT_FAIL;
-        }
-        return rc;
-    }
-    if (strcmp(cmd, "has") == 0) {
-        if (argc < 2) return ES_EXIT_FAIL;
-        for (int i = 1; i < argc; i++) {
-            if (!es_is_builtin(argv[i]) && !es_get_alias(argv[i]) && !es_get_func(argv[i]) && !es_is_in_path(argv[i])) {
-                return ES_EXIT_FAIL;
-            }
-        }
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "exists") == 0) {
-        if (argc < 2) return ES_EXIT_FAIL;
-        for (int i = 1; i < argc; i++) {
-            char *v = es_get_var(argv[i]);
-            if (!v || !*v) return ES_EXIT_FAIL;
-        }
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "is_interactive") == 0) return g_es.interactive ? ES_EXIT_OK : ES_EXIT_FAIL;
-    if (strcmp(cmd, "test") == 0 || strcmp(cmd, "[") == 0) return bi_test(argc, argv);
-    if (strcmp(cmd, "printf") == 0) return g_es.reloading_config ? ES_EXIT_OK : bi_printf(argc, argv);
-    if (strcmp(cmd, "command") == 0) return bi_command(argc, argv);
-    if (strcmp(cmd, "read") == 0) {
-        int raw = 0, i = 1;
-        const char *prompt = NULL;
-        while (i < argc && argv[i][0] == '-' && argv[i][1] != '\0') {
-            if (strcmp(argv[i], "--") == 0) { i++; break; }
-            if (strcmp(argv[i], "-r") == 0) { raw = 1; i++; }
-            else if (strcmp(argv[i], "-p") == 0 && i + 1 < argc) { prompt = argv[i + 1]; i += 2; }
-            else break;
-        }
-        if (prompt && isatty(STDIN_FILENO)) {
-            fputs(prompt, stderr);
-            fflush(stderr);
-        }
-        const char *var = (i < argc) ? argv[i] : "REPLY";
-        char buf[ES_MAX_LINE];
-        if (!fgets(buf, sizeof(buf), stdin)) return ES_EXIT_FAIL;
-        size_t l = strlen(buf);
-        while (l > 0 && (buf[l - 1] == '\n' || buf[l - 1] == '\r')) buf[--l] = '\0';
-        if (!raw) {
-            size_t r = 0, w = 0;
-            while (r < l) {
-                if (buf[r] == '\\' && r + 1 < l) r++;
-                buf[w++] = buf[r++];
-            }
-            buf[w] = '\0';
-        }
-        es_set_var(var, buf, 0);
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "check") == 0) {
-        return bi_check(argc, argv);
-    }
-    if (strcmp(cmd, "true") == 0 || strcmp(cmd, ":") == 0 || strcmp(cmd, "hash") == 0) return ES_EXIT_OK;
-    if (strcmp(cmd, "false") == 0) return ES_EXIT_FAIL;
-    if (strcmp(cmd, "ulimit") == 0) return bi_ulimit(argc, argv);
-    if (strcmp(cmd, "umask") == 0) return bi_umask(argc, argv);
-    if (strcmp(cmd, "kill") == 0) return bi_kill(argc, argv);
-    if (strcmp(cmd, "wait") == 0) return bi_wait(argc, argv);
-    if (strcmp(cmd, "pushd") == 0) return bi_pushd(argc, argv);
-    if (strcmp(cmd, "popd") == 0) return bi_popd();
-    if (strcmp(cmd, "dirs") == 0) return bi_dirs();
-    if (strcmp(cmd, "shift") == 0) return bi_shift(argc, argv);
-    if (strcmp(cmd, "eval") == 0) {
-        if (argc < 2) return ES_EXIT_OK;
-        char *joined = join_args(argc, argv, 1);
-        int rc = es_exec_line(joined);
-        free(joined);
-        return rc;
-    }
-    if (strcmp(cmd, "exec") == 0) {
-        if (argc < 2) return ES_EXIT_OK;
-        char *p = es_find_in_path(argv[1]);
-        if (!p) {
-            fprintf(stderr, "exec: %s: not found\n", argv[1]);
-            return ES_EXIT_NOT_FOUND;
-        }
-        execv(p, &argv[1]);
-        fprintf(stderr, "exec: %s: %s\n", argv[1], strerror(errno));
-        free(p);
-        return ES_EXIT_NOT_EXEC;
-    }
-    if (strcmp(cmd, "builtin") == 0) {
-        if (argc < 2) return ES_EXIT_OK;
-        if (!es_is_builtin(argv[1])) {
-            fprintf(stderr, "builtin: %s: not a shell builtin\n", argv[1]);
-            return ES_EXIT_FAIL;
-        }
-        return es_run_builtin(argc - 1, argv + 1);
-    }
-    if (strcmp(cmd, "jobs") == 0) {
-        es_reap_jobs(0);
-        for (int i = 0; i < ES_MAX_JOBS; i++) {
-            if (g_es.jobs[i].active) {
-                printf("[%d] Running (%d)  %s\n", g_es.jobs[i].id, (int)g_es.jobs[i].pid, g_es.jobs[i].cmd ? g_es.jobs[i].cmd : "");
-            }
-        }
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "fg") == 0 || strcmp(cmd, "bg") == 0) {
-        int is_fg = (strcmp(cmd, "fg") == 0);
-        int target = -1;
-        if (argc >= 2) {
-            int id = atoi(argv[1][0] == '%' ? argv[1] + 1 : argv[1]);
-            for (int i = 0; i < ES_MAX_JOBS; i++) {
-                if (g_es.jobs[i].active && g_es.jobs[i].id == id) { target = i; break; }
-            }
-        } else {
-            for (int i = ES_MAX_JOBS - 1; i >= 0; i--) {
-                if (g_es.jobs[i].active) { target = i; break; }
-            }
-        }
-        if (target < 0) {
-            fprintf(stderr, "%s: no current job\n", cmd);
-            return ES_EXIT_FAIL;
-        }
-        kill(g_es.jobs[target].pid, SIGCONT);
-        if (is_fg) {
-            int st = 0;
-            es_waitpid_retry(g_es.jobs[target].pid, &st, 0);
-            g_es.jobs[target].active = 0;
-            free(g_es.jobs[target].cmd);
-            g_es.jobs[target].cmd = NULL;
-            return WIFEXITED(st) ? WEXITSTATUS(st) : ES_EXIT_FAIL;
-        }
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "disown") == 0) {
-        if (argc >= 2 && (strcmp(argv[1], "-a") == 0 || strcmp(argv[1], "--all") == 0)) {
-            for (int i = 0; i < ES_MAX_JOBS; i++) {
-                if (g_es.jobs[i].active) {
-                    g_es.jobs[i].active = 0;
-                    free(g_es.jobs[i].cmd);
-                    g_es.jobs[i].cmd = NULL;
-                }
-            }
-            return ES_EXIT_OK;
-        }
-        int target = -1;
-        if (argc >= 2) {
-            if (argv[1][0] == '%') {
-                int id = atoi(argv[1] + 1);
-                for (int i = 0; i < ES_MAX_JOBS; i++) {
-                    if (g_es.jobs[i].active && g_es.jobs[i].id == id) { target = i; break; }
+            size_t ms = 0, me = 0;
+            bool has_m = (has_q && find_in_line(e->name, 0, E.fm_query, q_icase, &ms, &me));
+            size_t name_off = 5;
+            ab_str(ab, bg);
+            ab_str(ab, fg);
+            if (has_m) {
+                for (int k = 0; k < nlen; k++) {
+                    bool in_m = ((size_t)k >= name_off + ms && (size_t)k < name_off + me);
+                    if (in_m) ab_str(ab, "\x1b[48;5;220;38;5;232;1m");
+                    ab_append(ab, &namebuf[k], 1);
+                    if (in_m) {
+                        ab_str(ab, "\x1b[0m");
+                        ab_str(ab, bg);
+                        ab_str(ab, fg);
+                    }
                 }
             } else {
-                pid_t pid = (pid_t)atol(argv[1]);
-                for (int i = 0; i < ES_MAX_JOBS; i++) {
-                    if (g_es.jobs[i].active && g_es.jobs[i].pid == pid) { target = i; break; }
+                ab_append(ab, namebuf, (size_t)nlen);
+            }
+            int pad = inner_w - nlen - szlen - 1;
+            if ((pad) > 0) ab_append_spaces(ab, (size_t)(pad));
+            ab_str(ab, "\x1b[38;5;244m");
+            ab_append(ab, szbuf, (size_t)szlen);
+            ab_append(ab, " ", 1);
+            ab_str(ab, "\x1b[0m");
+        } else {
+            ab_str(ab, "\x1b[48;5;235m");
+            if ((inner_w) > 0) ab_append_spaces(ab, (size_t)(inner_w));
+            ab_str(ab, "\x1b[0m");
+        }
+        ab_str(ab, "\x1b[48;5;235;38;5;212;1m\xe2\x94\x82\x1b[0m");
+    }
+
+    int foot_y = top + 2 + list_h;
+    ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;212;1m\xe2\x94\x82\x1b[0m", foot_y, left + 1);
+    char foot[540];
+    foot[0] = '\0';
+    if (E.fm_cmd_active) {
+        snprintf(foot, sizeof(foot), ":%s", E.fm_cmd);
+        ab_str(ab, "\x1b[48;5;236;38;5;212;1m");
+    } else if (E.fm_search_active) {
+        snprintf(foot, sizeof(foot), "/%s", E.fm_query);
+        ab_str(ab, "\x1b[48;5;236;38;5;220;1m");
+    } else if (E.fm_msg[0]) {
+        snprintf(foot, sizeof(foot), " %s", E.fm_msg);
+        ab_str(ab, E.fm_msg_err ? "\x1b[48;5;236;38;5;203;1m" : "\x1b[48;5;236;38;5;114m");
+    } else {
+        ab_str(ab, "\x1b[48;5;235m");
+    }
+    int flen = (int)strlen(foot);
+    if (flen > inner_w) flen = inner_w;
+    if (flen > 0) ab_append(ab, foot, (size_t)flen);
+    if ((inner_w) > (flen)) ab_append_spaces(ab, (size_t)((inner_w) - (flen)));
+    ab_str(ab, "\x1b[0m\x1b[48;5;235;38;5;212;1m\xe2\x94\x82\x1b[0m");
+
+    ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;212;1m\xe2\x95\xb0", foot_y + 1, left + 1);
+    for (int i = 0; i < inner_w; i++) ab_str(ab, "\xe2\x94\x80");
+    ab_str(ab, "\xe2\x95\xaf\x1b[0m");
+}
+
+static void fm_prefill_cmd(const char *prefix, bool append_sel) {
+    E.fm_cmd_active = true;
+    E.fm_msg[0] = '\0';
+    if (append_sel && E.fm_count > 0 && E.fm_sel < E.fm_count && strcmp(E.fm_items[E.fm_sel].name, "..") != 0) {
+        const char *name = E.fm_items[E.fm_sel].name;
+        snprintf(E.fm_cmd, sizeof(E.fm_cmd), "%s'%s'%s", prefix, name,
+                 (strcmp(prefix, "rm -rf ") == 0 || strcmp(prefix, "chmod +x ") == 0) ? "" : " ");
+    } else {
+        snprintf(E.fm_cmd, sizeof(E.fm_cmd), "%s", prefix);
+    }
+    E.fm_cmd_len = strlen(E.fm_cmd);
+}
+
+static void fm_process_key(int key) {
+    if (E.fm_cmd_active) {
+        if (key == KEY_ESC) {
+            E.fm_cmd_active = false;
+            E.fm_cmd_len = 0;
+            E.fm_cmd[0] = '\0';
+        } else if (key == KEY_ENTER) {
+            char copy[512];
+            snprintf(copy, sizeof(copy), "%s", E.fm_cmd);
+            E.fm_cmd_active = false;
+            E.fm_cmd_len = 0;
+            E.fm_cmd[0] = '\0';
+            if (copy[0]) fm_exec_cmd(copy);
+        } else if (key == KEY_BACKSPACE || key == KEY_CTRL_H) {
+            if (E.fm_cmd_len > 0) {
+                E.fm_cmd_len = utf8_prev(E.fm_cmd, E.fm_cmd_len);
+                E.fm_cmd[E.fm_cmd_len] = '\0';
+            } else {
+                E.fm_cmd_active = false;
+            }
+        } else if (key >= KEY_UNICODE_BASE && key <= KEY_UNICODE_BASE + 0x10FFFF) {
+            char u8[5];
+            size_t ulen = encode_utf8_cp((uint32_t)(key - KEY_UNICODE_BASE), u8);
+            if (ulen > 0 && E.fm_cmd_len + ulen < sizeof(E.fm_cmd)) {
+                memcpy(E.fm_cmd + E.fm_cmd_len, u8, ulen);
+                E.fm_cmd_len += ulen;
+                E.fm_cmd[E.fm_cmd_len] = '\0';
+            }
+        } else if (key >= 32 && key < 256 && key != 127) {
+            if (E.fm_cmd_len + 1 < sizeof(E.fm_cmd)) {
+                E.fm_cmd[E.fm_cmd_len++] = (char)key;
+                E.fm_cmd[E.fm_cmd_len] = '\0';
+            }
+        }
+        return;
+    }
+
+    if (E.fm_search_active) {
+        if (key == KEY_ESC) {
+            E.fm_search_active = false;
+        } else if (key == KEY_ENTER) {
+            E.fm_search_active = false;
+            fm_find_match(E.fm_sel, 1);
+        } else if (key == KEY_BACKSPACE || key == KEY_CTRL_H) {
+            if (E.fm_qlen > 0) {
+                E.fm_qlen = utf8_prev(E.fm_query, E.fm_qlen);
+                E.fm_query[E.fm_qlen] = '\0';
+                if (E.fm_qlen > 0) fm_find_match(0, 1);
+            } else {
+                E.fm_search_active = false;
+            }
+        } else if (key >= KEY_UNICODE_BASE && key <= KEY_UNICODE_BASE + 0x10FFFF) {
+            char u8[5];
+            size_t ulen = encode_utf8_cp((uint32_t)(key - KEY_UNICODE_BASE), u8);
+            if (ulen > 0 && E.fm_qlen + ulen < sizeof(E.fm_query)) {
+                memcpy(E.fm_query + E.fm_qlen, u8, ulen);
+                E.fm_qlen += ulen;
+                E.fm_query[E.fm_qlen] = '\0';
+                fm_find_match(E.fm_sel, 1);
+            }
+        } else if (key >= 32 && key < 256 && key != 127) {
+            if (E.fm_qlen + 1 < sizeof(E.fm_query)) {
+                E.fm_query[E.fm_qlen++] = (char)key;
+                E.fm_query[E.fm_qlen] = '\0';
+                fm_find_match(E.fm_sel, 1);
+            }
+        }
+        return;
+    }
+
+    if (key == KEY_ESC || key == BIND_FM_CLOSE || key == BIND_FILE_MANAGER) {
+        fm_close();
+    } else if (key == BIND_FM_DOWN || key == KEY_ARROW_DOWN) {
+        if (E.fm_sel + 1 < E.fm_count) E.fm_sel++;
+    } else if (key == BIND_FM_UP || key == KEY_ARROW_UP) {
+        if (E.fm_sel > 0) E.fm_sel--;
+    } else if (key == BIND_FM_TOP || key == KEY_HOME) {
+        E.fm_sel = 0;
+    } else if (key == BIND_FM_BOT || key == KEY_END) {
+        if (E.fm_count > 0) E.fm_sel = E.fm_count - 1;
+    } else if (key == BIND_FM_PARENT || key == KEY_ARROW_LEFT || key == KEY_BACKSPACE || key == KEY_CTRL_H) {
+        fm_enter_dir("..");
+    } else if (key == KEY_ENTER || key == BIND_FM_OPEN || key == KEY_ARROW_RIGHT) {
+        if (E.fm_count > 0 && E.fm_sel < E.fm_count) {
+            FMEntry *e = &E.fm_items[E.fm_sel];
+            if (e->is_dir) {
+                fm_enter_dir(e->name);
+            } else {
+                char full[PATH_MAX + 300];
+                if (strcmp(E.fm_dir, "/") == 0) snprintf(full, sizeof(full), "/%s", e->name);
+                else snprintf(full, sizeof(full), "%s/%s", E.fm_dir, e->name);
+                fm_close();
+                open_file_in_current_win(full);
+            }
+        }
+    } else if (key == BIND_FM_SEARCH) {
+        E.fm_search_active = true;
+        E.fm_qlen = 0;
+        E.fm_query[0] = '\0';
+        E.fm_msg[0] = '\0';
+    } else if (key == BIND_FM_SEARCH_NEXT) {
+        if (E.fm_count > 0 && E.fm_query[0]) fm_find_match((E.fm_sel + 1) % E.fm_count, 1);
+    } else if (key == BIND_FM_SEARCH_PREV) {
+        if (E.fm_count > 0 && E.fm_query[0]) fm_find_match((E.fm_sel + E.fm_count - 1) % E.fm_count, -1);
+    } else if (key == BIND_FM_CMD || key == BIND_FM_CMD_ALT) {
+        E.fm_cmd_active = true;
+        E.fm_cmd_len = 0;
+        E.fm_cmd[0] = '\0';
+        E.fm_msg[0] = '\0';
+    } else if (key == BIND_FM_RM) {
+        fm_prefill_cmd("rm -rf ", true);
+    } else if (key == BIND_FM_MV) {
+        fm_prefill_cmd("mv ", true);
+    } else if (key == BIND_FM_CP) {
+        fm_prefill_cmd("cp -r ", true);
+    } else if (key == BIND_FM_TOUCH) {
+        fm_prefill_cmd("touch ", false);
+    } else if (key == BIND_FM_MKDIR || key == BIND_FM_MKDIR_ALT) {
+        fm_prefill_cmd("mkdir -p ", false);
+    } else if (key == BIND_FM_CHMOD) {
+        fm_prefill_cmd("chmod +x ", true);
+    } else if (key == BIND_FM_SYMLINK) {
+        fm_prefill_cmd("ln -s ", true);
+    } else if (key == BIND_FM_REFRESH) {
+        fm_rebuild();
+    } else if (key == BIND_FM_HIDDEN) {
+        E.fm_show_hidden = !E.fm_show_hidden;
+        fm_rebuild();
+    }
+}
+
+static void render_help_panel(ABuf *ab) {
+    if (!E.help_open) return;
+    int box_w = (E.screen_cols * 4) / 5;
+    if (box_w < 54) box_w = 54;
+    if (box_w > E.screen_cols - 2) box_w = E.screen_cols - 2;
+    if (box_w < 20) return;
+    int box_h = (E.screen_rows * 4) / 5;
+    if (box_h < 12) box_h = 12;
+    if (box_h > E.screen_rows - 2) box_h = E.screen_rows - 2;
+    if (box_h < 5) return;
+
+    int top = (E.screen_rows - box_h) / 2;
+    int left = (E.screen_cols - box_w) / 2;
+    int inner_w = box_w - 2;
+    int inner_h = box_h - 2;
+    size_t total = help_line_count();
+    if (E.help_off > total) E.help_off = total;
+
+    ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;220;1m\xe2\x95\xad", top + 1, left + 1);
+    for (int i = 0; i < inner_w; i++) ab_str(ab, "\xe2\x94\x80");
+    ab_str(ab, "\xe2\x95\xae\x1b[0m");
+
+    for (int r = 0; r < inner_h; r++) {
+        ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;220;1m\xe2\x94\x82\x1b[0m", top + 2 + r, left + 1);
+        size_t idx = E.help_off + (size_t)r;
+        if (idx < total) {
+            const char *line = help_lines[idx];
+            bool is_hdr = (strncmp(line, "===", 3) == 0);
+            const char *base_col = is_hdr ? "\x1b[48;5;235;38;5;117;1m" : "\x1b[48;5;235;38;5;252m";
+            int len = (int)strlen(line);
+            if (len > inner_w) len = inner_w;
+            if (E.help_query[0]) {
+                size_t pos = 0;
+                ab_str(ab, base_col);
+                while (pos < (size_t)len) {
+                    size_t ms = 0, me = 0;
+                    if (find_in_line(line, pos, E.help_query, true, &ms, &me) && ms < (size_t)len && me > ms) {
+                        if (ms > pos) ab_append(ab, line + pos, ms - pos);
+                        size_t end_hl = (me <= (size_t)len) ? me : (size_t)len;
+                        ab_str(ab, "\x1b[48;5;220;38;5;232;1m");
+                        ab_append(ab, line + ms, end_hl - ms);
+                        ab_str(ab, "\x1b[0m");
+                        ab_str(ab, base_col);
+                        pos = end_hl;
+                    } else {
+                        ab_append(ab, line + pos, (size_t)len - pos);
+                        break;
+                    }
+                }
+            } else {
+                ab_str(ab, base_col);
+                ab_append(ab, line, (size_t)len);
+            }
+            ab_str(ab, "\x1b[48;5;235m");
+            if ((inner_w) > (len)) ab_append_spaces(ab, (size_t)((inner_w) - (len)));
+        } else {
+            ab_str(ab, "\x1b[48;5;235m");
+            if ((inner_w) > 0) ab_append_spaces(ab, (size_t)(inner_w));
+        }
+        ab_str(ab, "\x1b[48;5;235;38;5;220;1m\xe2\x94\x82\x1b[0m");
+    }
+
+    ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;220;1m\xe2\x95\xb0", top + box_h, left + 1);
+    int drawn = 0;
+    if (E.help_search_active || E.help_query[0]) {
+        char sbuf[160];
+        snprintf(sbuf, sizeof(sbuf), " /%s%s ", E.help_query, E.help_search_active ? "_" : "");
+        int slen = (int)strlen(sbuf);
+        if (slen > inner_w) slen = inner_w;
+        ab_append(ab, sbuf, (size_t)slen);
+        drawn = slen;
+    }
+    for (int i = drawn; i < inner_w; i++) ab_str(ab, "\xe2\x94\x80");
+    ab_str(ab, "\xe2\x95\xaf\x1b[0m");
+}
+
+static void render_marks_panel(ABuf *ab) {
+    if (!E.marks_open || !E.cur_win) return;
+    Buffer *b = E.cur_win->buf;
+    int box_w = (E.screen_cols * 4) / 5;
+    if (box_w < 46) box_w = 46;
+    if (box_w > E.screen_cols - 2) box_w = E.screen_cols - 2;
+    if (box_w < 20) return;
+    int inner_w = box_w - 2;
+    int left_col = (E.screen_cols - box_w) / 2 + 1;
+
+    int max_body = (E.screen_rows * 3) / 5;
+    if (max_body < 5) max_body = 5;
+    if (max_body > E.screen_rows - 4) max_body = E.screen_rows - 4;
+    if (max_body < 1) max_body = 1;
+    int body_h = (int)(b->num_marks > 0 ? b->num_marks : 1);
+    if (body_h < 3) body_h = 3;
+    if (body_h > max_body) body_h = max_body;
+    int total_h = body_h + 2;
+    int top_row = (E.screen_rows - total_h) / 2 + 1;
+    if (top_row < 1) top_row = 1;
+
+    if (b->num_marks > 0) {
+        if (E.marks_sel >= b->num_marks) E.marks_sel = b->num_marks - 1;
+        if (E.marks_sel < E.marks_off) E.marks_off = E.marks_sel;
+        if (E.marks_sel >= E.marks_off + (size_t)body_h) E.marks_off = E.marks_sel - (size_t)body_h + 1;
+    } else {
+        E.marks_sel = 0;
+        E.marks_off = 0;
+    }
+
+    char title[128];
+    snprintf(title, sizeof(title), " Marks (%zu) ", b->num_marks);
+    int tlen = (int)strlen(title);
+    if (tlen > inner_w) tlen = inner_w;
+    int left_dash = (inner_w - tlen) / 2;
+    int right_dash = inner_w - tlen - left_dash;
+
+    ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;141m\xe2\x95\xad", top_row, left_col);
+    for (int i = 0; i < left_dash; i++) ab_str(ab, "\xe2\x94\x80");
+    ab_str(ab, "\x1b[38;5;222;1m");
+    ab_append(ab, title, (size_t)tlen);
+    ab_str(ab, "\x1b[0;48;5;235;38;5;141m");
+    for (int i = 0; i < right_dash; i++) ab_str(ab, "\xe2\x94\x80");
+    ab_str(ab, "\xe2\x95\xae\x1b[0m");
+
+    int text_w = inner_w - 2;
+    for (int y = 0; y < body_h; y++) {
+        size_t idx = E.marks_off + (size_t)y;
+        bool has_item = (idx < b->num_marks);
+        bool sel = (has_item && idx == E.marks_sel);
+        ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;141m\xe2\x94\x82", top_row + 1 + y, left_col);
+        ab_str(ab, sel ? "\x1b[48;5;63;38;5;231;1m " : "\x1b[48;5;235;38;5;252m ");
+
+        int col = 0;
+        if (has_item) {
+            Mark *m = &b->marks[idx];
+            time_t ts = (time_t)m->created_at;
+            struct tm tm_info;
+            char tbuf[32] = "0000-00-00 00:00:00";
+            if (localtime_r(&ts, &tm_info)) {
+                strftime(tbuf, sizeof(tbuf), "%Y-%m-%d %H:%M:%S", &tm_info);
+            }
+            const char *ltext = (m->row < b->num_lines) ? b->lines[m->row].data : "";
+            while (*ltext == ' ' || *ltext == '\t') ltext++;
+
+            char prefix[96];
+            snprintf(prefix, sizeof(prefix), "L%-5zu %s  ", m->row + 1, tbuf);
+            for (const char *q = prefix; *q && col < text_w; q++) {
+                ab_append(ab, q, 1);
+                col++;
+            }
+            for (const char *q = ltext; *q && col < text_w; ) {
+                unsigned char c = (unsigned char)*q;
+                if (c == '\t') {
+                    ab_append(ab, " ", 1);
+                    col++;
+                    q++;
+                } else if (c < 0x20 || c == 0x7f) {
+                    ab_append(ab, ".", 1);
+                    col++;
+                    q++;
+                } else {
+                    size_t clen = utf8_char_len(c);
+                    if (strlen(q) < clen) clen = 1;
+                    ab_append(ab, q, clen);
+                    q += clen;
+                    col++;
+                }
+            }
+        } else if (b->num_marks == 0 && y == 0) {
+            const char *empty_msg = "(no marks in this file)";
+            for (const char *q = empty_msg; *q && col < text_w; q++) {
+                ab_append(ab, q, 1);
+                col++;
+            }
+        }
+        while (col < text_w) {
+            ab_append(ab, " ", 1);
+            col++;
+        }
+        ab_str(ab, " \x1b[0;48;5;235;38;5;141m\xe2\x94\x82\x1b[0m");
+    }
+
+    ab_printf(ab, "\x1b[%d;%dH\x1b[48;5;235;38;5;141m\xe2\x95\xb0", top_row + 1 + body_h, left_col);
+    for (int ftr_used = 0; ftr_used < inner_w; ftr_used++) {
+        ab_str(ab, "\xe2\x94\x80");
+    }
+    ab_str(ab, "\xe2\x95\xaf\x1b[0m");
+}
+
+static void render_comp_popup(ABuf *ab, int cy, int cx) {
+    if (!E.comp_open || E.comp_count <= 0 || (E.mode != MODE_INSERT && E.mode != MODE_COMMAND)) return;
+    int show = E.comp_count > 8 ? 8 : E.comp_count;
+    int inner_w = 28;
+    int box_w = inner_w + 2;
+    int total_h = show + 2;
+    int py = (cy + total_h < E.screen_rows) ? (cy + 1) : (cy - total_h);
+    if (py < 1) py = 1;
+    int px = cx;
+    if (px + box_w > E.screen_cols) px = E.screen_cols - box_w;
+    if (px < 1) px = 1;
+
+    const char *bcol = "\x1b[48;5;235;38;5;105m";
+    ab_printf(ab, "\x1b[%d;%dH%s╭", py, px, bcol);
+    for (int k = 0; k < inner_w; k++) ab_append(ab, "─", 3);
+    ab_append(ab, "╮\x1b[0m", 7);
+
+    int scroll = (E.comp_sel >= 8) ? (E.comp_sel - 7) : 0;
+    if (scroll + show > E.comp_count) scroll = E.comp_count - show;
+    if (scroll < 0) scroll = 0;
+    for (int i = 0; i < show; i++) {
+        int idx = scroll + i;
+        bool sel = (idx == E.comp_sel);
+        ab_printf(ab, "\x1b[%d;%dH%s│", py + 1 + i, px, bcol);
+        const char *rcol = sel ? "\x1b[48;5;63;38;5;231;1m" : "\x1b[48;5;235;38;5;254m";
+        ab_append(ab, rcol, strlen(rcol));
+        char row_buf[64];
+        snprintf(row_buf, sizeof(row_buf), " %-20.20s [%3.3s] ", E.comp_items[idx], E.comp_kinds[idx]);
+        ab_append(ab, row_buf, strlen(row_buf));
+        ab_append(ab, bcol, strlen(bcol));
+        ab_append(ab, "│\x1b[0m", 7);
+    }
+
+    ab_printf(ab, "\x1b[%d;%dH%s╰", py + 1 + show, px, bcol);
+    for (int k = 0; k < inner_w; k++) ab_append(ab, "─", 3);
+    ab_append(ab, "╯\x1b[0m", 7);
+}
+
+static bool tree_is_expanded(const char *path) {
+    for (size_t i = 0; i < E.tree_exp_count; i++) {
+        if (strcmp(E.tree_expanded[i], path) == 0) return true;
+    }
+    return false;
+}
+
+static void tree_set_expanded(const char *path, bool exp) {
+    for (size_t i = 0; i < E.tree_exp_count; i++) {
+        if (strcmp(E.tree_expanded[i], path) == 0) {
+            if (!exp) {
+                free(E.tree_expanded[i]);
+                E.tree_expanded[i] = E.tree_expanded[E.tree_exp_count - 1];
+                E.tree_exp_count--;
+            }
+            return;
+        }
+    }
+    if (!exp) return;
+    if (E.tree_exp_count == E.tree_exp_cap) {
+        size_t ncap = E.tree_exp_cap ? E.tree_exp_cap * 2 : 16;
+        char **narr = realloc(E.tree_expanded, ncap * sizeof(char *));
+        if (!narr) die("realloc");
+        E.tree_expanded = narr;
+        E.tree_exp_cap = ncap;
+    }
+    E.tree_expanded[E.tree_exp_count++] = strdup(path);
+}
+
+static int tree_cmp_entry(const void *a, const void *b) {
+    const TreeEntry *ea = (const TreeEntry *)a;
+    const TreeEntry *eb = (const TreeEntry *)b;
+    if (ea->is_dir != eb->is_dir) return ea->is_dir ? -1 : 1;
+    return strcasecmp(ea->name, eb->name);
+}
+
+static void tree_push_entry(const TreeEntry *e) {
+    if (E.tree_count == E.tree_cap) {
+        size_t ncap = E.tree_cap ? E.tree_cap * 2 : 64;
+        TreeEntry *narr = realloc(E.tree_items, ncap * sizeof(TreeEntry));
+        if (!narr) die("realloc");
+        E.tree_items = narr;
+        E.tree_cap = ncap;
+    }
+    E.tree_items[E.tree_count++] = *e;
+}
+
+static void tree_scan_dir(const char *dir_path, int depth) {
+    if (depth > 16) return;
+    DIR *d = opendir(dir_path);
+    if (!d) return;
+    TreeEntry *local = NULL;
+    size_t lcount = 0, lcap = 0;
+    struct dirent *de;
+    while ((de = readdir(d)) != NULL) {
+        if (strcmp(de->d_name, ".") == 0 || strcmp(de->d_name, "..") == 0) continue;
+        if (lcount == lcap) {
+            size_t ncap = lcap ? lcap * 2 : 32;
+            TreeEntry *narr = realloc(local, ncap * sizeof(TreeEntry));
+            if (!narr) die("realloc");
+            local = narr;
+            lcap = ncap;
+        }
+        TreeEntry *te = &local[lcount];
+        memset(te, 0, sizeof(*te));
+        te->name = strdup(de->d_name);
+        if (!te->name) die("strdup");
+        char full[PATH_MAX];
+        if (strcmp(dir_path, "/") == 0) snprintf(full, sizeof(full), "/%s", de->d_name);
+        else snprintf(full, sizeof(full), "%s/%s", dir_path, de->d_name);
+        te->path = strdup(full);
+        if (!te->path) die("strdup");
+        te->depth = depth;
+        struct stat lst, st;
+        if (lstat(te->path, &lst) == 0 && S_ISLNK(lst.st_mode)) {
+            te->is_link = true;
+            char lt[128];
+            ssize_t rlen = readlink(te->path, lt, sizeof(lt) - 1);
+            if (rlen > 0) {
+                lt[rlen] = '\0';
+                te->link_target = strdup(lt);
+            }
+            if (stat(te->path, &st) == 0 && S_ISDIR(st.st_mode)) te->is_dir = true;
+        } else if (stat(te->path, &st) == 0 && S_ISDIR(st.st_mode)) {
+            te->is_dir = true;
+        }
+        te->is_expanded = te->is_dir && tree_is_expanded(te->path);
+        lcount++;
+    }
+    closedir(d);
+    if (lcount > 1) qsort(local, lcount, sizeof(TreeEntry), tree_cmp_entry);
+    for (size_t i = 0; i < lcount; i++) {
+        tree_push_entry(&local[i]);
+        if (local[i].is_dir && local[i].is_expanded) {
+            tree_scan_dir(local[i].path, depth + 1);
+        }
+    }
+    free(local);
+}
+
+static void tree_clear_items(void) {
+    for (size_t i = 0; i < E.tree_count; i++) {
+        free(E.tree_items[i].name);
+        free(E.tree_items[i].path);
+        free(E.tree_items[i].link_target);
+    }
+    E.tree_count = 0;
+}
+
+static void tree_rebuild(void) {
+    tree_clear_items();
+    if (!E.tree_root[0]) {
+        char fdir[PATH_MAX] = {0};
+        if (E.cur_win && E.cur_win->buf->filename) {
+            get_file_dir(E.cur_win->buf->filename, fdir, sizeof(fdir));
+        }
+        if (fdir[0]) snprintf(E.tree_root, sizeof(E.tree_root), "%s", fdir);
+        else if (!getcwd(E.tree_root, sizeof(E.tree_root))) snprintf(E.tree_root, sizeof(E.tree_root), ".");
+    }
+    tree_scan_dir(E.tree_root, 0);
+    if (E.tree_count == 0) E.tree_sel = 0;
+    else if (E.tree_sel >= E.tree_count) E.tree_sel = E.tree_count - 1;
+}
+
+static void tree_go_up(void) {
+    if (!E.tree_root[0]) tree_rebuild();
+    char rp[PATH_MAX];
+    if (realpath(E.tree_root, rp)) {
+        snprintf(E.tree_root, sizeof(E.tree_root), "%s", rp);
+    }
+    if (strcmp(E.tree_root, "/") == 0) {
+        set_status(false, "/");
+        return;
+    }
+    char old_root[PATH_MAX];
+    snprintf(old_root, sizeof(old_root), "%s", E.tree_root);
+    size_t len = strlen(E.tree_root);
+    while (len > 1 && E.tree_root[len - 1] == '/') {
+        E.tree_root[--len] = '\0';
+    }
+    char *slash = strrchr(E.tree_root, '/');
+    if (slash) {
+        if (slash == E.tree_root) {
+            E.tree_root[1] = '\0';
+        } else {
+            *slash = '\0';
+        }
+    }
+    E.tree_sel = 0;
+    E.tree_off = 0;
+    tree_set_expanded(old_root, true);
+    tree_rebuild();
+    for (size_t i = 0; i < E.tree_count; i++) {
+        if (strcmp(E.tree_items[i].path, old_root) == 0) {
+            E.tree_sel = i;
+            break;
+        }
+    }
+    set_status(false, "%s", E.tree_root);
+}
+
+static void tree_close_reset(void) {
+    E.tree_open = false;
+    E.tree_focused = false;
+    E.tree_sel = 0;
+    E.tree_off = 0;
+    tree_clear_items();
+    free(E.tree_items);
+    E.tree_items = NULL;
+    E.tree_cap = 0;
+    for (size_t i = 0; i < E.tree_exp_count; i++) free(E.tree_expanded[i]);
+    free(E.tree_expanded);
+    E.tree_expanded = NULL;
+    E.tree_exp_count = 0;
+    E.tree_exp_cap = 0;
+    E.tree_root[0] = '\0';
+}
+
+static void tree_toggle(void) {
+    if (!E.tree_open) {
+        if (E.mode != MODE_NORMAL) return;
+        if (E.term_open) term_close();
+        char dir[PATH_MAX];
+        resolve_path_from_cur_file("", dir, sizeof(dir));
+        char rp[PATH_MAX];
+        if (realpath(dir, rp)) snprintf(E.tree_root, sizeof(E.tree_root), "%s", rp);
+        else snprintf(E.tree_root, sizeof(E.tree_root), "%s", dir);
+        E.tree_sel = 0;
+        E.tree_off = 0;
+        E.tree_open = true;
+        E.tree_focused = true;
+        E.term_focused = false;
+        tree_rebuild();
+    } else {
+        tree_close_reset();
+    }
+}
+
+static void tree_open_file(const char *path) {
+    if (is_unsupported_binary_file(path)) {
+        const char *slash = strrchr(path, '/');
+        const char *bname = slash ? slash + 1 : path;
+        tree_close_reset();
+        set_status(true, "Unsupported binary file: %s", bname);
+        return;
+    }
+    Buffer *found = NULL;
+    for (size_t i = 0; i < E.num_buffers; i++) {
+        if (E.buffers[i]->filename && strcmp(E.buffers[i]->filename, path) == 0) {
+            found = E.buffers[i];
+            break;
+        }
+    }
+    if (!found) {
+        found = buffer_create();
+        buffer_load_file(found, path);
+    }
+    E.cur_win->buf = found;
+    E.cur_win->row = 0;
+    E.cur_win->col = 0;
+    E.cur_win->pref_col = 0;
+    E.cur_win->row_off = 0;
+    E.cur_win->col_off = 0;
+    tree_close_reset();
+    lsp_ensure_for_buffer(found);
+}
+
+static void tree_icon_for(const TreeEntry *e, const char **icon, const char **color) {
+    if (e->is_dir) {
+        *icon = e->is_expanded ? "\xef\x81\xbc" : "\xef\x81\xbb";
+        *color = "\x1b[38;5;212m";
+        return;
+    }
+    if (strncmp(e->name, ".git", 4) == 0) {
+        *icon = "\xee\x9c\x82";
+        *color = "\x1b[38;5;208m";
+        return;
+    }
+    const char *dot = strrchr(e->name, '.');
+    if (dot) {
+        if (strcmp(dot, ".c") == 0 || strcmp(dot, ".h") == 0) {
+            *icon = "\xee\x98\x9e";
+            *color = "\x1b[38;5;75m";
+            return;
+        }
+        if (strcmp(dot, ".py") == 0) {
+            *icon = "\xee\x9c\xbc";
+            *color = "\x1b[38;5;221m";
+            return;
+        }
+        if (strcmp(dot, ".ini") == 0 || strcmp(dot, ".conf") == 0 || strcmp(dot, ".json") == 0) {
+            *icon = "\xef\x80\x93";
+            *color = "\x1b[38;5;109m";
+            return;
+        }
+        if (strcmp(dot, ".md") == 0 || strcmp(dot, ".txt") == 0) {
+            *icon = "\xef\x85\x9c";
+            *color = "\x1b[38;5;252m";
+            return;
+        }
+    }
+    if (strcmp(e->name, "Makefile") == 0) {
+        *icon = "\xef\x80\x93";
+        *color = "\x1b[38;5;214m";
+        return;
+    }
+    *icon = "\xef\x85\x9b";
+    *color = "\x1b[38;5;249m";
+}
+
+static void tree_render(ABuf *ab) {
+    if (!E.tree_open) return;
+    int rows = E.screen_rows - 2;
+    if (rows < 1) return;
+    if (E.tree_sel < E.tree_off) E.tree_off = E.tree_sel;
+    if (E.tree_sel >= E.tree_off + (size_t)rows) E.tree_off = E.tree_sel - (size_t)rows + 1;
+
+    for (int y = 0; y < rows; y++) {
+        ab_printf(ab, "\x1b[%d;1H", y + 1);
+        size_t idx = E.tree_off + (size_t)y;
+        int col = 0;
+        if (idx < E.tree_count) {
+            TreeEntry *e = &E.tree_items[idx];
+            bool sel = (idx == E.tree_sel);
+            if (sel) ab_str(ab, E.tree_focused ? "\x1b[48;5;237m" : "\x1b[48;5;235m");
+            int indent = e->depth * 2 + 1;
+            for (int k = 0; k < indent && col < E.tree_width; k++) {
+                ab_append(ab, " ", 1);
+                col++;
+            }
+            if (col < E.tree_width) {
+                if (e->is_dir) {
+                    ab_str(ab, "\x1b[38;5;244m");
+                    ab_str(ab, e->is_expanded ? "v " : "> ");
+                    col += 2;
+                } else {
+                    ab_append(ab, "  ", 2);
+                    col += 2;
+                }
+            }
+            if (col + 2 <= E.tree_width) {
+                const char *icon, *icolor;
+                tree_icon_for(e, &icon, &icolor);
+                ab_str(ab, icolor);
+                ab_str(ab, icon);
+                ab_append(ab, " ", 1);
+                col += 2;
+            }
+            const char *base_col = e->is_dir
+                ? (sel ? "\x1b[38;5;212;1m" : "\x1b[38;5;212m")
+                : (sel ? "\x1b[38;5;255;1m" : "\x1b[38;5;252m");
+            const char *tpat = (E.mode == MODE_SEARCH) ? E.cmd_buf
+                : ((E.search_hl_active && E.search_query[0]) ? E.search_query : NULL);
+            size_t ms = 0, me = 0;
+            bool has_m = (tpat && tpat[0] && find_in_line(e->name, 0, tpat, pat_is_icase(tpat), &ms, &me));
+            ab_str(ab, base_col);
+            size_t nlen = strlen(e->name);
+            for (size_t ni = 0; ni < nlen && col < E.tree_width; ) {
+                size_t clen = 1;
+                unsigned char c = (unsigned char)e->name[ni];
+                if ((c & 0xE0) == 0xC0) clen = 2;
+                else if ((c & 0xF0) == 0xE0) clen = 3;
+                else if ((c & 0xF8) == 0xF0) clen = 4;
+                if (ni + clen > nlen) clen = nlen - ni;
+                bool in_m = (has_m && ni >= ms && ni < me);
+                if (in_m) ab_str(ab, "\x1b[48;5;220;38;5;232;1m");
+                ab_append(ab, e->name + ni, clen);
+                if (in_m) {
+                    ab_str(ab, "\x1b[0m");
+                    if (sel) ab_str(ab, E.tree_focused ? "\x1b[48;5;237m" : "\x1b[48;5;235m");
+                    ab_str(ab, base_col);
+                }
+                ni += clen;
+                col++;
+            }
+            if (e->is_link && e->link_target[0] && col + 4 < E.tree_width) {
+                ab_str(ab, "\x1b[38;5;242m -> ");
+                col += 4;
+                for (const char *p = e->link_target; *p && col < E.tree_width; p++) {
+                    ab_append(ab, p, 1);
+                    col++;
+                }
+            }
+            while (col < E.tree_width) {
+                ab_append(ab, " ", 1);
+                col++;
+            }
+            ab_str(ab, "\x1b[0m");
+        } else {
+            if ((E.tree_width) > 0) ab_append_spaces(ab, (size_t)(E.tree_width));
+        }
+        ab_str(ab, "\x1b[38;5;175m\xe2\x94\x82\x1b[0m");
+    }
+    int srow = rows + 1;
+    ab_printf(ab, "\x1b[%d;1H", srow);
+    const char *mcol = E.tree_focused ? "\x1b[48;5;175;38;5;232;1m" : "\x1b[48;5;238;38;5;248m";
+    const char *lbl = " TREE ";
+    int llen = (int)strlen(lbl);
+    if (llen > E.tree_width) llen = E.tree_width;
+    ab_str(ab, mcol);
+    ab_append(ab, lbl, (size_t)llen);
+    ab_str(ab, "\x1b[48;5;236;38;5;250m");
+    if ((E.tree_width) > (llen)) ab_append_spaces(ab, (size_t)((E.tree_width) - (llen)));
+    ab_str(ab, "\x1b[0m\x1b[38;5;175m\xe2\x94\x82\x1b[0m");
+}
+
+static void tree_perform_search(const char *pat, bool forward) {
+    if (!pat || !pat[0] || E.tree_count == 0) return;
+    E.search_hl_active = true;
+    size_t total = E.tree_count;
+    size_t start = E.tree_sel;
+    bool icase = pat_is_icase(pat);
+
+    for (size_t step = 1; step <= total; step++) {
+        size_t idx = forward
+            ? (start + step) % total
+            : (start + total - (step % total)) % total;
+        size_t ms = 0, me = 0;
+        if (find_in_line(E.tree_items[idx].name, 0, pat, icase, &ms, &me)) {
+            E.tree_sel = idx;
+            if (forward && idx < start) {
+                set_status(false, "Search hit BOTTOM, continuing at TOP");
+            } else if (!forward && idx > start) {
+                set_status(false, "Search hit TOP, continuing at BOTTOM");
+            } else {
+                set_status(false, "%s%s", forward ? "/" : "?", pat);
+            }
+            return;
+        }
+    }
+    set_status(true, "E486: Pattern not found: %s", pat);
+}
+
+static void tree_process_key(int key) {
+    if (key == KEY_MOUSE) {
+        handle_mouse_event();
+        return;
+    }
+    if (key == BIND_PASTE_CLIPBOARD) {
+        sync_yank_from_clipboard();
+        if (E.yank_buf && E.yank_buf[0] && E.term_fd >= 0) {
+            ssize_t r = write(E.term_fd, E.yank_buf, strlen(E.yank_buf));
+            (void)r;
+        }
+        return;
+    }
+    if (key == BIND_TREE_TOGGLE || key == KEY_ESC || key == BIND_TREE_CLOSE) {
+        tree_close_reset();
+        return;
+    }
+    if (key == BIND_TERM_TOGGLE) {
+        term_toggle_right();
+        return;
+    }
+    if (key == BIND_PANEL_SHRINK) {
+        resize_side_panel(-4);
+        return;
+    }
+    if (key == BIND_PANEL_GROW) {
+        resize_side_panel(4);
+        return;
+    }
+    if (key == BIND_TREE_SEARCH) {
+        enter_command_mode(MODE_SEARCH);
+        return;
+    }
+    if (key == BIND_TREE_SEARCH_NEXT) {
+        tree_perform_search(E.search_query, true);
+        return;
+    }
+    if (key == BIND_TREE_SEARCH_PREV) {
+        tree_perform_search(E.search_query, false);
+        return;
+    }
+    if (key == BIND_TREE_REFRESH) {
+        tree_rebuild();
+        set_status(false, "Tree refreshed");
+        return;
+    }
+    if (key == BIND_TREE_UP_DIR || key == KEY_BACKSPACE || key == BIND_TREE_UP_DIR_ALT) {
+        tree_go_up();
+        return;
+    }
+    if (E.tree_count == 0) {
+        if (key == BIND_TREE_COLLAPSE || key == KEY_ARROW_LEFT) tree_go_up();
+        return;
+    }
+    if (key == BIND_TREE_DOWN || key == KEY_ARROW_DOWN) {
+        if (E.tree_sel + 1 < E.tree_count) E.tree_sel++;
+    } else if (key == BIND_TREE_UP || key == KEY_ARROW_UP) {
+        if (E.tree_sel > 0) E.tree_sel--;
+    } else if (key == BIND_TREE_TOP) {
+        E.tree_sel = 0;
+    } else if (key == BIND_TREE_BOT) {
+        E.tree_sel = E.tree_count - 1;
+    } else if (key == KEY_ENTER || key == BIND_TREE_OPEN || key == BIND_TREE_OPEN_ALT || key == KEY_ARROW_RIGHT) {
+        TreeEntry *e = &E.tree_items[E.tree_sel];
+        if (e->is_dir) {
+            tree_set_expanded(e->path, !e->is_expanded);
+            tree_rebuild();
+        } else {
+            tree_open_file(e->path);
+        }
+    } else if (key == BIND_TREE_COLLAPSE || key == KEY_ARROW_LEFT) {
+        TreeEntry *e = &E.tree_items[E.tree_sel];
+        if (e->depth > 0) {
+            int target_d = e->depth - 1;
+            for (size_t i = E.tree_sel; i > 0; i--) {
+                if (E.tree_items[i - 1].depth == target_d && E.tree_items[i - 1].is_dir) {
+                    E.tree_sel = i - 1;
+                    break;
                 }
             }
         } else {
-            for (int i = ES_MAX_JOBS - 1; i >= 0; i--) {
-                if (g_es.jobs[i].active) { target = i; break; }
-            }
+            tree_go_up();
         }
-        if (target < 0) {
-            return ES_EXIT_OK;
-        }
-        g_es.jobs[target].active = 0;
-        free(g_es.jobs[target].cmd);
-        g_es.jobs[target].cmd = NULL;
-        return ES_EXIT_OK;
     }
-    if (strcmp(cmd, "set_color") == 0) {
-        for (int i = 1; i < argc; i++) {
-            const char *c = argv[i];
-            if (strcmp(c, "-o") == 0 || strcmp(c, "--bold") == 0) printf("\x1b[1m");
-            else if (strcmp(c, "-d") == 0 || strcmp(c, "--dim") == 0) printf("\x1b[2m");
-            else if (strcmp(c, "-u") == 0 || strcmp(c, "--underline") == 0) printf("\x1b[4m");
-            else if (strcmp(c, "normal") == 0 || strcmp(c, "reset") == 0) printf("\x1b[0m");
-            else if (strcmp(c, "black") == 0) printf("\x1b[30m");
-            else if (strcmp(c, "red") == 0) printf("\x1b[31m");
-            else if (strcmp(c, "green") == 0) printf("\x1b[32m");
-            else if (strcmp(c, "yellow") == 0) printf("\x1b[33m");
-            else if (strcmp(c, "blue") == 0) printf("\x1b[34m");
-            else if (strcmp(c, "magenta") == 0) printf("\x1b[35m");
-            else if (strcmp(c, "cyan") == 0) printf("\x1b[36m");
-            else if (strcmp(c, "white") == 0) printf("\x1b[37m");
-            else if (strcmp(c, "brblack") == 0) printf("\x1b[90m");
-            else if (strcmp(c, "brred") == 0) printf("\x1b[91m");
-            else if (strcmp(c, "brgreen") == 0) printf("\x1b[92m");
-            else if (strcmp(c, "bryellow") == 0) printf("\x1b[93m");
-            else if (strcmp(c, "brblue") == 0) printf("\x1b[94m");
-            else if (strcmp(c, "brmagenta") == 0) printf("\x1b[95m");
-            else if (strcmp(c, "brcyan") == 0) printf("\x1b[96m");
-            else if (strcmp(c, "brwhite") == 0) printf("\x1b[97m");
-        }
-        fflush(stdout);
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "functions") == 0) {
-        if (argc >= 2) {
-            char *body = es_get_func(argv[1]);
-            if (!body) return ES_EXIT_FAIL;
-            printf("fn %s\n%s\nend\n", argv[1], body);
-            return ES_EXIT_OK;
-        }
-        for (int i = 0; i < g_es.func_count; i++) {
-            printf("%s\n", g_es.funcs[i].name);
-        }
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "abbr") == 0) {
-        if (argc == 1) {
-            for (int i = 0; i < g_es.alias_count; i++) {
-                printf("abbr -a %s '%s'\n", g_es.aliases[i].name, g_es.aliases[i].value);
-            }
-            return ES_EXIT_OK;
-        }
-        if ((strcmp(argv[1], "-a") == 0 || strcmp(argv[1], "--add") == 0) && argc >= 4) {
-            char *val = join_args(argc, argv, 3);
-            es_set_alias(argv[2], val);
-            free(val);
-            return ES_EXIT_OK;
-        }
-        if ((strcmp(argv[1], "-e") == 0 || strcmp(argv[1], "--erase") == 0) && argc >= 3) {
-            es_unset_alias(argv[2]);
-            return ES_EXIT_OK;
-        }
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "commandline") == 0) {
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "count") == 0) {
-        printf("%d\n", argc - 1);
-        return (argc - 1 > 0) ? ES_EXIT_OK : ES_EXIT_FAIL;
-    }
-    if (strcmp(cmd, "return") == 0) {
-        int code = (argc >= 2) ? atoi(argv[1]) : g_es.last_status;
-        g_es.returning = 1;
-        g_es.return_code = code;
-        return code;
-    }
-    if (strcmp(cmd, "bind") == 0) {
-        if (argc == 1) {
-            for (int i = 0; i < g_es.bind_count; i++) {
-                printf("bind %s \"%s\"\n", g_es.binds[i].spec, g_es.binds[i].cmd);
-            }
-            return ES_EXIT_OK;
-        }
-        if ((strcmp(argv[1], "-e") == 0 || strcmp(argv[1], "--erase") == 0) && argc >= 3) {
-            es_erase_bind(argv[2]);
-            return ES_EXIT_OK;
-        }
-        if (argc >= 3) {
-            if (es_parse_key_spec(argv[1]) < 0) {
-                fprintf(stderr, "bind: unknown key: %s\n", argv[1]);
-                return ES_EXIT_FAIL;
-            }
-            es_set_bind(argv[1], argv[2]);
-            return ES_EXIT_OK;
-        }
-        fprintf(stderr, "bind: usage: bind <key> \"<command>\" | bind -e <key>\n");
-        return ES_EXIT_FAIL;
-    }
-    if (strcmp(cmd, "zoxide") == 0) {
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "__zoxide_z") == 0) {
-        return bi_z(argc, argv);
-    }
-    if (strcmp(cmd, "fish_git_prompt") == 0) {
-        char git[128] = "";
-        es_get_git_branch(git, sizeof(git));
-        if (git[0]) {
-            fputs(git, stdout);
-            fflush(stdout);
-            return ES_EXIT_OK;
-        }
-        return ES_EXIT_FAIL;
-    }
-    if (strcmp(cmd, "prompt_pwd") == 0) {
-        char cwd[ES_MAX_PATH];
-        if (!getcwd(cwd, sizeof(cwd))) {
-            return ES_EXIT_FAIL;
-        }
-        const char *home = getenv("HOME");
-        if (home && *home && strncmp(cwd, home, strlen(home)) == 0) {
-            size_t hlen = strlen(home);
-            if (cwd[hlen] == '\0') {
-                fputs("~", stdout);
-            } else if (cwd[hlen] == '/') {
-                printf("~%s", cwd + hlen);
-            } else {
-                fputs(cwd, stdout);
-            }
-        } else {
-            fputs(cwd, stdout);
-        }
-        fflush(stdout);
-        return ES_EXIT_OK;
-    }
-    if (strcmp(cmd, "help") == 0) {
-        es_print_help();
-        return ES_EXIT_OK;
-    }
-    return ES_EXIT_FAIL;
 }
 
-static void setup_signals(void) {
-    signal(SIGINT, SIG_IGN);
-    signal(SIGQUIT, SIG_IGN);
-    signal(SIGTSTP, SIG_IGN);
-    signal(SIGTTOU, SIG_IGN);
-    signal(SIGTTIN, SIG_IGN);
-    signal(SIGPIPE, SIG_IGN);
-    struct sigaction sa;
-    memset(&sa, 0, sizeof(sa));
-    sa.sa_handler = handle_sigwinch;
-    sigemptyset(&sa.sa_mask);
-    sa.sa_flags = 0;
-    sigaction(SIGWINCH, &sa, NULL);
+static void editor_refresh_screen(void) {
+    update_window_size();
+    for (size_t bi = 0; bi < E.num_buffers; bi++) {
+        buffer_ensure_trailing_empty_line(E.buffers[bi]);
+    }
+    if (E.cur_win && E.cur_win->buf->git_in_repo && E.cur_win->buf->git_seq != E.cur_win->buf->edit_seq) {
+        buffer_update_git(E.cur_win->buf);
+    }
+    int ed_left = 0;
+    int ed_cols = E.screen_cols;
+    if (E.tree_open) {
+        int tw = get_side_panel_width();
+        E.tree_width = tw;
+        ed_left = tw + 1;
+        ed_cols -= ed_left;
+    }
+    if (E.term_open) {
+        int tw = get_side_panel_width();
+        E.term_left = E.screen_cols - tw;
+        ed_cols -= (tw + 1);
+        if (E.term_rows != E.screen_rows - 2 || E.term_cols != tw) {
+            term_alloc_grid(E.screen_rows - 2, tw);
+            struct winsize ws = { (unsigned short)E.term_rows, (unsigned short)E.term_cols, 0, 0 };
+            if (E.term_fd >= 0) ioctl(E.term_fd, TIOCSWINSZ, &ws);
+        }
+    }
+    if (ed_cols < 8) ed_cols = 8;
+    int tab_h = (E.num_tabs > 1) ? 1 : 0;
+    int ed_h = E.screen_rows - 1 - tab_h;
+    if (ed_h < 2) ed_h = 2;
+    win_compute_layout(E.root, tab_h, ed_left, ed_h, ed_cols);
+
+    E_render_ab.len = 0;
+    ABuf ab = E_render_ab;
+    ab_append(&ab, "\x1b[?25l", 6);
+    tree_render(&ab);
+    render_tabline(&ab, ed_left, ed_cols);
+    render_window(&ab, E.root);
+    term_render(&ab);
+    render_cmd_out_panel(&ab);
+    render_marks_panel(&ab);
+    render_help_panel(&ab);
+    render_fm_panel(&ab);
+
+    ab_printf(&ab, "\x1b[%d;1H\x1b[K", E.screen_rows);
+    if (E.mode == MODE_COMMAND) {
+        ab_printf(&ab, ":%s", E.cmd_buf);
+    } else if (E.mode == MODE_SEARCH) {
+        ab_printf(&ab, "/%s", E.cmd_buf);
+    } else if (E.status_msg[0]) {
+        if (E.status_is_err) ab_append(&ab, "\x1b[41;37m", 8);
+        ab_append(&ab, E.status_msg, strlen(E.status_msg));
+        if (E.status_is_err) ab_append(&ab, "\x1b[0m", 4);
+    } else if (E.space_seq == 1) {
+        ab_str(&ab, "-- SPC --");
+    } else if (E.space_seq == 2) {
+        ab_str(&ab, "-- SPC c --");
+    } else if (E.has_count1 || E.op_char || E.has_count2 || E.motion_prefix) {
+        char ind[64] = {0};
+        size_t pos = 0;
+        if (E.has_count1) pos += (size_t)snprintf(ind + pos, sizeof(ind) - pos, "%d", E.count1);
+        if (E.op_char) pos += (size_t)snprintf(ind + pos, sizeof(ind) - pos, "%c", (char)E.op_char);
+        if (E.has_count2) pos += (size_t)snprintf(ind + pos, sizeof(ind) - pos, "%d", E.count2);
+        if (E.motion_prefix) {
+            char mp = (E.motion_prefix == KEY_CTRL_W) ? 'W' : (char)E.motion_prefix;
+            snprintf(ind + pos, sizeof(ind) - pos, "%c", mp);
+        }
+        ab_printf(&ab, "-- %s --", ind);
+    }
+
+    if (E.fm_open && (E.fm_cmd_active || E.fm_search_active)) {
+        int box_w = (E.screen_cols * 4) / 5;
+        if (box_w < 56) box_w = 56;
+        if (box_w > E.screen_cols - 2) box_w = E.screen_cols - 2;
+        int box_h = (E.screen_rows * 3) / 4;
+        if (box_h < 12) box_h = 12;
+        if (box_h > E.screen_rows - 2) box_h = E.screen_rows - 2;
+        int top = (E.screen_rows - box_h) / 2;
+        int left = (E.screen_cols - box_w) / 2;
+        int inner_w = box_w - 2;
+        int list_h = box_h - 3;
+        if (list_h < 1) list_h = 1;
+        int cx_off = 1 + (int)(E.fm_cmd_active
+            ? utf8_char_count(E.fm_cmd, E.fm_cmd_len)
+            : utf8_char_count(E.fm_query, E.fm_qlen));
+        if (cx_off > inner_w - 1) cx_off = inner_w - 1;
+        ab_printf(&ab, "\x1b[6 q\x1b[%d;%dH", top + 2 + list_h, left + 2 + cx_off);
+    } else     if (E.mode == MODE_COMMAND || E.mode == MODE_SEARCH) {
+        size_t cmd_cols = utf8_char_count(E.cmd_buf, E.cmd_len);
+        if (E.mode == MODE_COMMAND) render_comp_popup(&ab, E.screen_rows, (int)cmd_cols + 2);
+        ab_printf(&ab, "\x1b[6 q\x1b[%d;%zuH", E.screen_rows, cmd_cols + 2);
+    } else if (E.tree_open && E.tree_focused) {
+        int ty = (int)(E.tree_sel - E.tree_off) + 1;
+        if (ty < 1) ty = 1;
+        ab_printf(&ab, "\x1b[2 q\x1b[%d;1H", ty);
+    } else if (E.term_open && E.term_focused) {
+        ab_printf(&ab, "\x1b[6 q\x1b[%d;%dH", E.term_cy + 1, E.term_left + E.term_cx + 1);
+    } else {
+        WinNode *w = E.cur_win;
+        int gw = gutter_width(w->buf);
+        int text_cols = (w->width > gw) ? (w->width - gw) : 1;
+        size_t cwrow = 0;
+        int cwcol = 0;
+        line_pos_to_wrap_coords(&w->buf->lines[w->row], w->col, text_cols, &cwrow, &cwcol);
+        size_t y_pos = cwrow - w->sub_row_off;
+        if (w->row > w->row_off) {
+            size_t first_rows = line_wrap_rows(&w->buf->lines[w->row_off], text_cols);
+            y_pos = (first_rows > w->sub_row_off ? first_rows - w->sub_row_off : 0) + cwrow;
+            for (size_t r = w->row_off + 1; r < w->row; r++) {
+                y_pos += line_wrap_rows(&w->buf->lines[r], text_cols);
+            }
+        }
+        int cy = w->top + (int)y_pos + 1;
+        int cx = w->left + gw + cwcol + 1;
+        const char *cshape = (E.mode == MODE_INSERT) ? "\x1b[6 q" : "\x1b[2 q";
+        render_comp_popup(&ab, cy, cx);
+        ab_printf(&ab, "%s\x1b[%d;%dH", cshape, cy, cx);
+    }
+
+    ab_append(&ab, "\x1b[?25h", 6);
+    ssize_t wr = write(STDOUT_FILENO, ab.buf, ab.len);
+    (void)wr;
+    if (ab.cap > 1024 * 1024) {
+        free(ab.buf);
+        ab.buf = NULL;
+        ab.cap = 0;
+    }
+    ab.len = 0;
+    E_render_ab = ab;
+}
+
+static void enter_command_mode(EditorMode mode) {
+    E.prev_mode = E.mode;
+    E.mode = mode;
+    E.cmd_len = 0;
+    E.cmd_buf[0] = '\0';
+    E.status_msg[0] = '\0';
+    if (E.cur_win) {
+        E.search_orig_row = E.cur_win->row;
+        E.search_orig_col = E.cur_win->col;
+        E.search_orig_row_off = E.cur_win->row_off;
+        E.search_orig_col_off = E.cur_win->col_off;
+    }
+    E.search_orig_tree_sel = E.tree_sel;
+    E.search_orig_tree_off = E.tree_off;
+}
+
+static void restore_search_orig_pos(void) {
+    if (E.tree_open && E.tree_focused) {
+        E.tree_sel = E.search_orig_tree_sel;
+        E.tree_off = E.search_orig_tree_off;
+    } else if (E.cur_win) {
+        E.cur_win->row = E.search_orig_row;
+        E.cur_win->col = E.search_orig_col;
+        E.cur_win->pref_col = E.search_orig_col;
+        E.cur_win->row_off = E.search_orig_row_off;
+        E.cur_win->col_off = E.search_orig_col_off;
+    }
+}
+
+static void process_command_or_search_key(int key) {
+    if (key == BIND_CMD_CANCEL || key == BIND_CMD_CANCEL_ALT) {
+        E.comp_open = false;
+        restore_search_orig_pos();
+        E.mode = (E.prev_mode == MODE_VISUAL || E.prev_mode == MODE_VISUAL_LINE || E.prev_mode == MODE_VISUAL_BLOCK)
+                     ? E.prev_mode
+                     : MODE_NORMAL;
+        E.cmd_len = 0;
+        E.cmd_buf[0] = '\0';
+        return;
+    }
+    if (E.mode == MODE_COMMAND && key == BIND_CMD_COMPLETE) {
+        if (!E.comp_open) comp_update_path_cmd();
+        if (E.comp_open && E.comp_count > 0) {
+            int arg_off = cmd_get_path_arg_offset(E.cmd_buf);
+            if (arg_off >= 0) {
+                const char *arg = E.cmd_buf + arg_off;
+                const char *sl = strrchr(arg, '/');
+                size_t rep_at = sl ? (size_t)(arg_off + (sl - arg) + 1) : (size_t)arg_off;
+                const char *cand = E.comp_items[E.comp_sel];
+                size_t clen = strlen(cand);
+                if (rep_at + clen < sizeof(E.cmd_buf)) {
+                    memcpy(E.cmd_buf + rep_at, cand, clen + 1);
+                    E.cmd_len = rep_at + clen;
+                    E.comp_open = false;
+                    E.comp_count = 0;
+                    if (clen > 0 && cand[clen - 1] == '/') {
+                        comp_update_path_cmd();
+                    }
+                }
+            }
+        }
+        return;
+    }
+    if (E.mode == MODE_COMMAND && E.comp_open && E.comp_count > 0 && (key == KEY_ARROW_DOWN || key == KEY_ARROW_UP || key == BIND_CMD_COMP_NEXT || key == BIND_CMD_COMP_PREV)) {
+        if (key == KEY_ARROW_DOWN || key == BIND_CMD_COMP_NEXT) E.comp_sel = (E.comp_sel + 1) % E.comp_count;
+        else E.comp_sel = (E.comp_sel + E.comp_count - 1) % E.comp_count;
+        return;
+    }
+    if (E.mode == MODE_COMMAND && key == BIND_CMD_COMP_ACCEPT) {
+        if (E.comp_open && E.comp_count > 0) {
+            int arg_off = cmd_get_path_arg_offset(E.cmd_buf);
+            if (arg_off >= 0) {
+                const char *arg = E.cmd_buf + arg_off;
+                const char *sl = strrchr(arg, '/');
+                size_t rep_at = sl ? (size_t)(arg_off + (sl - arg) + 1) : (size_t)arg_off;
+                const char *cand = E.comp_items[E.comp_sel];
+                size_t clen = strlen(cand);
+                if (rep_at + clen < sizeof(E.cmd_buf)) {
+                    memcpy(E.cmd_buf + rep_at, cand, clen + 1);
+                    E.cmd_len = rep_at + clen;
+                    E.comp_open = false;
+                    E.comp_count = 0;
+                    if (clen > 0 && cand[clen - 1] == '/') {
+                        comp_update_path_cmd();
+                    }
+                }
+            }
+        }
+        return;
+    }
+    if (key == KEY_ENTER) {
+        if (E.mode == MODE_COMMAND && E.comp_open && E.comp_count > 0) {
+            int arg_off = cmd_get_path_arg_offset(E.cmd_buf);
+            if (arg_off >= 0) {
+                const char *arg = E.cmd_buf + arg_off;
+                const char *sl = strrchr(arg, '/');
+                size_t rep_at = sl ? (size_t)(arg_off + (sl - arg) + 1) : (size_t)arg_off;
+                const char *cand = E.comp_items[E.comp_sel];
+                size_t clen = strlen(cand);
+                if (rep_at + clen < sizeof(E.cmd_buf)) {
+                    memcpy(E.cmd_buf + rep_at, cand, clen + 1);
+                    E.cmd_len = rep_at + clen;
+                    E.comp_open = false;
+                    E.comp_count = 0;
+                    if (clen > 0 && cand[clen - 1] == '/') {
+                        comp_update_path_cmd();
+                    }
+                    return;
+                }
+            }
+        }
+        E.comp_open = false;
+        EditorMode m = E.mode;
+        char copy[512];
+        memcpy(copy, E.cmd_buf, sizeof(copy));
+        E.mode = MODE_NORMAL;
+        E.cmd_len = 0;
+        E.cmd_buf[0] = '\0';
+
+        if (m == MODE_COMMAND) {
+            restore_search_orig_pos();
+            execute_command(copy);
+        } else {
+            if (copy[0]) {
+                snprintf(E.search_query, sizeof(E.search_query), "%s", copy);
+            }
+            restore_search_orig_pos();
+            if (E.tree_open && E.tree_focused) {
+                E.search_in_vis = false;
+                tree_perform_search(E.search_query, true);
+            } else {
+                if (E.prev_mode == MODE_VISUAL_LINE ||
+                    E.prev_mode == MODE_VISUAL ||
+                    E.prev_mode == MODE_VISUAL_BLOCK) {
+                    E.search_in_vis = true;
+                    E.search_vis_mode = E.prev_mode;
+                    E.search_vis_rs = 0;
+                    E.search_vis_re = 0;
+                    E.search_vis_sc = 0;
+                    E.search_vis_ec = 0;
+                    E.search_vis_svc = 0;
+                    E.search_vis_evc = 0;
+                    if (E.prev_mode == MODE_VISUAL_LINE) {
+                        visual_line_bounds(&E.search_vis_rs, &E.search_vis_re);
+                    } else if (E.prev_mode == MODE_VISUAL) {
+                        visual_char_bounds(&E.search_vis_rs, &E.search_vis_sc, &E.search_vis_re, &E.search_vis_ec);
+                    } else {
+                        visual_block_bounds(&E.search_vis_rs, &E.search_vis_re, &E.search_vis_svc, &E.search_vis_evc);
+                    }
+                    if (E.cur_win && E.cur_win->buf && E.search_vis_re >= E.cur_win->buf->num_lines) {
+                        E.search_vis_re = E.cur_win->buf->num_lines - 1;
+                    }
+                } else {
+                    E.search_in_vis = false;
+                }
+                perform_search(E.search_query, true);
+            }
+        }
+        return;
+    }
+    if (key == KEY_BACKSPACE || key == KEY_CTRL_H) {
+        if (E.cmd_len > 0) {
+            E.cmd_len = utf8_prev(E.cmd_buf, E.cmd_len);
+            E.cmd_buf[E.cmd_len] = '\0';
+            if (E.mode == MODE_COMMAND) comp_update_path_cmd();
+            preview_jump_to_match_if_hidden();
+        } else {
+            E.comp_open = false;
+            restore_search_orig_pos();
+            E.mode = MODE_NORMAL;
+        }
+        return;
+    }
+    if (key == BIND_CMD_DEL_WORD_BACK) {
+        while (E.cmd_len > 0 && E.cmd_buf[E.cmd_len - 1] == ' ') E.cmd_len--;
+        while (E.cmd_len > 0 && E.cmd_buf[E.cmd_len - 1] != ' ') E.cmd_len--;
+        E.cmd_buf[E.cmd_len] = '\0';
+        if (E.mode == MODE_COMMAND) comp_update_path_cmd();
+        preview_jump_to_match_if_hidden();
+        return;
+    }
+    if (key >= KEY_UNICODE_BASE && key <= KEY_UNICODE_BASE + 0x10FFFF) {
+        char u8[5];
+        size_t ulen = encode_utf8_cp((uint32_t)(key - KEY_UNICODE_BASE), u8);
+        if (ulen > 0 && E.cmd_len + ulen < sizeof(E.cmd_buf)) {
+            memcpy(E.cmd_buf + E.cmd_len, u8, ulen);
+            E.cmd_len += ulen;
+            E.cmd_buf[E.cmd_len] = '\0';
+            if (E.mode == MODE_COMMAND) comp_update_path_cmd();
+            preview_jump_to_match_if_hidden();
+        }
+    } else if (key >= 32 && key < 256 && key != 127) {
+        if (E.cmd_len + 1 < sizeof(E.cmd_buf)) {
+            E.cmd_buf[E.cmd_len++] = (char)key;
+            E.cmd_buf[E.cmd_len] = '\0';
+            if (E.mode == MODE_COMMAND) comp_update_path_cmd();
+            preview_jump_to_match_if_hidden();
+        }
+    }
+}
+
+static void mouse_coords_to_pos(WinNode *w, int mx, int my, size_t *out_row, size_t *out_col) {
+    int rel_y = my - w->top;
+    if (rel_y < 0) rel_y = 0;
+    if (rel_y >= w->height - 1) rel_y = w->height - 2;
+
+    int gw = gutter_width(w->buf);
+    int text_cols = (w->width > gw) ? (w->width - gw) : 1;
+    int click_vcol = mx - w->left - gw;
+    if (click_vcol < 0) click_vcol = 0;
+
+    size_t target_row = w->row_off;
+    size_t target_sub = w->sub_row_off;
+    int cur_y = 0;
+    while (target_row < w->buf->num_lines) {
+        size_t nrows = line_wrap_rows(&w->buf->lines[target_row], text_cols);
+        size_t avail = (nrows > target_sub) ? (nrows - target_sub) : 1;
+        if (cur_y + (int)avail > rel_y) {
+            target_sub += (size_t)(rel_y - cur_y);
+            break;
+        }
+        cur_y += (int)avail;
+        if (target_row + 1 >= w->buf->num_lines) {
+            target_sub = nrows - 1;
+            break;
+        }
+        target_row++;
+        target_sub = 0;
+    }
+    if (target_row >= w->buf->num_lines) target_row = w->buf->num_lines - 1;
+
+    Line *l = &w->buf->lines[target_row];
+    size_t wrow = 0;
+    int wcol = 0;
+    size_t vcol = 0, byte_col = 0;
+    while (byte_col < l->len) {
+        if (wrow == target_sub && wcol >= click_vcol) break;
+        if (wrow > target_sub) break;
+        if (l->data[byte_col] == '\t') {
+            size_t adv = TAB_WIDTH - (vcol % TAB_WIDTH);
+            for (size_t s = 0; s < adv; s++) {
+                if (wcol >= text_cols) {
+                    wrow++;
+                    wcol = 0;
+                }
+                if (wrow > target_sub) break;
+                wcol++;
+                vcol++;
+            }
+            if (wrow > target_sub) break;
+            byte_col++;
+        } else {
+            if (wcol >= text_cols) {
+                wrow++;
+                wcol = 0;
+            }
+            if (wrow > target_sub) break;
+            wcol++;
+            vcol++;
+            byte_col = utf8_next(l->data, l->len, byte_col);
+        }
+    }
+    *out_row = target_row;
+    *out_col = byte_col;
+}
+
+static void handle_mouse_event(void) {
+    int btn = E.mouse_btn;
+    int mx = E.mouse_x - 1;
+    int my = E.mouse_y - 1;
+
+    if (btn == 64 || btn == 65) {
+        if (E.tree_open && mx < E.tree_width) {
+            if (btn == 64) {
+                for (int i = 0; i < 3 && E.tree_off > 0; i++) E.tree_off--;
+            } else {
+                for (int i = 0; i < 3 && E.tree_off + 1 < E.tree_count; i++) E.tree_off++;
+            }
+            return;
+        }
+        WinNode *w = E.cur_win;
+        if (btn == 64) {
+            scroll_win_up(w, 3);
+        } else {
+            for (int i = 0; i < 3 && w->row_off + 1 < w->buf->num_lines; i++) {
+                w->row_off++;
+                if (w->row < w->row_off) {
+                    w->row = w->row_off;
+                    clamp_cursor(w, E.mode);
+                }
+            }
+        }
+        return;
+    }
+
+    if (!E.mouse_press) {
+        E.mouse_dragging = false;
+        return;
+    }
+
+    bool is_motion = (btn & 32) != 0;
+    if ((btn & 3) == 0 && !is_motion) {
+        if (E.tree_open && mx < E.tree_width) {
+            E.tree_focused = true;
+            E.term_focused = false;
+            E.mouse_dragging = false;
+            if (my < E.screen_rows - 2) {
+                size_t idx = E.tree_off + (size_t)my;
+                if (idx < E.tree_count) {
+                E.tree_sel = idx;
+                TreeEntry *e = &E.tree_items[idx];
+                if (e->is_dir) {
+                    tree_set_expanded(e->path, !e->is_expanded);
+                    tree_rebuild();
+                } else {
+                    tree_open_file(e->path);
+                }
+                }
+            }
+            return;
+        }
+        if (E.term_open && mx >= E.term_left) {
+            E.term_focused = true;
+            E.tree_focused = false;
+            E.mouse_dragging = false;
+            return;
+        }
+        E.term_focused = false;
+        E.tree_focused = false;
+        if (E.num_tabs > 1 && my == 0) {
+            int ed_left = E.tree_open ? (E.tree_width + 1) : 0;
+            int ed_cols = E.screen_cols - ed_left - (E.term_open ? (E.screen_cols - E.term_left + 1) : 0);
+            if (ed_cols < 8) ed_cols = 8;
+            if (mx >= ed_left && mx < ed_left + ed_cols) {
+                int rel_x = mx - ed_left;
+                int used = 0;
+                for (int i = 0; i < E.num_tabs && used < ed_cols; i++) {
+                    WinNode *tw = (i == E.cur_tab) ? E.cur_win : E.tabs[i].cur_win;
+                    const char *fname = (tw && tw->buf && tw->buf->filename && tw->buf->filename[0]) ? tw->buf->filename : "[No Name]";
+                    const char *sl = strrchr(fname, '/');
+                    const char *base = sl ? sl + 1 : fname;
+                    bool dirty = (tw && tw->buf && tw->buf->dirty);
+                    char lbl[96];
+                    snprintf(lbl, sizeof(lbl), " %d:%s%s ", i + 1, base, dirty ? "+" : "");
+                    int llen = (int)strlen(lbl);
+                    if (used + llen > ed_cols) llen = ed_cols - used;
+                    if (llen <= 0) break;
+                    if (rel_x >= used && rel_x < used + llen) {
+                        E.mouse_dragging = false;
+                        tab_switch(i);
+                        return;
+                    }
+                    used += llen;
+                }
+                E.mouse_dragging = false;
+                return;
+            }
+        }
+        WinNode *leaves[64];
+        size_t count = 0;
+        win_collect_leaves(E.root, leaves, &count, 64);
+        for (size_t i = 0; i < count; i++) {
+            WinNode *w = leaves[i];
+            if (mx >= w->left && mx < w->left + w->width &&
+                my >= w->top && my < w->top + w->height - 1) {
+                E.cur_win = w;
+                size_t tr = 0, tc = 0;
+                mouse_coords_to_pos(w, mx, my, &tr, &tc);
+                if (E.mode == MODE_VISUAL || E.mode == MODE_VISUAL_LINE || E.mode == MODE_VISUAL_BLOCK) {
+                    E.mode = MODE_NORMAL;
+                }
+                w->row = tr;
+                w->col = tc;
+                w->pref_col = tc;
+                clamp_cursor(w, E.mode);
+                E.mouse_dragging = true;
+                E.mouse_drag_row = w->row;
+                E.mouse_drag_col = w->col;
+                return;
+            }
+        }
+    } else if ((btn & 3) == 0 && is_motion && E.mouse_dragging && !E.term_focused) {
+        WinNode *w = E.cur_win;
+        size_t tr = 0, tc = 0;
+        mouse_coords_to_pos(w, mx, my, &tr, &tc);
+        if (tr != E.mouse_drag_row || tc != E.mouse_drag_col) {
+            if (E.mode == MODE_NORMAL) {
+                E.vis_row = E.mouse_drag_row;
+                E.vis_col = E.mouse_drag_col;
+                E.mode = MODE_VISUAL;
+            }
+            w->row = tr;
+            w->col = tc;
+            w->pref_col = tc;
+            clamp_cursor(w, E.mode);
+        }
+    }
+}
+
+static bool line_is_include_directive(const Line *l, size_t col) {
+    size_t i = 0;
+    while (i < col && (l->data[i] == ' ' || l->data[i] == '\t')) i++;
+    if (col - i < 8 || strncmp(l->data + i, "#include", 8) != 0) return false;
+    i += 8;
+    if (i == col) return true;
+    if (l->data[i] != ' ' && l->data[i] != '\t') return false;
+    while (i < col && (l->data[i] == ' ' || l->data[i] == '\t')) i++;
+    return i == col;
+}
+
+static char autopair_close_for(const Line *l, size_t col, char open_ch) {
+    switch (open_ch) {
+        case '(': return ')';
+        case '[': return ']';
+        case BIND_PARA_PREV: return '}';
+        case '<': return line_is_include_directive(l, col) ? '>' : 0;
+        case '"': return '"';
+        case '\'': return '\'';
+        default: return 0;
+    }
+}
+
+static void process_insert_key(int key) {
+    WinNode *w = E.cur_win;
+    switch (key) {
+        case BIND_INS_COMP_NEXT:
+            if (E.comp_open && E.comp_count > 0) {
+                E.comp_sel = (E.comp_sel + 1) % E.comp_count;
+            } else {
+                comp_update_ex(1);
+            }
+            break;
+        case BIND_INS_COMP_PREV:
+            if (E.comp_open && E.comp_count > 0) {
+                E.comp_sel = (E.comp_sel + E.comp_count - 1) % E.comp_count;
+            } else {
+                comp_update_ex(1);
+            }
+            break;
+        case BIND_COPY_FILE:
+            yank_entire_file(w->buf);
+            break;
+        case BIND_MODE_NORMAL:
+            E.comp_open = false;
+            if (E.mc_active && w->buf->num_mc_marks > 0) {
+                for (size_t i = 0; i < w->buf->num_mc_marks; i++) {
+                    if (w->buf->mc_marks[i].row < w->buf->num_lines && w->buf->mc_marks[i].col > 0) {
+                        w->buf->mc_marks[i].col = utf8_prev(w->buf->lines[w->buf->mc_marks[i].row].data, w->buf->mc_marks[i].col);
+                    }
+                }
+                mc_clamp_and_dedup(w->buf, MODE_NORMAL);
+                E.mode = MODE_NORMAL;
+                mc_sync_primary(w);
+                lsp_did_change(w->buf);
+                break;
+            }
+            if (E.vblock_insert_active) {
+                E.vblock_insert_active = false;
+                if (w->row == E.vblock_ins_sr && w->col > E.vblock_ins_byte &&
+                    E.vblock_ins_er > E.vblock_ins_sr) {
+                    size_t ins_len = w->col - E.vblock_ins_byte;
+                    char *ins_txt = malloc(ins_len + 1);
+                    if (ins_txt) {
+                        memcpy(ins_txt, w->buf->lines[w->row].data + E.vblock_ins_byte, ins_len);
+                        ins_txt[ins_len] = '\0';
+                        size_t er = E.vblock_ins_er;
+                        if (er >= w->buf->num_lines) er = w->buf->num_lines - 1;
+                        for (size_t r = E.vblock_ins_sr + 1; r <= er; r++) {
+                            size_t vc_reached = 0;
+                            size_t pos = line_vcol_insert_pos(&w->buf->lines[r], E.vblock_ins_vcol, &vc_reached);
+                            if (vc_reached >= E.vblock_ins_vcol || E.vblock_ins_vcol == 0) {
+                                line_insert_bytes(&w->buf->lines[r], pos, ins_txt, ins_len);
+                            }
+                        }
+                        free(ins_txt);
+                        w->buf->dirty = true;
+                        w->buf->edit_seq++;
+                    }
+                }
+            }
+            E.mode = MODE_NORMAL;
+            if (w->col > 0) {
+                w->col = utf8_prev(w->buf->lines[w->row].data, w->col);
+            }
+            w->pref_col = w->col;
+            clamp_cursor(w, MODE_NORMAL);
+            lsp_did_change(w->buf);
+            break;
+        case BIND_MARKS_MENU:
+            E.comp_open = false;
+            E.marks_open = true;
+            E.marks_sel = 0;
+            E.marks_off = 0;
+            break;
+        case BIND_FORCE_QUIT:
+            win_close_current(true);
+            break;
+        case KEY_MOUSE:
+            handle_mouse_event();
+            break;
+        case BIND_WORD_BACK_ARROW:
+            E.comp_open = false;
+            move_word_back(w, false);
+            break;
+        case BIND_WORD_FWD_ARROW:
+            E.comp_open = false;
+            move_word_forward(w, false, false);
+            break;
+        case BIND_INS_LEFT:
+        case KEY_ARROW_LEFT:
+            if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_move_all(w->buf, 'h', MODE_INSERT);
+                mc_sync_primary(w);
+            } else {
+                move_left(w, MODE_INSERT);
+                comp_update_path_insert();
+            }
+            break;
+        case BIND_INS_DOWN:
+        case KEY_ARROW_DOWN:
+            if (E.comp_open && E.comp_count > 0) E.comp_sel = (E.comp_sel + 1) % E.comp_count;
+            else if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_move_all(w->buf, 'j', MODE_INSERT);
+                mc_sync_primary(w);
+            } else move_down(w, MODE_INSERT);
+            break;
+        case BIND_INS_UP:
+        case KEY_ARROW_UP:
+            if (E.comp_open && E.comp_count > 0) E.comp_sel = (E.comp_sel + E.comp_count - 1) % E.comp_count;
+            else if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_move_all(w->buf, 'k', MODE_INSERT);
+                mc_sync_primary(w);
+            } else move_up(w, MODE_INSERT);
+            break;
+        case BIND_INS_RIGHT_OR_ACCEPT:
+            if (E.comp_open && E.comp_count > 0) {
+                comp_accept();
+            } else if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_move_all(w->buf, 'l', MODE_INSERT);
+                mc_sync_primary(w);
+            } else {
+                move_right(w, MODE_INSERT);
+                comp_update_path_insert();
+            }
+            break;
+        case KEY_ARROW_RIGHT:
+            if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_move_all(w->buf, 'l', MODE_INSERT);
+                mc_sync_primary(w);
+            } else {
+                move_right(w, MODE_INSERT);
+                comp_update_path_insert();
+            }
+            break;
+        case KEY_HOME:
+            if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_move_all(w->buf, '0', MODE_INSERT);
+                mc_sync_primary(w);
+            } else {
+                w->col = 0;
+                w->pref_col = 0;
+                comp_update_path_insert();
+            }
+            break;
+        case KEY_END:
+            if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_move_all(w->buf, '$', MODE_INSERT);
+                mc_sync_primary(w);
+            } else {
+                w->col = w->buf->lines[w->row].len;
+                w->pref_col = w->col;
+                comp_update_path_insert();
+            }
+            break;
+        case KEY_ENTER:
+            if (E.comp_open && E.comp_count > 0) comp_accept();
+            else if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_insert_newline(w->buf);
+                mc_sync_primary(w);
+            } else insert_newline_at_cursor();
+            break;
+        case KEY_BACKSPACE:
+            if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_backspace(w->buf);
+                mc_sync_primary(w);
+            } else {
+                insert_backspace();
+                comp_update_path_insert();
+            }
+            break;
+        case KEY_DEL: {
+            if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_delete_forward(w->buf);
+                mc_sync_primary(w);
+                break;
+            }
+            Line *l = &w->buf->lines[w->row];
+            if (w->col < l->len) {
+                size_t nc = utf8_next(l->data, l->len, w->col);
+                line_delete_range(l, w->col, nc - w->col);
+                w->buf->dirty = true; w->buf->edit_seq++;
+            } else if (w->row + 1 < w->buf->num_lines) {
+                Line *nl = &w->buf->lines[w->row + 1];
+                if (nl->len > 0) line_insert_bytes(l, l->len, nl->data, nl->len);
+                buffer_delete_line(w->buf, w->row + 1);
+                w->buf->dirty = true; w->buf->edit_seq++;
+            }
+            comp_update_path_insert();
+            break;
+        }
+        case BIND_INS_DEL_WORD_BACK:
+            if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_delete_word_back(w->buf);
+                mc_sync_primary(w);
+            } else {
+                insert_delete_word_back();
+                comp_update_path_insert();
+            }
+            break;
+        case BIND_INS_DEL_WORD_FWD:
+            if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_delete_word_forward(w->buf);
+                mc_sync_primary(w);
+            } else {
+                delete_word_forward();
+                comp_update_path_insert();
+            }
+            break;
+        case BIND_INS_UNDO:
+            buffer_undo(w);
+            clamp_cursor(w, MODE_INSERT);
+            if (E.mc_active) mc_clamp_and_dedup(w->buf, MODE_INSERT);
+            E.comp_open = false;
+            break;
+        case BIND_INS_REDO:
+            buffer_redo(w);
+            clamp_cursor(w, MODE_INSERT);
+            if (E.mc_active) mc_clamp_and_dedup(w->buf, MODE_INSERT);
+            E.comp_open = false;
+            break;
+        case KEY_TAB:
+            if (E.comp_open && E.comp_count > 0) comp_accept();
+            else if (E.mc_active && w->buf->num_mc_marks > 0) {
+                mc_insert_bytes(w->buf, "\t", 1);
+                mc_sync_primary(w);
+            } else insert_char_at_cursor('\t');
+            break;
+        default:
+            if (key >= KEY_UNICODE_BASE && key <= KEY_UNICODE_BASE + 0x10FFFF) {
+                char u8[5];
+                size_t ulen = encode_utf8_cp((uint32_t)(key - KEY_UNICODE_BASE), u8);
+                if (ulen > 0) {
+                    if (E.mc_active && w->buf->num_mc_marks > 0) {
+                        mc_insert_bytes(w->buf, u8, ulen);
+                        mc_sync_primary(w);
+                    } else {
+                        line_insert_bytes(&w->buf->lines[w->row], w->col, u8, ulen);
+                        w->col += ulen;
+                        w->pref_col = w->col;
+                        w->buf->dirty = true;
+                        w->buf->edit_seq++;
+                        comp_update_path_insert();
+                    }
+                }
+            } else if (key >= 32 && key < 256 && key != 127) {
+                if (E.mc_active && w->buf->num_mc_marks > 0) {
+                    char ch = (char)key;
+                    mc_insert_bytes(w->buf, &ch, 1);
+                    mc_sync_primary(w);
+                    break;
+                }
+                Line *l = &w->buf->lines[w->row];
+                char ch = (char)key;
+                if (ch == '}' && w->col > 0) {
+                    bool only_ws = true;
+                    for (size_t k = 0; k < w->col; k++) {
+                        if (l->data[k] != ' ' && l->data[k] != '\t') { only_ws = false; break; }
+                    }
+                    if (only_ws) {
+                        if (l->data[w->col - 1] == '\t') {
+                            line_delete_range(l, w->col - 1, 1);
+                            w->col--;
+                        } else if (w->col >= TAB_WIDTH) {
+                            bool four_sp = true;
+                            for (size_t k = w->col - TAB_WIDTH; k < w->col; k++) {
+                                if (l->data[k] != ' ') { four_sp = false; break; }
+                            }
+                            if (four_sp) {
+                                line_delete_range(l, w->col - TAB_WIDTH, TAB_WIDTH);
+                                w->col -= TAB_WIDTH;
+                            }
+                        }
+                        w->pref_col = w->col;
+                    }
+                }
+                char close_ch = autopair_close_for(l, w->col, ch);
+                if (close_ch && w->col < l->len && !isspace((unsigned char)l->data[w->col])) {
+                    close_ch = 0;
+                }
+                if (close_ch) {
+                    char pair[2] = {ch, close_ch};
+                    line_insert_bytes(l, w->col, pair, 2);
+                    w->col++;
+                    w->pref_col = w->col;
+                    w->buf->dirty = true;
+                    w->buf->edit_seq++;
+                    E.comp_open = false;
+                } else {
+                    insert_char_at_cursor(key);
+                    comp_update_path_insert();
+                }
+            }
+            break;
+    }
+}
+
+static void clear_pending(void) {
+    E.op_char = 0;
+    E.motion_prefix = 0;
+    E.space_seq = 0;
+    E.count1 = 0;
+    E.has_count1 = false;
+    E.count2 = 0;
+    E.has_count2 = false;
+}
+
+static void apply_op_motion(WinNode *w, int op, size_t sr, size_t sc,
+                            bool linewise, bool inclusive, bool moved) {
+    size_t er = w->row;
+    size_t ec = w->col;
+
+    if (op == 0) return;
+
+    if (linewise) {
+        size_t r1 = (sr <= er) ? sr : er;
+        size_t r2 = (sr <= er) ? er : sr;
+        if (op == 'y') {
+            yank_lines_range(w->buf, r1, r2);
+            w->row = sr;
+            w->col = sc;
+            w->pref_col = sc;
+            set_status(false, "%zu line%s yanked", r2 - r1 + 1, (r2 == r1) ? "" : "s");
+        } else if (op == 'd') {
+            buffer_push_undo(w->buf, sr, sc);
+            delete_lines_range(w, r1, r2);
+        } else if (op == 'c') {
+            buffer_push_undo(w->buf, sr, sc);
+            change_lines_keep_indent(w, r1, r2);
+        }
+        return;
+    }
+
+    if (!moved && sr == er && sc == ec && !inclusive) return;
+
+    size_t r1, c1, r2, c2;
+    if (sr < er || (sr == er && sc <= ec)) {
+        r1 = sr; c1 = sc; r2 = er; c2 = ec;
+    } else {
+        r1 = er; c1 = ec; r2 = sr; c2 = sc;
+        inclusive = false;
+    }
+
+    if (op == 'y') {
+        yank_char_range(w->buf, r1, c1, r2, c2, inclusive);
+        w->row = sr;
+        w->col = sc;
+        w->pref_col = sc;
+    } else if (op == 'd' || op == 'c') {
+        buffer_push_undo(w->buf, sr, sc);
+        delete_char_range(w, r1, c1, r2, c2, inclusive);
+        if (op == 'c') E.mode = MODE_INSERT;
+    }
+}
+
+static void get_comment_syntax(const Buffer *b, const char **prefix, const char **suffix) {
+    *prefix = "// ";
+    *suffix = "";
+    FileLang lang = detect_buf_lang(b);
+    if (lang == LANG_C || lang == LANG_JS || lang == LANG_RS || lang == LANG_GO) {
+        *prefix = "// ";
+        *suffix = "";
+        return;
+    }
+    if (lang == LANG_PY || lang == LANG_SH || lang == LANG_FISH || lang == LANG_ES || lang == LANG_MAKE) {
+        *prefix = "# ";
+        *suffix = "";
+        return;
+    }
+    if (lang == LANG_LUA) {
+        *prefix = "-- ";
+        *suffix = "";
+        return;
+    }
+    if (lang == LANG_MD) {
+        *prefix = "<!-- ";
+        *suffix = " -->";
+        return;
+    }
+    if (b && b->filename && b->filename[0]) {
+        const char *dot = strrchr(b->filename, '.');
+        if (dot) {
+            if (strcasecmp(dot, ".json") == 0) {
+                *prefix = "// ";
+                *suffix = "";
+                return;
+            }
+            if (strcasecmp(dot, ".css") == 0) {
+                *prefix = "/* ";
+                *suffix = " */";
+                return;
+            }
+            if (strcasecmp(dot, ".html") == 0 || strcasecmp(dot, ".htm") == 0 ||
+                strcasecmp(dot, ".xml") == 0 || strcasecmp(dot, ".svg") == 0) {
+                *prefix = "<!-- ";
+                *suffix = " -->";
+                return;
+            }
+            if (strcasecmp(dot, ".sql") == 0 || strcasecmp(dot, ".hs") == 0 ||
+                strcasecmp(dot, ".elm") == 0 || strcasecmp(dot, ".ada") == 0) {
+                *prefix = "-- ";
+                *suffix = "";
+                return;
+            }
+            if (strcasecmp(dot, ".vim") == 0 || strcasecmp(dot, ".lisp") == 0 ||
+                strcasecmp(dot, ".el") == 0 || strcasecmp(dot, ".clj") == 0 ||
+                strcasecmp(dot, ".scm") == 0 || strcasecmp(dot, ".asm") == 0) {
+                *prefix = "; ";
+                *suffix = "";
+                return;
+            }
+            if (strcasecmp(dot, ".tex") == 0 || strcasecmp(dot, ".erl") == 0) {
+                *prefix = "% ";
+                *suffix = "";
+                return;
+            }
+            if (strcasecmp(dot, ".java") == 0 || strcasecmp(dot, ".cs") == 0 ||
+                strcasecmp(dot, ".kt") == 0 || strcasecmp(dot, ".swift") == 0 ||
+                strcasecmp(dot, ".php") == 0 || strcasecmp(dot, ".zig") == 0 ||
+                strcasecmp(dot, ".dart") == 0 || strcasecmp(dot, ".scala") == 0 ||
+                strcasecmp(dot, ".scss") == 0 || strcasecmp(dot, ".less") == 0) {
+                *prefix = "// ";
+                *suffix = "";
+                return;
+            }
+            if (strcasecmp(dot, ".rb") == 0 || strcasecmp(dot, ".pl") == 0 ||
+                strcasecmp(dot, ".r") == 0 || strcasecmp(dot, ".jl") == 0 ||
+                strcasecmp(dot, ".nim") == 0) {
+                *prefix = "# ";
+                *suffix = "";
+                return;
+            }
+        }
+    }
+    if (lang == LANG_DATA) {
+        *prefix = "# ";
+        *suffix = "";
+        return;
+    }
+    if (E.lsp_active && E.lsp_cmd[0]) {
+        if (strstr(E.lsp_cmd, "pyright") || strstr(E.lsp_cmd, "pylsp") ||
+            strstr(E.lsp_cmd, "ruff") || strstr(E.lsp_cmd, "jedi") ||
+            strstr(E.lsp_cmd, "bash") || strstr(E.lsp_cmd, "fish")) {
+            *prefix = "# ";
+            *suffix = "";
+            return;
+        }
+        if (strstr(E.lsp_cmd, "lua")) {
+            *prefix = "-- ";
+            *suffix = "";
+            return;
+        }
+        if (strstr(E.lsp_cmd, "clangd") || strstr(E.lsp_cmd, "rust") ||
+            strstr(E.lsp_cmd, "gopls") || strstr(E.lsp_cmd, "typescript") ||
+            strstr(E.lsp_cmd, "vtsls") || strstr(E.lsp_cmd, "zls")) {
+            *prefix = "// ";
+            *suffix = "";
+            return;
+        }
+    }
+    *prefix = "# ";
+    *suffix = "";
+}
+
+static size_t trim_len_ws(const char *s, size_t len) {
+    while (len > 0 && (s[len - 1] == ' ' || s[len - 1] == '\t')) len--;
+    return len;
+}
+
+static void indent_lines_range(WinNode *w, size_t sr, size_t er, bool indent, int count) {
+    Buffer *b = w->buf;
+    if (b->num_lines == 0) return;
+    if (sr >= b->num_lines) sr = b->num_lines - 1;
+    if (er >= b->num_lines) er = b->num_lines - 1;
+    if (sr > er) { size_t t = sr; sr = er; er = t; }
+    if (count < 1) count = 1;
+
+    buffer_push_undo(b, w->row, w->col);
+    bool changed = false;
+    for (int rep = 0; rep < count; rep++) {
+        for (size_t r = sr; r <= er; r++) {
+            Line *l = &b->lines[r];
+            if (indent) {
+                if (l->len == 0 && sr != er) continue;
+                line_insert_bytes(l, 0, "    ", TAB_WIDTH);
+                if (r == w->row) {
+                    w->col += TAB_WIDTH;
+                    w->pref_col = w->col;
+                }
+                if (E.mode == MODE_VISUAL && r == E.vis_row) {
+                    E.vis_col += TAB_WIDTH;
+                }
+                changed = true;
+            } else {
+                size_t rem = 0;
+                if (l->len > 0 && l->data[0] == '\t') {
+                    rem = 1;
+                } else {
+                    while (rem < TAB_WIDTH && rem < l->len && l->data[rem] == ' ') rem++;
+                }
+                if (rem > 0) {
+                    line_delete_range(l, 0, rem);
+                    if (r == w->row) {
+                        w->col = (w->col >= rem) ? (w->col - rem) : 0;
+                        w->pref_col = w->col;
+                    }
+                    if (E.mode == MODE_VISUAL && r == E.vis_row) {
+                        E.vis_col = (E.vis_col >= rem) ? (E.vis_col - rem) : 0;
+                    }
+                    changed = true;
+                }
+            }
+        }
+    }
+    if (changed) {
+        b->dirty = true;
+        b->edit_seq++;
+        lsp_did_change(b);
+    }
+    clamp_cursor(w, E.mode);
+}
+
+static void toggle_comment_lines(WinNode *w, size_t sr, size_t er) {
+    Buffer *b = w->buf;
+    if (b->num_lines == 0) return;
+    if (sr >= b->num_lines) sr = b->num_lines - 1;
+    if (er >= b->num_lines) er = b->num_lines - 1;
+    if (sr > er) { size_t t = sr; sr = er; er = t; }
+
+    const char *pref = "// ";
+    const char *suff = "";
+    get_comment_syntax(b, &pref, &suff);
+
+    size_t pref_len = strlen(pref);
+    size_t suff_len = strlen(suff);
+    size_t pref_trim = trim_len_ws(pref, pref_len);
+    const char *suff_trim = suff;
+    while (*suff_trim == ' ' || *suff_trim == '\t') suff_trim++;
+    size_t suff_trim_len = strlen(suff_trim);
+
+    bool any_nonblank = false;
+    bool all_commented = true;
+    size_t min_indent = (size_t)-1;
+
+    for (size_t r = sr; r <= er; r++) {
+        Line *l = &b->lines[r];
+        size_t ind = 0;
+        while (ind < l->len && (l->data[ind] == ' ' || l->data[ind] == '\t')) ind++;
+        if (ind == l->len) continue;
+        any_nonblank = true;
+        if (ind < min_indent) min_indent = ind;
+        if (l->len - ind < pref_trim || memcmp(l->data + ind, pref_trim ? pref : "", pref_trim) != 0) {
+            all_commented = false;
+        } else if (suff_trim_len > 0) {
+            size_t tlen = trim_len_ws(l->data, l->len);
+            if (tlen < ind + pref_trim + suff_trim_len ||
+                memcmp(l->data + tlen - suff_trim_len, suff_trim, suff_trim_len) != 0) {
+                all_commented = false;
+            }
+        }
+    }
+
+    if (!any_nonblank) {
+        all_commented = false;
+        min_indent = 0;
+    }
+
+    buffer_push_undo(b, w->row, w->col);
+    for (size_t r = sr; r <= er; r++) {
+        Line *l = &b->lines[r];
+        if (all_commented) {
+            size_t ind = 0;
+            while (ind < l->len && (l->data[ind] == ' ' || l->data[ind] == '\t')) ind++;
+            if (ind == l->len) continue;
+            if (l->len - ind >= pref_len && memcmp(l->data + ind, pref, pref_len) == 0) {
+                line_delete_range(l, ind, pref_len);
+            } else if (l->len - ind >= pref_trim && memcmp(l->data + ind, pref_trim ? pref : "", pref_trim) == 0) {
+                line_delete_range(l, ind, pref_trim);
+            }
+            if (suff_trim_len > 0) {
+                size_t tlen = trim_len_ws(l->data, l->len);
+                if (tlen >= suff_len && memcmp(l->data + tlen - suff_len, suff, suff_len) == 0) {
+                    line_delete_range(l, tlen - suff_len, suff_len);
+                } else if (tlen >= suff_trim_len && memcmp(l->data + tlen - suff_trim_len, suff_trim, suff_trim_len) == 0) {
+                    line_delete_range(l, tlen - suff_trim_len, suff_trim_len);
+                }
+            }
+        } else {
+            if (any_nonblank) {
+                size_t ind = 0;
+                while (ind < l->len && (l->data[ind] == ' ' || l->data[ind] == '\t')) ind++;
+                if (ind == l->len) continue;
+            }
+            size_t ins_at = (min_indent <= l->len) ? min_indent : l->len;
+            line_insert_bytes(l, ins_at, pref, pref_len);
+            if (suff_len > 0) {
+                line_insert_bytes(l, l->len, suff, suff_len);
+            }
+        }
+    }
+    b->dirty = true;
+    b->edit_seq++;
+    lsp_did_change(b);
+    clamp_cursor(w, E.mode);
+}
+
+static bool is_man_word_char(unsigned char c) {
+    return is_word_char(c) || c == '-' || c == '.';
+}
+
+static void open_man_in_term(void) {
+    if (!E.cur_win || !E.cur_win->buf) return;
+    WinNode *w = E.cur_win;
+    Line *l = &w->buf->lines[w->row];
+    if (l->len == 0) {
+        set_status(true, "No word under cursor");
+        return;
+    }
+    size_t col = (w->col < l->len) ? w->col : l->len - 1;
+    if (!is_man_word_char((unsigned char)l->data[col])) {
+        set_status(true, "No word under cursor");
+        return;
+    }
+    size_t s = col;
+    while (s > 0 && is_man_word_char((unsigned char)l->data[s - 1])) s--;
+    size_t e = col + 1;
+    while (e < l->len && is_man_word_char((unsigned char)l->data[e])) e++;
+    size_t wlen = e - s;
+    if (wlen == 0 || wlen >= 128) {
+        set_status(true, "No word under cursor");
+        return;
+    }
+    char word[128];
+    memcpy(word, l->data + s, wlen);
+    word[wlen] = '\0';
+
+    if (!E.term_open) term_toggle_right();
+    if (!E.term_open || E.term_fd < 0) return;
+    E.term_focused = true;
+    E.tree_focused = false;
+    char cmd[160];
+    int n = snprintf(cmd, sizeof(cmd), "man %s\n", word);
+    if (n > 0) {
+        ssize_t r = write(E.term_fd, cmd, (size_t)n);
+        (void)r;
+    }
+}
+
+static void process_normal_or_visual_key(int key) {
+    WinNode *w = E.cur_win;
+    Buffer *b = w->buf;
+
+    if (E.mode == MODE_VISUAL || E.mode == MODE_VISUAL_LINE || E.mode == MODE_VISUAL_BLOCK) {
+        b->has_last_vis = true;
+        b->last_vis_mode = E.mode;
+        b->last_vis_anchor_row = E.vis_row;
+        b->last_vis_anchor_col = E.vis_col;
+        b->last_vis_cur_row = w->row;
+        b->last_vis_cur_col = w->col;
+    }
+
+    if (E.space_seq != 0) {
+        int sp = E.space_seq;
+        bool is_vis_mode = (E.mode == MODE_VISUAL || E.mode == MODE_VISUAL_LINE || E.mode == MODE_VISUAL_BLOCK);
+        if (E.mode != MODE_NORMAL && !is_vis_mode) {
+            E.space_seq = 0;
+        } else if (key == KEY_ESC || key == KEY_CTRL_C) {
+            clear_pending();
+            return;
+        } else if (sp == 1) {
+            if (key == BIND_SPC_TAB_OR_HELP) {
+                int nb = read_byte_timeout(220);
+                if (nb == BIND_SPC_HELP_SECOND) {
+                    clear_pending();
+                    E.help_open = true;
+                    E.help_off = 0;
+                    E.help_search_active = false;
+                    E.help_query[0] = '\0';
+                    E.help_qlen = 0;
+                    E.help_has_match = false;
+                    return;
+                }
+                clear_pending();
+                tab_create();
+                return;
+            }
+            if (key == BIND_SPC_TAB_NEXT) {
+                clear_pending();
+                tab_next();
+                return;
+            }
+            if (key == BIND_SPC_TAB_PREV) {
+                clear_pending();
+                tab_prev();
+                return;
+            }
+            if (key >= '1' && key <= '9') {
+                clear_pending();
+                int idx = key - '1';
+                if (idx < E.num_tabs) tab_switch(idx);
+                return;
+            }
+            if (key == BIND_SPC_WIN_LEFT || key == BIND_SPC_WIN_DOWN || key == BIND_SPC_WIN_UP || key == BIND_SPC_WIN_RIGHT) {
+                clear_pending();
+                win_move_dir((char)key);
+                return;
+            }
+            if (key == BIND_SPC_WIN_CLOSE) {
+                clear_pending();
+                win_close_current(false);
+                return;
+            }
+            if (key == BIND_SPC_SPLIT_V) {
+                clear_pending();
+                win_split(SPLIT_V, NULL);
+                return;
+            }
+            if (key == BIND_SPC_SPLIT_H) {
+                clear_pending();
+                win_split(SPLIT_H, NULL);
+                return;
+            }
+            if (key == BIND_SPC_MARK_ADD) {
+                clear_pending();
+                if (is_vis_mode) mc_add_marks_from_visual(w, false);
+                else mc_add_mark(b, w->row, w->col);
+                return;
+            }
+            if (key == BIND_SPC_MULTICURSOR) {
+                clear_pending();
+                if (is_vis_mode) mc_add_marks_from_visual(w, true);
+                else mc_toggle(w);
+                return;
+            }
+            if (key == BIND_SPC_MARKS_CLEAR) {
+                clear_pending();
+                size_t old_cnt = b->num_mc_marks;
+                mc_clear_marks(b);
+                set_status(false, "Cleared %zu MC mark%s", old_cnt, old_cnt == 1 ? "" : "s");
+                return;
+            }
+            E.space_seq = 0;
+        } else if (sp == 2) {
+            E.space_seq = 0;
+            if (key == BIND_SPC_HELP_SECOND) {
+                clear_pending();
+                E.help_open = true;
+                E.help_off = 0;
+                E.help_search_active = false;
+                E.help_query[0] = '\0';
+                E.help_qlen = 0;
+                E.help_has_match = false;
+                return;
+            }
+        }
+    }
+
+    if (E.motion_prefix != 0) {
+        int mp = E.motion_prefix;
+        E.motion_prefix = 0;
+
+        if (key == KEY_ESC || key == KEY_CTRL_C) {
+            clear_pending();
+            return;
+        }
+
+        if (mp == 'f' || mp == 'F') {
+            if (key >= 32 && key < 256) {
+                int eff = (E.has_count1 ? E.count1 : 1) * (E.has_count2 ? E.count2 : 1);
+                if (E.mc_active && E.mode == MODE_NORMAL && b->num_mc_marks > 0) {
+                    if (E.op_char) {
+                        buffer_push_undo(b, w->row, w->col);
+                        mc_charwise_op_motion(b, E.op_char, mp, key, eff, mp == 'f');
+                        lsp_did_change(b);
+                    } else {
+                        mc_move_all_ex(b, mp, key, eff, MODE_NORMAL);
+                    }
+                    mc_sync_primary(w);
+                    clear_pending();
+                    return;
+                }
+                size_t sr = w->row, sc = w->col;
+                for (int i = 0; i < eff; i++) {
+                    move_find_char(w, key, mp == 'f');
+                }
+                bool moved = (w->col != sc);
+                if (E.op_char && moved) {
+                    apply_op_motion(w, E.op_char, sr, sc, false, (mp == 'f'), moved);
+                }
+            }
+            clear_pending();
+            return;
+        }
+
+        if (mp == '[' || mp == ']') {
+            if (key == mp) {
+                size_t sr = w->row, sc = w->col;
+                if (mp == '[') {
+                    w->row = 0;
+                    w->col = 0;
+                } else if (w->row + 1 >= b->num_lines) {
+                    w->col = max_col_for_mode(&b->lines[w->row], E.mode);
+                } else {
+                    w->row = b->num_lines - 1;
+                    w->col = 0;
+                }
+                w->pref_col = w->col;
+                clamp_cursor(w, E.mode);
+                if (E.op_char) {
+                    apply_op_motion(w, E.op_char, sr, sc, true, true, true);
+                }
+            }
+            clear_pending();
+            return;
+        }
+
+        if (mp == BIND_PREFIX_G) {
+            if (key == BIND_G_TOP) {
+                bool has_cnt = E.has_count1 || E.has_count2;
+                int cnt = E.has_count2 ? E.count2 : (E.has_count1 ? E.count1 : 1);
+                size_t target = (has_cnt && cnt >= 1) ? (size_t)(cnt - 1) : 0;
+                if (target >= b->num_lines) target = b->num_lines - 1;
+                size_t sr = w->row, sc = w->col;
+                w->row = target;
+                w->col = 0;
+                w->pref_col = 0;
+                clamp_cursor(w, E.mode);
+                if (E.op_char) {
+                    apply_op_motion(w, E.op_char, sr, sc, true, true, true);
+                }
+            } else if (key == BIND_G_RESELECT_VIS) {
+                if (b->has_last_vis && b->num_lines > 0) {
+                    size_t ar = b->last_vis_anchor_row;
+                    size_t ac = b->last_vis_anchor_col;
+                    size_t cr = b->last_vis_cur_row;
+                    size_t cc = b->last_vis_cur_col;
+                    if (ar >= b->num_lines) ar = b->num_lines - 1;
+                    if (cr >= b->num_lines) cr = b->num_lines - 1;
+                    if (ac > b->lines[ar].len) ac = b->lines[ar].len;
+                    if (cc > b->lines[cr].len) cc = b->lines[cr].len;
+                    E.vis_row = ar;
+                    E.vis_col = ac;
+                    w->row = cr;
+                    w->col = cc;
+                    w->pref_col = cc;
+                    E.mode = b->last_vis_mode;
+                    clamp_cursor(w, E.mode);
+                }
+            } else if (key == BIND_G_COMMENT) {
+                if (E.mc_active && b->num_mc_marks > 0) {
+                    buffer_push_undo(b, w->row, w->col);
+                    if (E.mode == MODE_NORMAL) mc_toggle_comment(b);
+                    else mc_visual_op(b, 'C');
+                    mc_sync_primary(w);
+                    lsp_did_change(b);
+                    clear_pending();
+                    return;
+                }
+                if (E.mode == MODE_VISUAL_LINE) {
+                    size_t sr, er;
+                    visual_line_bounds(&sr, &er);
+                    E.mode = MODE_NORMAL;
+                    toggle_comment_lines(w, sr, er);
+                } else if (E.mode == MODE_VISUAL) {
+                    size_t sr, sc, er, ec;
+                    visual_char_bounds(&sr, &sc, &er, &ec);
+                    E.mode = MODE_NORMAL;
+                    toggle_comment_lines(w, sr, er);
+                } else if (E.mode == MODE_VISUAL_BLOCK) {
+                    size_t sr, er, svc, evc;
+                    visual_block_bounds(&sr, &er, &svc, &evc);
+                    E.mode = MODE_NORMAL;
+                    toggle_comment_lines(w, sr, er);
+                } else {
+                    int eff = (E.has_count1 ? E.count1 : 1) * (E.has_count2 ? E.count2 : 1);
+                    size_t sr = w->row;
+                    size_t er = sr + (size_t)(eff > 0 ? eff - 1 : 0);
+                    if (er >= b->num_lines) er = b->num_lines - 1;
+                    toggle_comment_lines(w, sr, er);
+                }
+            }
+            clear_pending();
+            return;
+        }
+
+        if (mp == KEY_CTRL_W) {
+            clear_pending();
+            switch (key) {
+                case 's':
+                case CTRL_KEY('s'):
+                    win_split(SPLIT_H, NULL);
+                    break;
+                case BIND_MODE_VISUAL:
+                case CTRL_KEY('v'):
+                    win_split(SPLIT_V, NULL);
+                    break;
+                case BIND_WORD_FWD:
+                case KEY_CTRL_W:
+                    win_cycle_next();
+                    break;
+                case KEY_ARROW_LEFT:
+                    win_move_dir('h');
+                    break;
+                case 'j':
+                case KEY_CTRL_J:
+                case KEY_ARROW_DOWN:
+                    win_move_dir('j');
+                    break;
+                case 'k':
+                case KEY_CTRL_K:
+                case KEY_ARROW_UP:
+                    win_move_dir('k');
+                    break;
+                case 'l':
+                case KEY_CTRL_L:
+                case KEY_ARROW_RIGHT:
+                    win_move_dir('l');
+                    break;
+                case 'q':
+                case 'c':
+                    win_close_current(false);
+                    break;
+            }
+            return;
+        }
+    }
+
+    E.status_msg[0] = '\0';
+
+    if (key >= '1' && key <= '9') {
+        if (E.op_char == 0) {
+            E.has_count1 = true;
+            if (E.count1 < 100000) E.count1 = E.count1 * 10 + (key - '0');
+        } else {
+            E.has_count2 = true;
+            if (E.count2 < 100000) E.count2 = E.count2 * 10 + (key - '0');
+        }
+        return;
+    }
+    if (key == '0' && ((E.op_char == 0 && E.has_count1) || (E.op_char != 0 && E.has_count2))) {
+        if (E.op_char == 0) {
+            if (E.count1 < 100000) E.count1 = E.count1 * 10;
+        } else {
+            if (E.count2 < 100000) E.count2 = E.count2 * 10;
+        }
+        return;
+    }
+
+    int eff_count = (E.has_count1 ? E.count1 : 1) * (E.has_count2 ? E.count2 : 1);
+
+    if (E.mode == MODE_VISUAL || E.mode == MODE_VISUAL_LINE || E.mode == MODE_VISUAL_BLOCK) {
+        if (E.mc_active && b->num_mc_marks > 0 && E.motion_prefix == 0) {
+            if (key == BIND_VIS_DEL || key == BIND_VIS_DEL_ALT) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_visual_op(b, 'd');
+                mc_sync_primary(w);
+                lsp_did_change(b);
+                return;
+            }
+            if (key == BIND_VIS_CHANGE || key == BIND_VIS_SUB) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_visual_op(b, 'c');
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_VIS_YANK) {
+                clear_pending();
+                mc_visual_op(b, 'y');
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_VIS_CASE) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_visual_op(b, 'z');
+                mc_sync_primary(w);
+                lsp_did_change(b);
+                return;
+            }
+            if (key == BIND_INDENT || key == BIND_UNINDENT) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_visual_op(b, key);
+                mc_sync_primary(w);
+                lsp_did_change(b);
+                return;
+            }
+            if (E.mode == MODE_VISUAL_BLOCK && (key == BIND_MODE_INSERT_BOL || key == BIND_MODE_APPEND_EOL)) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                for (size_t i = 0; i < b->num_mc_marks; i++) {
+                    size_t sr = 0, er = 0, svc = 0, evc = 0;
+                    mc_mark_block_bounds(b, &b->mc_marks[i], &sr, &er, &svc, &evc);
+                    b->mc_marks[i].row = sr;
+                    if (key == BIND_MODE_INSERT_BOL) {
+                        b->mc_marks[i].col = line_vcol_insert_pos(&b->lines[sr], svc, NULL);
+                    } else {
+                        size_t bs = 0, be = 0;
+                        line_vcol_span(&b->lines[sr], svc, evc, &bs, &be);
+                        b->mc_marks[i].col = (be > bs) ? be : line_vcol_insert_pos(&b->lines[sr], evc + 1, NULL);
+                    }
+                }
+                E.mode = MODE_INSERT;
+                mc_clamp_and_dedup(b, MODE_INSERT);
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_MOVE_LEFT || key == KEY_ARROW_LEFT) {
+                mc_move_all_ex(b, 'h', 0, eff_count, E.mode); mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_MOVE_DOWN || key == KEY_ARROW_DOWN) {
+                mc_move_all_ex(b, 'j', 0, eff_count, E.mode); mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_MOVE_UP || key == KEY_ARROW_UP) {
+                mc_move_all_ex(b, 'k', 0, eff_count, E.mode); mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_MOVE_RIGHT || key == KEY_ARROW_RIGHT) {
+                mc_move_all_ex(b, 'l', 0, eff_count, E.mode); mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_WORD_FWD || key == KEY_CTRL_ARROW_RIGHT) {
+                mc_move_all_ex(b, 'w', 0, eff_count, E.mode); mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_WORD_BACK || key == KEY_CTRL_ARROW_LEFT) {
+                mc_move_all_ex(b, 'b', 0, eff_count, E.mode); mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_WORD_END) {
+                mc_move_all_ex(b, 'e', 0, eff_count, E.mode); mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_LINE_START || key == BIND_LINE_START_TAB || key == KEY_HOME) {
+                mc_move_all_ex(b, '0', 0, 1, E.mode); mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_FIRST_NONBLANK || key == BIND_FIRST_NONBLANK_ALT) {
+                mc_move_all_ex(b, '^', 0, 1, E.mode); mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_LINE_END || key == BIND_LINE_END_ALT || key == KEY_END) {
+                mc_move_all_ex(b, '$', 0, 1, E.mode); mc_sync_primary(w); clear_pending(); return;
+            }
+        }
+        if (key == BIND_VIS_MOVE_LINES_DOWN) {
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            visual_move_lines(1);
+            return;
+        }
+        if (key == BIND_VIS_MOVE_LINES_UP) {
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            visual_move_lines(-1);
+            return;
+        }
+        if (key == BIND_VIS_DEL || key == BIND_VIS_DEL_ALT) {
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            visual_delete_selection();
+            return;
+        }
+        if (key == BIND_VIS_CHANGE || key == BIND_VIS_SUB) {
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            if (E.mode == MODE_VISUAL_LINE) {
+                size_t sr_l, er_l;
+                visual_line_bounds(&sr_l, &er_l);
+                change_lines_keep_indent(w, sr_l, er_l);
+            } else if (E.mode == MODE_VISUAL) {
+                size_t sr_c, sc_c, er_c, ec_c;
+                visual_char_bounds(&sr_c, &sc_c, &er_c, &ec_c);
+                Line *l = &b->lines[sr_c];
+                size_t end_c = (ec_c < l->len) ? utf8_next(l->data, l->len, ec_c) : l->len;
+                if (sr_c == er_c && sc_c == 0 && end_c >= l->len) {
+                    change_lines_keep_indent(w, sr_c, er_c);
+                } else {
+                    visual_delete_selection();
+                    E.mode = MODE_INSERT;
+                }
+            } else {
+                visual_delete_selection();
+                E.mode = MODE_INSERT;
+            }
+            return;
+        }
+        if (key == BIND_VIS_YANK) {
+            clear_pending();
+            visual_yank_selection();
+            return;
+        }
+        if (key == BIND_VIS_CASE) {
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            visual_toggle_case();
+            return;
+        }
+        if (key == BIND_VIS_PASTE || key == BIND_VIS_PASTE_ALT) {
+            clear_pending();
+            visual_paste_replace(eff_count);
+            return;
+        }
+    }
+
+    if (E.op_char != 0 && key == E.op_char) {
+        int op = E.op_char;
+        if (E.mc_active && E.mode == MODE_NORMAL && b->num_mc_marks > 0) {
+            clear_pending();
+            if (op == 'd' || op == 'c') buffer_push_undo(b, w->row, w->col);
+            mc_linewise_op(b, op, eff_count);
+            mc_sync_primary(w);
+            if (op == 'd' || op == 'c') lsp_did_change(b);
+            return;
+        }
+        size_t sr = w->row;
+        size_t er = sr + (size_t)eff_count - 1;
+        if (er >= b->num_lines) er = b->num_lines - 1;
+        clear_pending();
+        if (op == 'y') {
+            yank_lines_range(b, sr, er);
+            set_status(false, "%zu line%s yanked", er - sr + 1, (er == sr) ? "" : "s");
+        } else if (op == 'd') {
+            buffer_push_undo(b, w->row, w->col);
+            delete_lines_range(w, sr, er);
+        } else if (op == 'c') {
+            buffer_push_undo(b, w->row, w->col);
+            change_lines_keep_indent(w, sr, er);
+        }
+        return;
+    }
+
+    size_t sr = w->row, sc = w->col;
+
+    if (E.mc_active && E.mode == MODE_NORMAL && E.motion_prefix == 0 && b->num_mc_marks > 0) {
+        if (E.op_char != 0) {
+            int op = E.op_char;
+            if (key == KEY_ESC || key == KEY_CTRL_C) {
+                clear_pending();
+                return;
+            }
+            if (key == BIND_FIND_CHAR_FWD || key == BIND_FIND_CHAR_BWD || key == BIND_PREFIX_G ||
+                key == BIND_SECTION_PREV || key == BIND_SECTION_NEXT) {
+                E.motion_prefix = key;
+                return;
+            }
+            int mkind = 0;
+            bool inclusive = false;
+            bool linewise = false;
+            if (key == BIND_MOVE_LEFT || key == KEY_ARROW_LEFT) mkind = 'h';
+            else if (key == BIND_MOVE_RIGHT || key == KEY_ARROW_RIGHT) mkind = 'l';
+            else if (key == BIND_MOVE_DOWN || key == KEY_ARROW_DOWN) { mkind = 'j'; linewise = true; }
+            else if (key == BIND_MOVE_UP || key == KEY_ARROW_UP) { mkind = 'k'; linewise = true; }
+            else if (key == BIND_WORD_FWD || key == KEY_CTRL_ARROW_RIGHT) mkind = 'w';
+            else if (key == BIND_BIGWORD_FWD) mkind = 'W';
+            else if (key == BIND_WORD_BACK || key == KEY_CTRL_ARROW_LEFT) mkind = 'b';
+            else if (key == BIND_BIGWORD_BACK || key == BIND_BIGWORD_BACK_ALT) mkind = 'B';
+            else if (key == BIND_WORD_END) { mkind = 'e'; inclusive = true; }
+            else if (key == BIND_BIGWORD_END || key == BIND_BIGWORD_END_ALT) { mkind = 'E'; inclusive = true; }
+            else if (key == BIND_LINE_START || key == BIND_LINE_START_TAB || key == KEY_HOME) mkind = '0';
+            else if (key == BIND_FIRST_NONBLANK || key == BIND_FIRST_NONBLANK_ALT) mkind = '^';
+            else if (key == BIND_LINE_END || key == BIND_LINE_END_ALT || key == KEY_END) { mkind = '$'; inclusive = true; }
+            else if (key == BIND_PARA_NEXT) { mkind = '}'; linewise = true; }
+            else if (key == BIND_PARA_PREV) { mkind = '{'; linewise = true; }
+            else if (key == BIND_GOTO_EOF) { mkind = 'G'; linewise = true; }
+            if (mkind) {
+                clear_pending();
+                if (op == 'd' || op == 'c') buffer_push_undo(b, w->row, w->col);
+                if (linewise) {
+                    mc_linewise_op(b, op, (mkind == 'j' || mkind == 'k') ? (eff_count + 1) : 1);
+                } else {
+                    mc_charwise_op_motion(b, op, mkind, 0, eff_count, inclusive);
+                }
+                mc_sync_primary(w);
+                if (op == 'd' || op == 'c') lsp_did_change(b);
+                return;
+            }
+        } else {
+            if (key == BIND_MOVE_LEFT || key == KEY_ARROW_LEFT) {
+                mc_move_all_ex(b, 'h', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_MOVE_DOWN || key == KEY_ARROW_DOWN) {
+                mc_move_all_ex(b, 'j', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_MOVE_UP || key == KEY_ARROW_UP) {
+                mc_move_all_ex(b, 'k', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_MOVE_RIGHT || key == KEY_ARROW_RIGHT) {
+                mc_move_all_ex(b, 'l', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_LINE_START || key == BIND_LINE_START_TAB || key == KEY_HOME) {
+                mc_move_all_ex(b, '0', 0, 1, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_FIRST_NONBLANK || key == BIND_FIRST_NONBLANK_ALT) {
+                mc_move_all_ex(b, '^', 0, 1, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_LINE_END || key == BIND_LINE_END_ALT || key == KEY_END) {
+                mc_move_all_ex(b, '$', 0, 1, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_WORD_FWD || key == KEY_CTRL_ARROW_RIGHT) {
+                mc_move_all_ex(b, 'w', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_BIGWORD_FWD) {
+                mc_move_all_ex(b, 'W', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_WORD_BACK || key == KEY_CTRL_ARROW_LEFT) {
+                mc_move_all_ex(b, 'b', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_BIGWORD_BACK || key == BIND_BIGWORD_BACK_ALT) {
+                mc_move_all_ex(b, 'B', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_WORD_END) {
+                mc_move_all_ex(b, 'e', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_BIGWORD_END || key == BIND_BIGWORD_END_ALT) {
+                mc_move_all_ex(b, 'E', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_PARA_NEXT) {
+                mc_move_all_ex(b, '}', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_PARA_PREV) {
+                mc_move_all_ex(b, '{', 0, eff_count, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_GOTO_EOF) {
+                int arg = (E.has_count1 || E.has_count2) ? eff_count : 0;
+                mc_move_all_ex(b, 'G', arg, 1, MODE_NORMAL);
+                mc_sync_primary(w); clear_pending(); return;
+            }
+            if (key == BIND_MODE_INSERT) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_clamp_and_dedup(b, MODE_INSERT);
+                E.mode = MODE_INSERT;
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_MODE_APPEND) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                for (size_t i = 0; i < b->num_mc_marks; i++) {
+                    if (b->mc_marks[i].row < b->num_lines) {
+                        Line *l = &b->lines[b->mc_marks[i].row];
+                        if (l->len > 0 && b->mc_marks[i].col < l->len) {
+                            b->mc_marks[i].col = utf8_next(l->data, l->len, b->mc_marks[i].col);
+                        }
+                    }
+                }
+                mc_clamp_and_dedup(b, MODE_INSERT);
+                E.mode = MODE_INSERT;
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_MODE_INSERT_BOL) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_move_all_ex(b, '^', 0, 1, MODE_INSERT);
+                E.mode = MODE_INSERT;
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_MODE_APPEND_EOL) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_move_all_ex(b, '$', 0, 1, MODE_INSERT);
+                E.mode = MODE_INSERT;
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_OPEN_BELOW) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_open_line(b, true, true, true);
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_OPEN_ABOVE) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_open_line(b, false, true, true);
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_OPEN_BELOW_NORMAL) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_open_line(b, true, false, false);
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == KEY_ENTER || key == BIND_OPEN_ABOVE_NORMAL) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_open_line(b, false, false, false);
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_DEL_CHAR) {
+                buffer_push_undo(b, w->row, w->col);
+                for (int i = 0; i < eff_count; i++) mc_delete_forward(b);
+                mc_clamp_and_dedup(b, MODE_NORMAL);
+                mc_sync_primary(w);
+                lsp_did_change(b);
+                clear_pending();
+                return;
+            }
+            if (key == BIND_SUB_CHAR) {
+                buffer_push_undo(b, w->row, w->col);
+                for (int i = 0; i < eff_count; i++) mc_delete_forward(b);
+                E.mode = MODE_INSERT;
+                mc_clamp_and_dedup(b, MODE_INSERT);
+                mc_sync_primary(w);
+                clear_pending();
+                return;
+            }
+            if (key == BIND_SUB_LINE) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_clear_line_content(b, true);
+                mc_sync_primary(w);
+                lsp_did_change(b);
+                return;
+            }
+            if (key == BIND_DEL_LINE_CONTENT) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_clear_line_content(b, false);
+                mc_sync_primary(w);
+                lsp_did_change(b);
+                return;
+            }
+            if (key == BIND_TOGGLE_CASE) {
+                buffer_push_undo(b, w->row, w->col);
+                mc_toggle_case(b, eff_count);
+                mc_sync_primary(w);
+                lsp_did_change(b);
+                clear_pending();
+                return;
+            }
+            if (key == BIND_YANK_LINE) {
+                mc_linewise_op(b, 'y', eff_count);
+                clear_pending();
+                return;
+            }
+            if (key == BIND_PASTE_AFTER) {
+                sync_yank_from_clipboard();
+                if (E.yank_buf) buffer_push_undo(b, w->row, w->col);
+                mc_paste(b, false, eff_count);
+                mc_sync_primary(w);
+                lsp_did_change(b);
+                clear_pending();
+                return;
+            }
+            if (key == BIND_PASTE_BEFORE) {
+                sync_yank_from_clipboard();
+                if (E.yank_buf) buffer_push_undo(b, w->row, w->col);
+                mc_paste(b, true, eff_count);
+                mc_sync_primary(w);
+                lsp_did_change(b);
+                clear_pending();
+                return;
+            }
+            if (key == BIND_INDENT || key == BIND_UNINDENT) {
+                buffer_push_undo(b, w->row, w->col);
+                mc_indent_lines(b, key == BIND_INDENT, eff_count);
+                mc_sync_primary(w);
+                lsp_did_change(b);
+                clear_pending();
+                return;
+            }
+            if (key == BIND_DEL_WORD_BACK) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_delete_word_back(b);
+                mc_clamp_and_dedup(b, MODE_NORMAL);
+                mc_sync_primary(w);
+                return;
+            }
+            if (key == BIND_DEL_WORD_FWD) {
+                clear_pending();
+                buffer_push_undo(b, w->row, w->col);
+                mc_delete_word_forward(b);
+                mc_clamp_and_dedup(b, MODE_NORMAL);
+                mc_sync_primary(w);
+                return;
+            }
+        }
+    }
+
+    switch (key) {
+        case BIND_COPY_FILE:
+            clear_pending();
+            yank_entire_file(b);
+            break;
+        case BIND_LEADER:
+            if (E.mode == MODE_NORMAL || E.mode == MODE_VISUAL ||
+                E.mode == MODE_VISUAL_LINE || E.mode == MODE_VISUAL_BLOCK) {
+                clear_pending();
+                E.space_seq = 1;
+            }
+            break;
+        case BIND_MODE_NORMAL:
+            clear_pending();
+            E.search_hl_active = false;
+            E.search_in_vis = false;
+            E.mode = MODE_NORMAL;
+            clamp_cursor(w, MODE_NORMAL);
+            break;
+
+        case KEY_CTRL_ARROW_LEFT:
+            for (int i = 0; i < eff_count; i++) move_word_back(w, false);
+            apply_op_motion(w, E.op_char, sr, sc, false, false, (w->row != sr || w->col != sc));
+            clear_pending();
+            break;
+        case KEY_CTRL_ARROW_RIGHT:
+            for (int i = 0; i < eff_count; i++) {
+                bool op_last = (E.op_char != 0 && i == eff_count - 1);
+                move_word_forward(w, false, op_last);
+            }
+            apply_op_motion(w, E.op_char, sr, sc, false, false, (w->row != sr || w->col != sc));
+            clear_pending();
+            break;
+        case BIND_MOVE_LEFT:
+        case KEY_ARROW_LEFT:
+            for (int i = 0; i < eff_count; i++) move_left(w, E.mode);
+            apply_op_motion(w, E.op_char, sr, sc, false, false, (w->row != sr || w->col != sc));
+            clear_pending();
+            break;
+        case BIND_MOVE_DOWN:
+        case KEY_ARROW_DOWN:
+            for (int i = 0; i < eff_count; i++) move_down(w, E.mode);
+            apply_op_motion(w, E.op_char, sr, sc, true, true, true);
+            clear_pending();
+            break;
+        case BIND_MOVE_UP:
+        case KEY_ARROW_UP:
+            for (int i = 0; i < eff_count; i++) move_up(w, E.mode);
+            apply_op_motion(w, E.op_char, sr, sc, true, true, true);
+            clear_pending();
+            break;
+        case BIND_MOVE_RIGHT:
+        case KEY_ARROW_RIGHT:
+            for (int i = 0; i < eff_count; i++) move_right(w, E.mode);
+            if (E.op_char && w->row == sr && w->col == sc && b->lines[w->row].len > 0) {
+                apply_op_motion(w, E.op_char, sr, sc, false, true, true);
+            } else {
+                apply_op_motion(w, E.op_char, sr, sc, false, false, (w->row != sr || w->col != sc));
+            }
+            clear_pending();
+            break;
+        case BIND_LINE_START:
+        case BIND_LINE_START_TAB:
+        case KEY_HOME:
+            w->col = 0;
+            w->pref_col = 0;
+            apply_op_motion(w, E.op_char, sr, sc, false, false, (w->col != sc));
+            clear_pending();
+            break;
+        case BIND_FIRST_NONBLANK_ALT:
+        case BIND_FIRST_NONBLANK: {
+            Line *l = &b->lines[w->row];
+            size_t c = 0;
+            while (c < l->len && isspace((unsigned char)l->data[c])) c++;
+            if (c >= l->len && l->len > 0) c = utf8_prev(l->data, l->len);
+            w->col = c;
+            w->pref_col = c;
+            apply_op_motion(w, E.op_char, sr, sc, false, false, (w->col != sc));
+            clear_pending();
+            break;
+        }
+        case BIND_LINE_END:
+        case BIND_LINE_END_ALT:
+        case KEY_END:
+            if (eff_count > 1) {
+                for (int i = 1; i < eff_count; i++) move_down(w, E.mode);
+            }
+            w->col = max_col_for_mode(&b->lines[w->row], E.mode);
+            w->pref_col = w->col;
+            apply_op_motion(w, E.op_char, sr, sc, false, true, true);
+            clear_pending();
+            break;
+        case BIND_GOTO_EOF: {
+            bool has_cnt = E.has_count1 || E.has_count2;
+            int cnt = E.has_count2 ? E.count2 : (E.has_count1 ? E.count1 : 0);
+            size_t target = (has_cnt && cnt >= 1) ? (size_t)(cnt - 1) : (b->num_lines - 1);
+            if (target >= b->num_lines) target = b->num_lines - 1;
+            if (!has_cnt && w->row + 1 >= b->num_lines) {
+                w->col = max_col_for_mode(&b->lines[w->row], E.mode);
+            } else {
+                w->row = target;
+                w->col = 0;
+            }
+            w->pref_col = w->col;
+            clamp_cursor(w, E.mode);
+            apply_op_motion(w, E.op_char, sr, sc, true, true, true);
+            clear_pending();
+            break;
+        }
+        case BIND_PREFIX_G:
+            E.motion_prefix = BIND_PREFIX_G;
+            break;
+        case 'H':
+            if (w->row == 0 && w->row_off == 0) {
+                w->col = 0;
+                w->pref_col = 0;
+            } else {
+                w->row = w->row_off;
+            }
+            clamp_cursor(w, E.mode);
+            apply_op_motion(w, E.op_char, sr, sc, true, true, true);
+            clear_pending();
+            break;
+        case BIND_SCREEN_MID: {
+            int text_rows = w->height - 1;
+            size_t mid = w->row_off + (size_t)(text_rows / 2);
+            if (mid >= b->num_lines) mid = b->num_lines - 1;
+            w->row = mid;
+            clamp_cursor(w, E.mode);
+            apply_op_motion(w, E.op_char, sr, sc, true, true, true);
+            clear_pending();
+            break;
+        }
+        case BIND_SCREEN_BOT: {
+            int text_rows = w->height - 1;
+            size_t bot = w->row_off + (size_t)(text_rows > 0 ? text_rows - 1 : 0);
+            if (bot >= b->num_lines) bot = b->num_lines - 1;
+            if (bot + 1 >= b->num_lines && w->row == bot) {
+                w->col = max_col_for_mode(&b->lines[w->row], E.mode);
+                w->pref_col = w->col;
+            } else {
+                w->row = bot;
+            }
+            clamp_cursor(w, E.mode);
+            apply_op_motion(w, E.op_char, sr, sc, true, true, true);
+            clear_pending();
+            break;
+        }
+        case KEY_PAGE_UP:
+        case BIND_PAGE_UP:
+            for (int i = 0; i < (w->height - 2) * eff_count; i++) move_up(w, E.mode);
+            clear_pending();
+            break;
+        case KEY_PAGE_DOWN:
+        case BIND_PAGE_DOWN:
+            for (int i = 0; i < (w->height - 2) * eff_count; i++) move_down(w, E.mode);
+            clear_pending();
+            break;
+        case BIND_SCROLL_DOWN: {
+            int step = eff_count;
+            bool scrolled = false;
+            while (step-- > 0 && w->row_off + 1 < b->num_lines) {
+                w->row_off++;
+                scrolled = true;
+                if (w->row < w->row_off) {
+                    w->row = w->row_off;
+                    clamp_cursor(w, E.mode);
+                }
+            }
+            if (!scrolled && w->row + 1 >= b->num_lines) {
+                w->col = max_col_for_mode(&b->lines[w->row], E.mode);
+                w->pref_col = w->col;
+            }
+            clear_pending();
+            break;
+        }
+        case BIND_SCROLL_UP:
+            if (w->row_off == 0 && w->row == 0) {
+                w->col = 0;
+                w->pref_col = 0;
+            } else {
+                scroll_win_up(w, eff_count);
+            }
+            clear_pending();
+            break;
+
+        case 'w':
+            for (int i = 0; i < eff_count; i++) {
+                bool op_last = (E.op_char != 0 && i == eff_count - 1);
+                move_word_forward(w, false, op_last);
+            }
+            apply_op_motion(w, E.op_char, sr, sc, false, false, (w->row != sr || w->col != sc));
+            clear_pending();
+            break;
+        case BIND_BIGWORD_FWD:
+            for (int i = 0; i < eff_count; i++) {
+                bool op_last = (E.op_char != 0 && i == eff_count - 1);
+                move_word_forward(w, true, op_last);
+            }
+            apply_op_motion(w, E.op_char, sr, sc, false, false, (w->row != sr || w->col != sc));
+            clear_pending();
+            break;
+        case BIND_WORD_END:
+            for (int i = 0; i < eff_count; i++) move_word_end(w, false);
+            apply_op_motion(w, E.op_char, sr, sc, false, true, true);
+            clear_pending();
+            break;
+        case BIND_BIGWORD_END:
+        case BIND_BIGWORD_END_ALT:
+            for (int i = 0; i < eff_count; i++) move_word_end(w, true);
+            apply_op_motion(w, E.op_char, sr, sc, false, true, true);
+            clear_pending();
+            break;
+        case BIND_WORD_BACK:
+            for (int i = 0; i < eff_count; i++) move_word_back(w, false);
+            apply_op_motion(w, E.op_char, sr, sc, false, false, (w->row != sr || w->col != sc));
+            clear_pending();
+            break;
+        case BIND_BIGWORD_BACK:
+        case BIND_BIGWORD_BACK_ALT:
+            for (int i = 0; i < eff_count; i++) move_word_back(w, true);
+            apply_op_motion(w, E.op_char, sr, sc, false, false, (w->row != sr || w->col != sc));
+            clear_pending();
+            break;
+
+        case BIND_FIND_CHAR_FWD:
+        case BIND_FIND_CHAR_BWD:
+            E.motion_prefix = key;
+            break;
+
+        case 'v':
+            clear_pending();
+            if (E.mode == MODE_VISUAL) {
+                E.mode = MODE_NORMAL;
+            } else {
+                if (E.mode == MODE_NORMAL) {
+                    E.vis_row = w->row;
+                    E.vis_col = w->col;
+                    if (E.mc_active) mc_snapshot_vis_anchors(b);
+                }
+                E.mode = MODE_VISUAL;
+            }
+            break;
+        case BIND_MODE_VISUAL_LINE:
+            clear_pending();
+            if (E.mode == MODE_VISUAL_LINE) {
+                E.mode = MODE_NORMAL;
+            } else {
+                if (E.mode == MODE_NORMAL) {
+                    E.vis_row = w->row;
+                    E.vis_col = w->col;
+                    if (E.mc_active) mc_snapshot_vis_anchors(b);
+                }
+                E.mode = MODE_VISUAL_LINE;
+            }
+            break;
+        case BIND_MODE_VISUAL_BLOCK:
+            clear_pending();
+            if (E.mode == MODE_VISUAL_BLOCK) {
+                E.mode = MODE_NORMAL;
+            } else {
+                if (E.mode == MODE_NORMAL) {
+                    E.vis_row = w->row;
+                    E.vis_col = w->col;
+                    if (E.mc_active) mc_snapshot_vis_anchors(b);
+                }
+                E.mode = MODE_VISUAL_BLOCK;
+            }
+            break;
+
+        case BIND_MODE_INSERT:
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            E.mode = MODE_INSERT;
+            break;
+        case BIND_MODE_INSERT_BOL: {
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            if (E.mode == MODE_VISUAL_BLOCK) {
+                size_t sr = 0, er = 0, svc = 0, evc = 0;
+                visual_block_bounds(&sr, &er, &svc, &evc);
+                w->row = sr;
+                w->col = line_vcol_insert_pos(&b->lines[sr], svc, NULL);
+                w->pref_col = w->col;
+                E.vblock_insert_active = true;
+                E.vblock_ins_sr = sr;
+                E.vblock_ins_er = er;
+                E.vblock_ins_vcol = svc;
+                E.vblock_ins_byte = w->col;
+            } else {
+                Line *l = &b->lines[w->row];
+                size_t c = 0;
+                while (c < l->len && isspace((unsigned char)l->data[c])) c++;
+                w->col = c;
+                w->pref_col = c;
+            }
+            E.mode = MODE_INSERT;
+            break;
+        }
+        case BIND_MODE_APPEND: {
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            Line *l = &b->lines[w->row];
+            if (l->len > 0 && w->col < l->len) {
+                w->col = utf8_next(l->data, l->len, w->col);
+            }
+            w->pref_col = w->col;
+            E.mode = MODE_INSERT;
+            break;
+        }
+        case 'A':
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            if (E.mode == MODE_VISUAL_BLOCK) {
+                size_t sr = 0, er = 0, svc = 0, evc = 0;
+                visual_block_bounds(&sr, &er, &svc, &evc);
+                size_t bs = 0, be = 0;
+                line_vcol_span(&b->lines[sr], svc, evc, &bs, &be);
+                w->row = sr;
+                w->col = (be > bs) ? be : line_vcol_insert_pos(&b->lines[sr], evc + 1, NULL);
+                w->pref_col = w->col;
+                E.vblock_insert_active = true;
+                E.vblock_ins_sr = sr;
+                E.vblock_ins_er = er;
+                E.vblock_ins_vcol = evc + 1;
+                E.vblock_ins_byte = w->col;
+            } else {
+                w->col = b->lines[w->row].len;
+                w->pref_col = w->col;
+            }
+            E.mode = MODE_INSERT;
+            break;
+        case BIND_OPEN_BELOW: {
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            char ind[256];
+            size_t ilen = compute_auto_indent(b, &b->lines[w->row], b->lines[w->row].len, ind, sizeof(ind));
+            buffer_insert_line(b, w->row + 1, ind, ilen);
+            w->row++;
+            w->col = ilen;
+            w->pref_col = ilen;
+            b->dirty = true; b->edit_seq++;
+            E.mode = MODE_INSERT;
+            break;
+        }
+        case BIND_OPEN_BELOW_NORMAL:
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            buffer_insert_line(b, w->row + 1, "", 0);
+            w->row++;
+            w->col = 0;
+            w->pref_col = 0;
+            b->dirty = true; b->edit_seq++;
+            break;
+        case KEY_ENTER:
+        case BIND_OPEN_ABOVE_NORMAL:
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            buffer_insert_line(b, w->row, "", 0);
+            w->col = 0;
+            w->pref_col = 0;
+            b->dirty = true; b->edit_seq++;
+            break;
+        case BIND_OPEN_ABOVE: {
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            char ind[256];
+            size_t ilen = compute_base_indent(&b->lines[w->row], b->lines[w->row].len, ind, sizeof(ind));
+            buffer_insert_line(b, w->row, ind, ilen);
+            w->col = ilen;
+            w->pref_col = ilen;
+            b->dirty = true; b->edit_seq++;
+            E.mode = MODE_INSERT;
+            break;
+        }
+
+        case BIND_SUB_CHAR: {
+            buffer_push_undo(b, w->row, w->col);
+            Line *l = &b->lines[w->row];
+            if (l->len > 0 && w->col < l->len) {
+                size_t end_c = w->col;
+                for (int i = 0; i < eff_count && end_c < l->len; i++) {
+                    end_c = utf8_next(l->data, l->len, end_c);
+                }
+                line_delete_range(l, w->col, end_c - w->col);
+                b->dirty = true; b->edit_seq++;
+            }
+            E.mode = MODE_INSERT;
+            clear_pending();
+            break;
+        }
+        case BIND_SUB_LINE: {
+            buffer_push_undo(b, w->row, w->col);
+            size_t end_r = w->row + (size_t)eff_count - 1;
+            if (end_r >= b->num_lines) end_r = b->num_lines - 1;
+            change_lines_keep_indent(w, w->row, end_r);
+            clear_pending();
+            break;
+        }
+        case BIND_TOGGLE_CASE: {
+            Line *l = &b->lines[w->row];
+            if (l->len > 0 && w->col < l->len) {
+                buffer_push_undo(b, w->row, w->col);
+                size_t pos = w->col;
+                bool any = false;
+                for (int i = 0; i < eff_count && pos < l->len; i++) {
+                    if (toggle_case_at(l, &pos)) any = true;
+                }
+                if (any) {
+                    b->dirty = true;
+                    b->edit_seq++;
+                    lsp_did_change(b);
+                }
+                w->col = pos;
+                w->pref_col = w->col;
+                clamp_cursor(w, MODE_NORMAL);
+            }
+            clear_pending();
+            break;
+        }
+        case BIND_DEL_CHAR: {
+            Line *l = &b->lines[w->row];
+            if (l->len > 0 && w->col < l->len) {
+                buffer_push_undo(b, w->row, w->col);
+                size_t end_c = w->col;
+                for (int i = 0; i < eff_count && end_c < l->len; i++) {
+                    end_c = utf8_next(l->data, l->len, end_c);
+                }
+                line_delete_range(l, w->col, end_c - w->col);
+                b->dirty = true; b->edit_seq++;
+                lsp_did_change(b);
+                clamp_cursor(w, MODE_NORMAL);
+            } else if (l->len == 0 && b->num_lines > 1) {
+                buffer_push_undo(b, w->row, w->col);
+                for (int i = 0; i < eff_count && b->num_lines > 1 && w->row < b->num_lines && b->lines[w->row].len == 0; i++) {
+                    buffer_delete_line(b, w->row);
+                }
+                if (w->row >= b->num_lines) w->row = b->num_lines - 1;
+                w->col = 0;
+                w->pref_col = 0;
+                b->dirty = true; b->edit_seq++;
+                lsp_did_change(b);
+                clamp_cursor(w, MODE_NORMAL);
+            }
+            clear_pending();
+            break;
+        }
+        case BIND_DEL_LINE_CONTENT: {
+            Line *l = &b->lines[w->row];
+            if (l->len > 0) {
+                buffer_push_undo(b, w->row, w->col);
+                l->len = 0;
+                l->data[0] = '\0';
+                w->col = 0;
+                w->pref_col = 0;
+                b->dirty = true; b->edit_seq++;
+                lsp_did_change(b);
+                clamp_cursor(w, MODE_NORMAL);
+            }
+            clear_pending();
+            break;
+        }
+        case BIND_OP_DELETE:
+        case BIND_OP_YANK:
+        case BIND_OP_CHANGE:
+            E.op_char = key;
+            break;
+        case BIND_YANK_LINE: {
+            size_t end_r = w->row + (size_t)eff_count - 1;
+            if (end_r >= b->num_lines) end_r = b->num_lines - 1;
+            yank_lines_range(b, w->row, end_r);
+            set_status(false, "%zu line%s yanked", end_r - w->row + 1, (end_r == w->row) ? "" : "s");
+            clear_pending();
+            break;
+        }
+        case BIND_PASTE_AFTER:
+            sync_yank_from_clipboard();
+            if (E.yank_buf) buffer_push_undo(b, w->row, w->col);
+            paste_yank(w, false, eff_count);
+            clear_pending();
+            break;
+        case 'P':
+            sync_yank_from_clipboard();
+            if (E.yank_buf) buffer_push_undo(b, w->row, w->col);
+            paste_yank(w, true, eff_count);
+            clear_pending();
+            break;
+
+        case BIND_DEL_WORD_BACK:
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            insert_delete_word_back();
+            clamp_cursor(w, E.mode);
+            break;
+        case BIND_DEL_WORD_FWD:
+            clear_pending();
+            buffer_push_undo(b, w->row, w->col);
+            delete_word_forward();
+            clamp_cursor(w, E.mode);
+            break;
+
+        case BIND_CMD_MODE:
+        case BIND_CMD_MODE_ALT:
+            clear_pending();
+            enter_command_mode(MODE_COMMAND);
+            break;
+        case BIND_SEARCH_MODE:
+            clear_pending();
+            enter_command_mode(MODE_SEARCH);
+            break;
+        case 'n':
+            for (int i = 0; i < eff_count; i++) perform_search(E.search_query, true);
+            clear_pending();
+            break;
+        case BIND_SEARCH_PREV:
+            for (int i = 0; i < eff_count; i++) perform_search(E.search_query, false);
+            clear_pending();
+            break;
+
+        case BIND_PARA_NEXT:
+            for (int i = 0; i < eff_count; i++) move_paragraph(w, true);
+            apply_op_motion(w, E.op_char, sr, sc, true, true, true);
+            clear_pending();
+            break;
+        case '{':
+            for (int i = 0; i < eff_count; i++) move_paragraph(w, false);
+            apply_op_motion(w, E.op_char, sr, sc, true, true, true);
+            clear_pending();
+            break;
+        case BIND_SECTION_PREV:
+        case BIND_SECTION_NEXT:
+            E.motion_prefix = key;
+            break;
+
+        case BIND_INDENT:
+        case BIND_UNINDENT: {
+            bool is_indent = (key == '>');
+            if (E.mode == MODE_VISUAL_LINE) {
+                size_t sr, er;
+                visual_line_bounds(&sr, &er);
+                indent_lines_range(w, sr, er, is_indent, eff_count);
+            } else if (E.mode == MODE_VISUAL) {
+                size_t sr, sc, er, ec;
+                visual_char_bounds(&sr, &sc, &er, &ec);
+                indent_lines_range(w, sr, er, is_indent, eff_count);
+            } else if (E.mode == MODE_VISUAL_BLOCK) {
+                size_t sr, er, svc, evc;
+                visual_block_bounds(&sr, &er, &svc, &evc);
+                indent_lines_range(w, sr, er, is_indent, eff_count);
+            } else {
+                size_t sr = w->row;
+                size_t er = sr + (size_t)(eff_count > 0 ? eff_count - 1 : 0);
+                if (er >= b->num_lines) er = b->num_lines - 1;
+                indent_lines_range(w, sr, er, is_indent, 1);
+            }
+            clear_pending();
+            break;
+        }
+
+        case BIND_UNDO:
+        case BIND_UNDO_ALT:
+            clear_pending();
+            for (int i = 0; i < eff_count; i++) buffer_undo(w);
+            clamp_cursor(w, MODE_NORMAL);
+            break;
+        case BIND_REDO:
+            clear_pending();
+            for (int i = 0; i < eff_count; i++) buffer_redo(w);
+            clamp_cursor(w, MODE_NORMAL);
+            break;
+
+        case BIND_TERM_TOGGLE:
+            clear_pending();
+            if (E.mode == MODE_NORMAL) term_toggle_right();
+            break;
+        case BIND_TREE_TOGGLE:
+            clear_pending();
+            if (E.mode == MODE_NORMAL) tree_toggle();
+            break;
+        case BIND_PANEL_SHRINK:
+            clear_pending();
+            resize_side_panel(-4);
+            break;
+        case BIND_PANEL_GROW:
+            clear_pending();
+            resize_side_panel(4);
+            break;
+        case BIND_FORCE_QUIT:
+            clear_pending();
+            win_close_current(true);
+            break;
+
+        case BIND_MARK_ADD:
+            clear_pending();
+            buffer_add_mark(b, w->row, w->col);
+            break;
+
+        case BIND_MARKS_MENU:
+            clear_pending();
+            E.marks_open = true;
+            E.marks_sel = 0;
+            E.marks_off = 0;
+            break;
+
+        case BIND_MAN_WORD:
+            clear_pending();
+            open_man_in_term();
+            break;
+
+        case BIND_FILE_MANAGER:
+            if (E.mode == MODE_NORMAL) {
+                clear_pending();
+                fm_open_panel();
+            }
+            break;
+
+        case KEY_MOUSE:
+            handle_mouse_event();
+            break;
+
+        default:
+            clear_pending();
+            break;
+    }
+}
+
+static void term_send_key(int key) {
+    if (key == BIND_TERM_TOGGLE) {
+        term_close();
+        return;
+    }
+    if (key == BIND_TREE_TOGGLE) {
+        term_close();
+        tree_toggle();
+        return;
+    }
+    if (key == BIND_PANEL_SHRINK) {
+        resize_side_panel(-4);
+        return;
+    }
+    if (key == BIND_PANEL_GROW) {
+        resize_side_panel(4);
+        return;
+    }
+    if (key == KEY_MOUSE) {
+        handle_mouse_event();
+        return;
+    }
+    if (E.term_fd < 0) return;
+    char seq[8];
+    size_t slen = 0;
+    if (key == KEY_ARROW_UP) { memcpy(seq, "\x1b[A", 3); slen = 3; }
+    else if (key == KEY_ARROW_DOWN) { memcpy(seq, "\x1b[B", 3); slen = 3; }
+    else if (key == KEY_ARROW_RIGHT) { memcpy(seq, "\x1b[C", 3); slen = 3; }
+    else if (key == KEY_ARROW_LEFT) { memcpy(seq, "\x1b[D", 3); slen = 3; }
+    else if (key == KEY_CTRL_ARROW_LEFT) { memcpy(seq, "\x1b[1;5D", 6); slen = 6; }
+    else if (key == KEY_CTRL_ARROW_RIGHT) { memcpy(seq, "\x1b[1;5C", 6); slen = 6; }
+    else if (key >= KEY_UNICODE_BASE && key <= KEY_UNICODE_BASE + 0x10FFFF) {
+        char u8[5];
+        size_t ulen = encode_utf8_cp((uint32_t)(key - KEY_UNICODE_BASE), u8);
+        if (ulen > 0 && ulen <= sizeof(seq)) { memcpy(seq, u8, ulen); slen = ulen; }
+    }
+    else if (key >= 0 && key < 256) { seq[0] = (char)key; slen = 1; }
+    if (slen > 0) {
+        ssize_t r = write(E.term_fd, seq, slen);
+        (void)r;
+    }
+}
+
+static void editor_process_keypress(void) {
+    int key = read_key();
+    if (key == KEY_NULL) return;
+
+    if (E.cmd_out_open) {
+        if (key == KEY_ENTER || key == KEY_ESC || key == BIND_MODAL_CLOSE) {
+            cmd_out_close();
+        } else if (key == BIND_MODAL_DOWN || key == KEY_ARROW_DOWN) {
+            if (E.cmd_out_off + 1 < E.cmd_out_count) E.cmd_out_off++;
+        } else if (key == BIND_MODAL_UP || key == KEY_ARROW_UP) {
+            if (E.cmd_out_off > 0) E.cmd_out_off--;
+        }
+        return;
+    }
+
+    if (E.fm_open) {
+        fm_process_key(key);
+        return;
+    }
+
+    if (E.help_open) {
+        size_t total = help_line_count();
+        int box_h = (E.screen_rows * 4) / 5;
+        if (box_h < 12) box_h = 12;
+        if (box_h > E.screen_rows - 2) box_h = E.screen_rows - 2;
+        int inner_h = box_h - 2;
+        if (inner_h < 1) inner_h = 1;
+        size_t max_off = (total > (size_t)inner_h) ? (total - (size_t)inner_h) : 0;
+        if (E.help_search_active) {
+            if (key == KEY_ESC) {
+                E.help_search_active = false;
+            } else if (key == KEY_ENTER) {
+                E.help_search_active = false;
+                help_find_match(0, 1);
+            } else if (key == KEY_BACKSPACE || key == KEY_CTRL_H) {
+                if (E.help_qlen > 0) {
+                    E.help_qlen = utf8_prev(E.help_query, E.help_qlen);
+                    E.help_query[E.help_qlen] = '\0';
+                    help_find_match(0, 1);
+                } else {
+                    E.help_search_active = false;
+                }
+            } else if (key >= KEY_UNICODE_BASE && key <= KEY_UNICODE_BASE + 0x10FFFF) {
+                char u8[5];
+                size_t ulen = encode_utf8_cp((uint32_t)(key - KEY_UNICODE_BASE), u8);
+                if (ulen > 0 && E.help_qlen + ulen < sizeof(E.help_query)) {
+                    memcpy(E.help_query + E.help_qlen, u8, ulen);
+                    E.help_qlen += ulen;
+                    E.help_query[E.help_qlen] = '\0';
+                    help_find_match(0, 1);
+                }
+            } else if (key >= 32 && key < 256 && key != 127) {
+                if (E.help_qlen + 1 < sizeof(E.help_query)) {
+                    E.help_query[E.help_qlen++] = (char)key;
+                    E.help_query[E.help_qlen] = '\0';
+                    help_find_match(0, 1);
+                }
+            }
+            return;
+        }
+        if (key == KEY_ESC || key == BIND_MODAL_CLOSE || key == KEY_CTRL_C) {
+            E.help_open = false;
+        } else if (key == BIND_HELP_SEARCH) {
+            E.help_search_active = true;
+            E.help_query[0] = '\0';
+            E.help_qlen = 0;
+            E.help_has_match = false;
+        } else if (key == BIND_HELP_SEARCH_NEXT) {
+            if (E.help_query[0] && total > 0) help_find_match((E.help_match_line + 1) % total, 1);
+        } else if (key == BIND_HELP_SEARCH_PREV) {
+            if (E.help_query[0] && total > 0) help_find_match((E.help_match_line + total - 1) % total, -1);
+        } else if (key == BIND_MODAL_DOWN || key == KEY_ARROW_DOWN) {
+            if (E.help_off < max_off) E.help_off++;
+        } else if (key == BIND_MODAL_UP || key == KEY_ARROW_UP) {
+            if (E.help_off > 0) E.help_off--;
+        } else if (key == BIND_HELP_HALF_DOWN || key == KEY_PAGE_DOWN) {
+            E.help_off += (size_t)(inner_h / 2 + 1);
+            if (E.help_off > max_off) E.help_off = max_off;
+        } else if (key == BIND_HELP_HALF_UP || key == KEY_PAGE_UP) {
+            size_t step = (size_t)(inner_h / 2 + 1);
+            E.help_off = (E.help_off > step) ? (E.help_off - step) : 0;
+        } else if (key == BIND_MODAL_TOP) {
+            E.help_off = 0;
+        } else if (key == BIND_MODAL_BOT) {
+            E.help_off = max_off;
+        }
+        return;
+    }
+
+        if (E.marks_open) {
+        WinNode *w = E.cur_win;
+        Buffer *b = w->buf;
+        if (key == KEY_ESC || key == BIND_MODAL_CLOSE || key == BIND_MARKS_MENU || key == KEY_CTRL_C) {
+            E.marks_open = false;
+        } else if (key == BIND_MARKS_CLEAR) {
+            buffer_clear_marks(b);
+            E.marks_sel = 0;
+            E.marks_off = 0;
+            set_status(false, "Cleared all marks");
+        } else if (b->num_marks > 0) {
+            if (key == BIND_MODAL_DOWN || key == KEY_ARROW_DOWN) {
+                if (E.marks_sel + 1 < b->num_marks) E.marks_sel++;
+            } else if (key == BIND_MODAL_UP || key == KEY_ARROW_UP) {
+                if (E.marks_sel > 0) E.marks_sel--;
+            } else if (key == BIND_MODAL_TOP) {
+                E.marks_sel = 0;
+            } else if (key == BIND_MODAL_BOT) {
+                E.marks_sel = b->num_marks - 1;
+            } else if (key == BIND_MARKS_JUMP || key == KEY_ARROW_RIGHT || key == KEY_ENTER) {
+                Mark m = b->marks[E.marks_sel];
+                w->row = (m.row < b->num_lines) ? m.row : (b->num_lines - 1);
+                w->col = m.col;
+                w->pref_col = m.col;
+                E.mode = MODE_NORMAL;
+                clamp_cursor(w, MODE_NORMAL);
+                E.marks_open = false;
+            } else if (key == BIND_MARKS_DEL || key == KEY_ARROW_LEFT) {
+                buffer_delete_mark(b, E.marks_sel);
+                if (E.marks_sel >= b->num_marks && b->num_marks > 0) {
+                    E.marks_sel = b->num_marks - 1;
+                }
+            }
+        }
+        return;
+    }
+
+    if (E.term_open && E.term_focused) {
+        term_send_key(key);
+        return;
+    }
+
+    if (key == BIND_PASTE_CLIPBOARD) {
+        paste_clipboard_any_mode();
+        return;
+    }
+
+    if (E.mode == MODE_COMMAND || E.mode == MODE_SEARCH) {
+        process_command_or_search_key(key);
+        return;
+    }
+
+    if (E.tree_open && E.tree_focused) {
+        tree_process_key(key);
+    } else if (E.mode == MODE_INSERT) {
+        process_insert_key(key);
+    } else {
+        process_normal_or_visual_key(key);
+    }
+}
+
+static void decode_file_arg(const char *arg, char *out, size_t cap) {
+    if (!arg || !arg[0]) {
+        out[0] = '\0';
+        return;
+    }
+    const char *p = arg;
+    if (strncmp(p, "file://", 7) == 0) {
+        p += 7;
+        if (strncmp(p, "localhost/", 10) == 0) p += 9;
+    }
+    size_t j = 0;
+    while (*p && j + 1 < cap) {
+        if (strncmp(arg, "file://", 7) == 0 && p[0] == '%' &&
+            isxdigit((unsigned char)p[1]) && isxdigit((unsigned char)p[2])) {
+            char hx[3] = {p[1], p[2], '\0'};
+            out[j++] = (char)strtol(hx, NULL, 16);
+            p += 3;
+        } else {
+            out[j++] = *p++;
+        }
+    }
+    out[j] = '\0';
 }
 
 int main(int argc, char **argv) {
-    es_init_state();
+    memset(&E, 0, sizeof(E));
+    E.mode = MODE_NORMAL;
+    E.fm_show_hidden = true;
+    layout_load_cache();
 
-    int opt_cmd = 0, arg_idx = 1;
-    while (arg_idx < argc && argv[arg_idx][0] == '-' && argv[arg_idx][1] != '\0') {
-        const char *a = argv[arg_idx];
-        if (strcmp(a, "--") == 0) {
-            arg_idx++;
-            break;
-        }
-        if (strcmp(a, "--help") == 0 || strcmp(a, "-h") == 0) {
-            es_print_help();
-            es_free_state();
-            return ES_EXIT_OK;
-        }
-        if (strcmp(a, "-c") == 0) {
-            opt_cmd = 1;
-            arg_idx++;
-            break;
-        }
-        break;
-    }
-    if (opt_cmd) {
-        if (arg_idx >= argc) {
-            fprintf(stderr, "%s: -c requires a command\n", ES_NAME);
-            es_free_state();
-            return ES_EXIT_SYNTAX;
-        }
-        es_load_dirs();
-        es_load_config();
-        size_t total = 0;
-        for (int i = arg_idx; i < argc; i++) {
-            total += strlen(argv[i]) + 1;
-        }
-        char *cmd = malloc(total + 1);
-        if (!cmd) {
-            es_free_state();
-            return ES_EXIT_FAIL;
-        }
-        cmd[0] = '\0';
-        for (int i = arg_idx; i < argc; i++) {
-            if (i > arg_idx) strcat(cmd, " ");
-            strcat(cmd, argv[i]);
-        }
-        int status = es_exec_line(cmd);
-        free(cmd);
-        int code = g_es.should_exit ? g_es.exit_code : status;
-        es_free_state();
-        return code;
-    }
-    if (arg_idx < argc) {
-        es_load_dirs();
-        es_load_config();
-        int status = es_exec_script(argv[arg_idx]);
-        int code = g_es.should_exit ? g_es.exit_code : status;
-        es_free_state();
-        return code;
-    }
-
-    g_es.interactive = isatty(STDIN_FILENO);
-    if (g_es.interactive) {
-        setup_signals();
-        struct termios t;
-        if (tcgetattr(STDOUT_FILENO, &t) == 0) {
-            t.c_oflag |= (unsigned)(OPOST | ONLCR);
-            tcsetattr(STDOUT_FILENO, TCSADRAIN, &t);
-        }
-    }
-    es_load_history();
-    es_load_dirs();
-    es_load_config();
-
-    char line[ES_MAX_LINE];
-    char prompt[ES_MAX_PATH];
-    char rprompt[ES_MAX_PATH];
-
-    while (!g_es.should_exit) {
-        es_reap_jobs(1);
-        if (g_es.interactive) {
-            es_maybe_reload_config();
-            es_build_prompt(prompt, sizeof(prompt));
-            es_build_rprompt(rprompt, sizeof(rprompt));
-            if (es_read_line(prompt, rprompt, line, sizeof(line)) < 0) {
-                break;
+    Buffer *b = buffer_create();
+    int arg_start = 1;
+    if (argc >= 3 && strcmp(argv[1], "--") == 0) arg_start = 2;
+    if (argc > arg_start && argv[arg_start][0]) {
+        char fpath[PATH_MAX];
+        decode_file_arg(argv[arg_start], fpath, sizeof(fpath));
+        if (argc > arg_start + 1 && access(fpath, F_OK) != 0) {
+            char joined[PATH_MAX];
+            size_t pos = 0;
+            for (int i = arg_start; i < argc && pos + 1 < sizeof(joined); i++) {
+                if (i > arg_start && pos + 1 < sizeof(joined)) joined[pos++] = ' ';
+                size_t len = strlen(argv[i]);
+                if (pos + len >= sizeof(joined)) len = sizeof(joined) - 1 - pos;
+                memcpy(joined + pos, argv[i], len);
+                pos += len;
             }
-        } else {
-            if (!fgets(line, sizeof(line), stdin)) {
-                break;
-            }
-            size_t len = strlen(line);
-            while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
-                line[--len] = '\0';
+            joined[pos] = '\0';
+            char jpath[PATH_MAX];
+            decode_file_arg(joined, jpath, sizeof(jpath));
+            if (jpath[0]) {
+                memcpy(fpath, jpath, strlen(jpath) + 1);
             }
         }
-
-        const char *p = line;
-        while (*p == ' ' || *p == '\t') {
-            p++;
-        }
-        if (*p == '\0' || *p == '#') {
-            continue;
-        }
-        if (g_es.interactive) {
-            es_maybe_sync_history();
-            es_history_add(line);
-            es_save_history();
-        }
-        es_exec_line(line);
+        if (fpath[0]) buffer_load_file(b, fpath);
     }
+    E.root = win_create_leaf(b);
+    E.cur_win = E.root;
+    E.tabs[0].root = E.root;
+    E.tabs[0].cur_win = E.cur_win;
+    E.num_tabs = 1;
+    E.cur_tab = 0;
+    E.lsp_to_fd = -1;
+    E.lsp_from_fd = -1;
+    E.lsp_pid = -1;
+    E.term_fd = -1;
+    E.term_pid = -1;
+    lsp_ensure_for_buffer(b);
 
-    if (g_es.interactive && ES_HIST_SAVE_ON_EXIT) {
-        es_maybe_sync_history();
-        es_save_history();
-        es_save_dirs();
+    signal(SIGPIPE, SIG_IGN);
+    signal(SIGTTIN, SIG_IGN);
+    signal(SIGTTOU, SIG_IGN);
+    update_window_size();
+    enable_raw_mode();
+
+    while (!E.should_quit) {
+        lsp_poll();
+        term_poll();
+        editor_refresh_screen();
+        editor_process_keypress();
     }
-    int code = g_es.should_exit ? g_es.exit_code : g_es.last_status;
-    es_free_state();
-    return code;
+    for (size_t i = 0; i < E.num_buffers; i++) {
+        buffer_save_undo(E.buffers[i]);
+    }
+    lsp_stop();
+    term_close();
+    tree_close_reset();
+    free(E.fm_items);
+    E.fm_items = NULL;
+    for (size_t i = 0; i < E.cmd_out_count; i++) free(E.cmd_out_lines[i]);
+    free(E.cmd_out_lines);
+    E.cmd_out_lines = NULL;
+    free(E.yank_buf);
+    free(E.lsp_rx);
+    free(E_render_ab.buf);
+    E_render_ab.buf = NULL;
+    E_render_ab.cap = 0;
+    for (int t = 0; t < E.num_tabs; t++) {
+        WinNode *r = (t == E.cur_tab) ? E.root : E.tabs[t].root;
+        win_tree_free(r);
+        E.tabs[t].root = NULL;
+        E.tabs[t].cur_win = NULL;
+    }
+    E.root = NULL;
+    E.cur_win = NULL;
+    for (size_t i = 0; i < E.num_buffers; i++) buffer_free(E.buffers[i]);
+    free(E.buffers);
+    E.buffers = NULL;
+    E.num_buffers = 0;
+
+    disable_raw_mode();
+    return 0;
 }
