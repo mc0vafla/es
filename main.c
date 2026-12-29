@@ -3533,7 +3533,7 @@ static int is_keyword_word(const char *word) {
            strcmp(word, "elif") == 0 || strcmp(word, "else") == 0 ||
            strcmp(word, "end") == 0 || strcmp(word, "fi") == 0 ||
            strcmp(word, "for") == 0 || strcmp(word, "in") == 0 ||
-           strcmp(word, "while") == 0 || strcmp(word, "until") == 0 ||
+           strcmp(word, "while") == 0 || strcmp(word, "until") == 0 || strcmp(word, "loop") == 0 ||
            strcmp(word, "do") == 0 || strcmp(word, "done") == 0 ||
            strcmp(word, "case") == 0 || strcmp(word, "esac") == 0 ||
            strcmp(word, "fn") == 0 || strcmp(word, "function") == 0;
@@ -3545,7 +3545,7 @@ static int has_cmd_prefix_match(const char *prefix) {
     }
     size_t plen = strlen(prefix);
     static const char *const kwords[] = {
-        "if", "then", "elif", "else", "end", "fi", "for", "in", "while", "until", "do", "done", "case", "esac", "fn", "function",
+        "if", "then", "elif", "else", "end", "fi", "for", "in", "while", "until", "loop", "do", "done", "case", "esac", "fn", "function",
         "cd", "z", "ls", "pwd", "exit", "echo", "set", "export", "unset", "env",
         "alias", "unalias", "source", "history", "clear", "type", "which", "read",
         "has", "exists", "is_interactive", "test", "true", "false", "jobs", "fg", "bg", "disown", "set_color", "functions", "abbr", "commandline", "count", "return", "bind", "open", "get", "rg", "fd", "help",
@@ -6344,7 +6344,7 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
             for (int k = body_start; k < end; k++) {
                 if (toks[k].type == ES_TOK_WORD) {
                     if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "until") ||
+                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "until") || is_kw(toks[k].text, "loop") ||
                         is_kw(toks[k].text, "case") || is_kw(toks[k].text, "fn") ||
                         is_kw(toks[k].text, "function")) {
                         depth++;
@@ -6431,7 +6431,7 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
             for (int k = body_start; k < end; k++) {
                 if (toks[k].type == ES_TOK_WORD) {
                     if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "fn") ||
+                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "loop") || is_kw(toks[k].text, "fn") ||
                         is_kw(toks[k].text, "function")) {
                         depth++;
                     } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "done")) {
@@ -6483,7 +6483,7 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
             for (int k = body_start; k < end; k++) {
                 if (toks[k].type == ES_TOK_WORD) {
                     if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "fn") ||
+                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "loop") || is_kw(toks[k].text, "fn") ||
                         is_kw(toks[k].text, "function")) {
                         depth++;
                     } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "done")) {
@@ -6522,7 +6522,7 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
             for (int k = body_start; k < end; k++) {
                 if (toks[k].type == ES_TOK_WORD) {
                     if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "until") ||
+                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "until") || is_kw(toks[k].text, "loop") ||
                         is_kw(toks[k].text, "case") || is_kw(toks[k].text, "fn") ||
                         is_kw(toks[k].text, "function")) {
                         depth++;
@@ -6542,6 +6542,75 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                 g_es.last_status = status;
             }
             free(cond_s);
+            i = end_pos < end ? end_pos + 1 : end;
+            continue;
+        }
+        if (toks[i].type == ES_TOK_WORD && is_kw(toks[i].text, "loop")) {
+            int arg_start = i + 1;
+            int arg_end = arg_start;
+            int had_dot = 0;
+            while (arg_end < end && toks[arg_end].type != ES_TOK_SEMI &&
+                   !(toks[arg_end].type == ES_TOK_WORD && is_kw(toks[arg_end].text, "do"))) {
+                if (es_tok_is_header_dot(&toks[arg_end])) {
+                    had_dot = 1;
+                    break;
+                }
+                if (es_tok_ends_with_dot(&toks[arg_end])) {
+                    arg_end++;
+                    had_dot = 1;
+                    break;
+                }
+                arg_end++;
+            }
+            int body_start = arg_end;
+            while (body_start < end && (toks[body_start].type == ES_TOK_SEMI || is_kw(toks[body_start].text, "do") || es_tok_is_header_dot(&toks[body_start]))) {
+                body_start++;
+            }
+            int depth = 1, end_pos = end;
+            for (int k = body_start; k < end; k++) {
+                if (toks[k].type == ES_TOK_WORD) {
+                    if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
+                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "until") ||
+                        is_kw(toks[k].text, "loop") || is_kw(toks[k].text, "case") ||
+                        is_kw(toks[k].text, "fn") || is_kw(toks[k].text, "function")) {
+                        depth++;
+                    } else if (is_kw(toks[k].text, "end") || is_kw(toks[k].text, "done") ||
+                               is_kw(toks[k].text, "fi") || is_kw(toks[k].text, "esac")) {
+                        depth--;
+                        if (depth == 0) {
+                            end_pos = k;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (arg_end - arg_start != 1) {
+                fprintf(stderr, "es: loop requires exactly one numeric argument\n");
+                status = ES_EXIT_SYNTAX;
+                g_es.last_status = status;
+                i = end_pos < end ? end_pos + 1 : end;
+                continue;
+            }
+            char *raw_cnt = had_dot ? es_join_toks_trim_dot(toks, arg_start, arg_end) : strdup(toks[arg_start].text);
+            char *val = es_expand_word(raw_cnt);
+            free(raw_cnt);
+            char *ep = NULL;
+            errno = 0;
+            long long count = val && val[0] ? strtoll(val, &ep, 10) : -1;
+            if (!val || val[0] == '\0' || !ep || *ep != '\0' || errno == ERANGE || count < 0) {
+                fprintf(stderr, "es: loop: invalid count '%s'\n", val ? val : "");
+                free(val);
+                status = ES_EXIT_SYNTAX;
+                g_es.last_status = status;
+                i = end_pos < end ? end_pos + 1 : end;
+                continue;
+            }
+            free(val);
+            for (long long n = 0; n < count; n++) {
+                if (g_es.should_exit || g_es.returning) break;
+                status = exec_tokens_range(toks, body_start, end_pos, raw_line);
+                g_es.last_status = status;
+            }
             i = end_pos < end ? end_pos + 1 : end;
             continue;
         }
@@ -6638,7 +6707,7 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
             for (int k = body_start; k < end; k++) {
                 if (toks[k].type == ES_TOK_WORD) {
                     if (is_kw(toks[k].text, "if") || is_kw(toks[k].text, "for") ||
-                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "fn") ||
+                        is_kw(toks[k].text, "while") || is_kw(toks[k].text, "loop") || is_kw(toks[k].text, "fn") ||
                         is_kw(toks[k].text, "function")) {
                         depth++;
                     } else if (is_kw(toks[k].text, "end")) {
@@ -7126,7 +7195,7 @@ static const char *es_c_for_find_end_kw(const char *start, size_t *out_kw_len) {
         if (isspace((unsigned char)ch)) { p++; continue; }
         if (at_cmd) {
             if (es_c_for_match_word(p, "if") || es_c_for_match_word(p, "for") ||
-                es_c_for_match_word(p, "while") || es_c_for_match_word(p, "fn") ||
+                es_c_for_match_word(p, "while") || es_c_for_match_word(p, "loop") || es_c_for_match_word(p, "fn") ||
                 es_c_for_match_word(p, "function")) {
                 if (es_c_for_match_word(p, "for")) {
                     const char *q = p + 3;
@@ -7726,12 +7795,12 @@ static int es_exec_script(const char *path) {
         int same_line_close = 0;
         if (!is_cfor_brace && !is_pfunc_brace &&
             (strcmp(first, "if") == 0 || strcmp(first, "for") == 0 ||
-             strcmp(first, "while") == 0 || strcmp(first, "until") == 0 ||
+             strcmp(first, "while") == 0 || strcmp(first, "until") == 0 || strcmp(first, "loop") == 0 ||
              strcmp(first, "case") == 0 || strcmp(first, "fn") == 0 ||
              strcmp(first, "function") == 0)) {
             if (strcmp(first, "case") == 0 && strstr(p, "esac") != NULL) same_line_close = 1;
             else if (strcmp(first, "if") == 0 && strstr(p, "; fi") != NULL) same_line_close = 1;
-            else if ((strcmp(first, "for") == 0 || strcmp(first, "while") == 0 || strcmp(first, "until") == 0) && strstr(p, "done") != NULL) same_line_close = 1;
+            else if ((strcmp(first, "for") == 0 || strcmp(first, "while") == 0 || strcmp(first, "until") == 0 || strcmp(first, "loop") == 0) && (strstr(p, "done") != NULL || (strcmp(first, "loop") == 0 && strstr(p, "; end") != NULL))) same_line_close = 1;
             if (!same_line_close) block_depth++;
         }
         if (is_cfor_brace || is_pfunc_brace || brace_depth > 0) {
@@ -9250,7 +9319,7 @@ static int es_hl_is_kw(int lang, const char *w, size_t wlen) {
     };
     static const char *const k_sh[] = {
         "if", "then", "elif", "else", "fi", "for", "in", "do", "done",
-        "while", "until", "case", "esac", "function", "fn", "end", "return",
+        "while", "until", "loop", "case", "esac", "function", "fn", "end", "return",
         "exit", "export", "set", "unset", "local", "readonly", "declare",
         "alias", "unalias", "source", "echo", "printf", "read", "eval",
         "exec", "true", "false", "test", "bind", "has", "exists", NULL
@@ -10538,14 +10607,14 @@ static int bi_get(int argc, char **argv) {
 
 
 static int es_skip_dir_default(const char *name, int show_hidden) {
-    if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0) {
+    if (strcmp(name, ".") == 0 || strcmp(name, "..") == 0 || strcmp(name, ".git") == 0) {
         return 1;
     }
     if (!show_hidden && name[0] == '.') {
         return 1;
     }
     if (!show_hidden && (strcmp(name, "node_modules") == 0 || strcmp(name, "target") == 0 ||
-                         strcmp(name, "__pycache__") == 0 || strcmp(name, ".git") == 0)) {
+                         strcmp(name, "__pycache__") == 0)) {
         return 1;
     }
     return 0;
@@ -10839,6 +10908,9 @@ static void es_rg_walk(es_rg_opts *opt, const char *path, int depth, es_lines *f
         return;
     }
     if (!S_ISDIR(st.st_mode)) {
+        return;
+    }
+    if (strcmp(es_path_basename(path), ".git") == 0) {
         return;
     }
     DIR *d = opendir(path);
@@ -11208,6 +11280,9 @@ static int es_fd_cmp_entry(const void *a, const void *b) {
 
 static void es_fd_walk(es_fd_opts *opt, const char *path, int depth, es_fd_list *list) {
     if (opt->max_depth >= 0 && depth > opt->max_depth) {
+        return;
+    }
+    if (strcmp(es_path_basename(path), ".git") == 0) {
         return;
     }
     DIR *d = opendir(path);
