@@ -9587,8 +9587,225 @@ static int es_count_digits(size_t n) {
     return d;
 }
 
+#define ES_SGR_BUF_SZ 96
+
+static void es_sgr_update(char *active, size_t active_sz, const char *seq, size_t seq_len) {
+    if (!active || active_sz == 0 || seq_len == 0) return;
+    if ((seq_len == 3 && memcmp(seq, "\x1b[m", 3) == 0) ||
+        (seq_len == 4 && memcmp(seq, "\x1b[0m", 4) == 0)) {
+        active[0] = '\0';
+        return;
+    }
+    size_t cur = strlen(active);
+    if (cur + seq_len + 1 < active_sz) {
+        memcpy(active + cur, seq, seq_len);
+        active[cur + seq_len] = '\0';
+    } else if (seq_len + 1 < active_sz) {
+        memcpy(active, seq, seq_len);
+        active[seq_len] = '\0';
+    }
+}
+
+static int es_is_wrap_ws(unsigned int cp) {
+    return cp == ' ' || cp == '\t';
+}
+
+static void es_ansi_wrap_chunk(
+    const char *s,
+    size_t len,
+    size_t start,
+    int max_cols,
+    const char *init_sgr,
+    size_t *out_end,
+    size_t *out_next,
+    char *out_next_sgr,
+    size_t next_sgr_sz
+) {
+    if (max_cols < 1) max_cols = 1;
+    char sgr[ES_SGR_BUF_SZ];
+    snprintf(sgr, sizeof(sgr), "%s", init_sgr ? init_sgr : "");
+
+    size_t i = start;
+    int col = 0;
+    int seen_non_ws = 0;
+    int in_ws = 0;
+
+    size_t last_bp_end = start;
+    size_t last_bp_next = start;
+    int has_bp = 0;
+    char last_bp_sgr[ES_SGR_BUF_SZ];
+    last_bp_sgr[0] = '\0';
+
+    while (i < len) {
+        unsigned char c = (unsigned char)s[i];
+        if (c == ES_KEY_ESC && i + 1 < len && s[i + 1] == '[') {
+            size_t j = i + 2;
+            while (j < len && !isalpha((unsigned char)s[j]) && s[j] != 'm') {
+                j++;
+            }
+            if (j < len) {
+                char final_ch = s[j];
+                j++;
+                if (final_ch == 'm') {
+                    es_sgr_update(sgr, sizeof(sgr), s + i, j - i);
+                    if (in_ws && has_bp && last_bp_next == i) {
+                        last_bp_next = j;
+                        snprintf(last_bp_sgr, sizeof(last_bp_sgr), "%s", sgr);
+                    }
+                }
+            }
+            i = j;
+            continue;
+        }
+
+        size_t step = 0;
+        unsigned int cp = es_utf8_cp_at(s + i, len - i, &step);
+        if (step == 0) break;
+        int w = (cp == '\t') ? (4 - (col % 4)) : es_cp_width(cp);
+        if (w < 0) w = 0;
+
+        if (col > 0 && col + w > max_cols) {
+            if (es_is_wrap_ws(cp)) {
+                size_t end = in_ws ? last_bp_end : i;
+                size_t nxt = i;
+                char nsgr[ES_SGR_BUF_SZ];
+                snprintf(nsgr, sizeof(nsgr), "%s", sgr);
+                while (nxt < len) {
+                    unsigned char nc = (unsigned char)s[nxt];
+                    if (nc == ES_KEY_ESC && nxt + 1 < len && s[nxt + 1] == '[') {
+                        size_t j = nxt + 2;
+                        while (j < len && !isalpha((unsigned char)s[j]) && s[j] != 'm') j++;
+                        if (j < len) {
+                            char final_ch = s[j++];
+                            if (final_ch == 'm') {
+                                es_sgr_update(nsgr, sizeof(nsgr), s + nxt, j - nxt);
+                            }
+                        }
+                        nxt = j;
+                        continue;
+                    }
+                    size_t nstep = 0;
+                    unsigned int ncp = es_utf8_cp_at(s + nxt, len - nxt, &nstep);
+                    if (nstep == 0 || !es_is_wrap_ws(ncp)) break;
+                    nxt += nstep;
+                }
+                *out_end = end;
+                *out_next = nxt;
+                if (out_next_sgr && next_sgr_sz > 0) {
+                    snprintf(out_next_sgr, next_sgr_sz, "%s", nsgr);
+                }
+                return;
+            }
+            if (has_bp && last_bp_end > start) {
+                *out_end = last_bp_end;
+                *out_next = last_bp_next;
+                if (out_next_sgr && next_sgr_sz > 0) {
+                    snprintf(out_next_sgr, next_sgr_sz, "%s", last_bp_sgr);
+                }
+                return;
+            }
+            *out_end = i;
+            *out_next = i;
+            if (out_next_sgr && next_sgr_sz > 0) {
+                snprintf(out_next_sgr, next_sgr_sz, "%s", sgr);
+            }
+            return;
+        }
+
+        if (es_is_wrap_ws(cp)) {
+            if (seen_non_ws) {
+                if (!in_ws) {
+                    last_bp_end = i;
+                    in_ws = 1;
+                }
+                last_bp_next = i + step;
+                snprintf(last_bp_sgr, sizeof(last_bp_sgr), "%s", sgr);
+                has_bp = 1;
+            }
+        } else {
+            seen_non_ws = 1;
+            in_ws = 0;
+        }
+
+        col += w;
+        i += step;
+    }
+
+    *out_end = len;
+    *out_next = len;
+    if (out_next_sgr && next_sgr_sz > 0) {
+        snprintf(out_next_sgr, next_sgr_sz, "%s", sgr);
+    }
+}
+
+static void es_print_wrapped_open(const char *s, size_t len, int nw, size_t line_no, int use_color, int wrap_cols) {
+    int gutter_w = nw + 3;
+    if (wrap_cols <= gutter_w) {
+        if (use_color) {
+            printf("\x1b[38;5;240m%*zu │\x1b[0m %.*s\x1b[0m\n", nw, line_no, (int)len, s);
+        } else {
+            printf("%*zu | %.*s\n", nw, line_no, (int)len, s);
+        }
+        return;
+    }
+
+    int text_w = wrap_cols - gutter_w;
+    size_t pos = 0;
+    int is_cont = 0;
+    char active_sgr[ES_SGR_BUF_SZ];
+    active_sgr[0] = '\0';
+
+    do {
+        size_t chunk_end = len;
+        size_t next_pos = len;
+        char next_sgr[ES_SGR_BUF_SZ];
+        next_sgr[0] = '\0';
+
+        es_ansi_wrap_chunk(s, len, pos, text_w, active_sgr, &chunk_end, &next_pos, next_sgr, sizeof(next_sgr));
+
+        if (!is_cont) {
+            if (use_color) {
+                printf("\x1b[38;5;240m%*zu │\x1b[0m ", nw, line_no);
+            } else {
+                printf("%*zu | ", nw, line_no);
+            }
+        } else {
+            if (use_color) {
+                printf("\x1b[38;5;240m%*s │\x1b[0m ", nw, "");
+            } else {
+                printf("%*s | ", nw, "");
+            }
+        }
+
+        if (use_color && active_sgr[0]) {
+            fputs(active_sgr, stdout);
+        }
+        if (chunk_end > pos) {
+            fwrite(s + pos, 1, chunk_end - pos, stdout);
+        }
+        if (use_color) {
+            fputs("\x1b[0m\n", stdout);
+        } else {
+            putchar('\n');
+        }
+
+        snprintf(active_sgr, sizeof(active_sgr), "%s", next_sgr);
+        if (next_pos <= pos && pos < len) {
+            size_t step = 0;
+            es_utf8_cp_at(s + pos, len - pos, &step);
+            pos += (step > 0 ? step : 1);
+        } else {
+            pos = next_pos;
+        }
+        is_cont = 1;
+    } while (pos < len);
+}
+
 static int bi_open(int argc, char **argv) {
-    int use_color = isatty(STDOUT_FILENO);
+    int is_tty = isatty(STDOUT_FILENO);
+    int use_color = is_tty;
+    int force_color = 0;
+    int wrap_cols = is_tty ? es_tty_cols(STDOUT_FILENO) : 0;
     int files_start = 1;
     while (files_start < argc && argv[files_start][0] == '-' && argv[files_start][1] != '\0') {
         if (strcmp(argv[files_start], "-h") == 0 || strcmp(argv[files_start], "--help") == 0) {
@@ -9609,8 +9826,10 @@ static int bi_open(int argc, char **argv) {
         files_start++;
     } else if (files_start < argc && strcmp(argv[files_start], "--color") == 0) {
         use_color = 1;
+        force_color = 1;
         files_start++;
     }
+    int show_gutter = is_tty || force_color;
     int nfiles = argc - files_start;
     if (nfiles <= 0) {
         es_lines ls = { NULL, 0, 0 };
@@ -9620,13 +9839,17 @@ static int bi_open(int argc, char **argv) {
         int bc = 0;
         es_pbuf pb = { NULL, 0, 0 };
         for (size_t i = 0; i < ls.count; i++) {
+            if (!show_gutter) {
+                puts(ls.lines[i]);
+                continue;
+            }
             pb.len = 0;
             if (pb.buf) pb.buf[0] = '\0';
             if (use_color) {
                 es_hl_format_line(&pb, ls.lines[i], strlen(ls.lines[i]), ES_HL_AUTO, &bc, NULL);
-                printf("\x1b[38;5;240m%*zu │\x1b[0m %s\n", nw, i + 1, pb.buf ? pb.buf : "");
+                es_print_wrapped_open(pb.buf ? pb.buf : "", pb.len, nw, i + 1, 1, wrap_cols);
             } else {
-                printf("%*zu | %s\n", nw, i + 1, ls.lines[i]);
+                es_print_wrapped_open(ls.lines[i], strlen(ls.lines[i]), nw, i + 1, 0, wrap_cols);
             }
         }
         free(pb.buf);
@@ -9645,7 +9868,7 @@ static int bi_open(int argc, char **argv) {
         es_lines ls = { NULL, 0, 0 };
         es_read_stream_lines(fp, &ls);
         fclose(fp);
-        if (nfiles > 1) {
+        if (nfiles > 1 && show_gutter) {
             if (use_color) {
                 printf("\x1b[38;5;242m─── %s ───\x1b[0m\n", argv[f]);
             } else {
@@ -9658,13 +9881,17 @@ static int bi_open(int argc, char **argv) {
         int bc = 0;
         es_pbuf pb = { NULL, 0, 0 };
         for (size_t i = 0; i < ls.count; i++) {
+            if (!show_gutter) {
+                puts(ls.lines[i]);
+                continue;
+            }
             pb.len = 0;
             if (pb.buf) pb.buf[0] = '\0';
             if (use_color) {
                 es_hl_format_line(&pb, ls.lines[i], strlen(ls.lines[i]), lang, &bc, NULL);
-                printf("\x1b[38;5;240m%*zu │\x1b[0m %s\n", nw, i + 1, pb.buf ? pb.buf : "");
+                es_print_wrapped_open(pb.buf ? pb.buf : "", pb.len, nw, i + 1, 1, wrap_cols);
             } else {
-                printf("%*zu | %s\n", nw, i + 1, ls.lines[i]);
+                es_print_wrapped_open(ls.lines[i], strlen(ls.lines[i]), nw, i + 1, 0, wrap_cols);
             }
         }
         free(pb.buf);
@@ -9750,59 +9977,6 @@ static int es_read_key_fd(int fd, int prev_cols, int prev_rows) {
     return ES_KEY_ESC;
 }
 
-static size_t es_ansi_skip_cols(const char *s, size_t len, int skip_cols, int *out_vis) {
-    size_t i = 0;
-    int col = 0;
-    int in_esc = 0;
-    while (i < len && col < skip_cols) {
-        unsigned char c = (unsigned char)s[i];
-        if (in_esc) {
-            if (c == 'm' || isalpha(c)) in_esc = 0;
-            i++;
-            continue;
-        }
-        if (c == ES_KEY_ESC && i + 1 < len && s[i + 1] == '[') {
-            in_esc = 1;
-            i += 2;
-            continue;
-        }
-        size_t step = 0;
-        unsigned int cp = es_utf8_cp_at(s + i, len - i, &step);
-        if (step == 0) break;
-        col += es_cp_width(cp);
-        i += step;
-    }
-    if (out_vis) *out_vis = col;
-    return i;
-}
-
-static size_t es_ansi_fit_cols(const char *s, size_t len, int max_cols) {
-    size_t i = 0;
-    int col = 0;
-    int in_esc = 0;
-    while (i < len) {
-        unsigned char c = (unsigned char)s[i];
-        if (in_esc) {
-            if (c == 'm' || isalpha(c)) in_esc = 0;
-            i++;
-            continue;
-        }
-        if (c == ES_KEY_ESC && i + 1 < len && s[i + 1] == '[') {
-            in_esc = 1;
-            i += 2;
-            continue;
-        }
-        size_t step = 0;
-        unsigned int cp = es_utf8_cp_at(s + i, len - i, &step);
-        if (step == 0) break;
-        int w = es_cp_width(cp);
-        if (col + w > max_cols) break;
-        col += w;
-        i += step;
-    }
-    return i;
-}
-
 static int es_find_match_idx(const es_lines *ls, const char *q, size_t from, int dir) {
     if (!q || !*q || ls->count == 0) return -1;
     if (dir >= 0) {
@@ -9821,6 +9995,123 @@ static int es_find_match_idx(const es_lines *ls, const char *q, size_t from, int
         }
     }
     return -1;
+}
+
+typedef struct {
+    size_t line_idx;
+    size_t start_off;
+    size_t end_off;
+    int is_cont;
+    char sgr[ES_SGR_BUF_SZ];
+} es_vrow;
+
+typedef struct {
+    es_vrow *items;
+    size_t count;
+    size_t cap;
+} es_vrows;
+
+static void es_vrows_push(es_vrows *vr, size_t line_idx, size_t start_off, size_t end_off, int is_cont, const char *sgr) {
+    if (vr->count >= vr->cap) {
+        size_t ncap = vr->cap ? vr->cap * 2 : 256;
+        es_vrow *ni = realloc(vr->items, ncap * sizeof(es_vrow));
+        if (!ni) return;
+        vr->items = ni;
+        vr->cap = ncap;
+    }
+    es_vrow *it = &vr->items[vr->count++];
+    it->line_idx = line_idx;
+    it->start_off = start_off;
+    it->end_off = end_off;
+    it->is_cont = is_cont;
+    snprintf(it->sgr, sizeof(it->sgr), "%s", sgr ? sgr : "");
+}
+
+static void es_build_vrows(
+    es_vrows *vr,
+    const es_lines *ls,
+    const int *block_states,
+    int lang,
+    const char *search_q,
+    int text_w,
+    es_pbuf *tmp_hl
+) {
+    vr->count = 0;
+    if (text_w < 1) text_w = 1;
+    const char *sq = (search_q && search_q[0]) ? search_q : NULL;
+    for (size_t i = 0; i < ls->count; i++) {
+        tmp_hl->len = 0;
+        if (tmp_hl->buf) tmp_hl->buf[0] = '\0';
+        int bc = block_states ? block_states[i] : 0;
+        es_hl_format_line(tmp_hl, ls->lines[i], strlen(ls->lines[i]), lang, &bc, sq);
+        const char *hstr = tmp_hl->buf ? tmp_hl->buf : "";
+        size_t hlen = tmp_hl->len;
+
+        size_t pos = 0;
+        int is_cont = 0;
+        char active_sgr[ES_SGR_BUF_SZ];
+        active_sgr[0] = '\0';
+        do {
+            size_t chunk_end = hlen;
+            size_t next_pos = hlen;
+            char next_sgr[ES_SGR_BUF_SZ];
+            next_sgr[0] = '\0';
+            es_ansi_wrap_chunk(hstr, hlen, pos, text_w, active_sgr, &chunk_end, &next_pos, next_sgr, sizeof(next_sgr));
+            es_vrows_push(vr, i, pos, chunk_end, is_cont, active_sgr);
+            snprintf(active_sgr, sizeof(active_sgr), "%s", next_sgr);
+            if (next_pos <= pos && pos < hlen) {
+                size_t step = 0;
+                es_utf8_cp_at(hstr + pos, hlen - pos, &step);
+                pos += (step > 0 ? step : 1);
+            } else {
+                pos = next_pos;
+            }
+            is_cont = 1;
+        } while (pos < hlen);
+    }
+}
+
+static size_t es_vrow_for_line(const es_vrows *vr, size_t line_idx) {
+    for (size_t i = 0; i < vr->count; i++) {
+        if (vr->items[i].line_idx >= line_idx) {
+            return i;
+        }
+    }
+    return vr->count > 0 ? vr->count - 1 : 0;
+}
+
+static int es_line_has_num_prefix(const char *s, size_t len) {
+    size_t i = 0;
+    while (i < len) {
+        if (s[i] == ES_KEY_ESC && i + 1 < len && s[i + 1] == '[') {
+            i += 2;
+            while (i < len && !isalpha((unsigned char)s[i]) && s[i] != 'm') i++;
+            if (i < len) i++;
+            continue;
+        }
+        if (s[i] == ' ') {
+            i++;
+            continue;
+        }
+        break;
+    }
+    size_t dstart = i;
+    while (i < len && isdigit((unsigned char)s[i])) i++;
+    if (i > dstart) {
+        if (i < len && s[i] == ':') return 1;
+        if (i + 3 <= len && memcmp(s + i, " | ", 3) == 0) return 1;
+        if (i + 5 <= len && memcmp(s + i, " │ ", 5) == 0) return 1;
+        if (i + 4 <= len && memcmp(s + i, " │", 4) == 0) return 1;
+    }
+    i = dstart;
+    while (i < len && s[i] != ':' && s[i] != ' ' && s[i] != '\t') i++;
+    if (i > dstart && i < len && s[i] == ':') {
+        i++;
+        size_t nd = i;
+        while (i < len && isdigit((unsigned char)s[i])) i++;
+        if (i > nd && i < len && s[i] == ':') return 1;
+    }
+    return 0;
 }
 
 static int bi_get(int argc, char **argv) {
@@ -9910,23 +10201,36 @@ static int bi_get(int argc, char **argv) {
     es_write_all(tty_fd, enter_seq, strlen(enter_seq));
 
     size_t top = 0;
-    int hscroll = 0;
     int mode = 0;
     int search_dir = 1;
+    int search_dirty = 1;
     char search_q[ES_MAX_SUGGEST] = "";
     char input_buf[ES_MAX_SUGGEST] = "";
     size_t input_len = 0;
     int count_acc = 0;
     int pending_g = 0;
     int pending_Z = 0;
+    int show_gutter = 1;
+    if (argc < 2 || strcmp(argv[1], "-") == 0) {
+        for (size_t i = 0; i < ls.count; i++) {
+            if (ls.lines[i][0] != '\0') {
+                if (es_line_has_num_prefix(ls.lines[i], strlen(ls.lines[i]))) {
+                    show_gutter = 0;
+                }
+                break;
+            }
+        }
+    }
     int nw = es_count_digits(ls.count);
     if (nw < 3) nw = 3;
     if (nw > 20) nw = 20;
 
     es_pbuf frame = { NULL, 0, 0 };
     es_pbuf hl = { NULL, 0, 0 };
+    es_vrows vrows = { NULL, 0, 0 };
     int last_cols = 0;
     int last_rows = 0;
+    int last_wrap_w = 0;
     g_winch = 0;
 
     while (1) {
@@ -9935,10 +10239,23 @@ static int bi_get(int argc, char **argv) {
         if (cols < 16) cols = 16;
         if (rows < 3) rows = 3;
         int resized = (cols != last_cols || rows != last_rows);
+        int gutter_w = show_gutter ? (nw + 3) : 0;
+        int text_w = cols > gutter_w ? cols - gutter_w : 1;
+
+        if (text_w != last_wrap_w || search_dirty) {
+            size_t anchor_line = (vrows.count > 0 && top < vrows.count) ? vrows.items[top].line_idx : 0;
+            es_build_vrows(&vrows, &ls, block_states, lang, search_q, text_w, &hl);
+            last_wrap_w = text_w;
+            search_dirty = 0;
+            if (resized) {
+                top = es_vrow_for_line(&vrows, anchor_line);
+            }
+        }
+
         last_cols = cols;
         last_rows = rows;
         int view_rows = rows - 1;
-        size_t max_top = ls.count > (size_t)view_rows ? ls.count - (size_t)view_rows : 0;
+        size_t max_top = vrows.count > (size_t)view_rows ? vrows.count - (size_t)view_rows : 0;
         if (top > max_top) top = max_top;
 
         frame.len = 0;
@@ -9949,26 +10266,34 @@ static int bi_get(int argc, char **argv) {
             es_hl_buf_put(&frame, "\x1b[?2026h\x1b[H");
         }
 
-        int gutter_w = nw + 3;
-        int text_w = cols > gutter_w ? cols - gutter_w : 1;
-
+        size_t cached_line = (size_t)-1;
         for (int r = 0; r < view_rows; r++) {
-            size_t idx = top + (size_t)r;
-            if (idx < ls.count) {
-                char numbuf[64];
-                snprintf(numbuf, sizeof(numbuf), "\x1b[38;5;240m%*zu │\x1b[0m ", nw, idx + 1);
-                es_hl_buf_put(&frame, numbuf);
+            size_t vidx = top + (size_t)r;
+            if (vidx < vrows.count) {
+                const es_vrow *vr = &vrows.items[vidx];
+                if (show_gutter) {
+                    char numbuf[64];
+                    if (!vr->is_cont) {
+                        snprintf(numbuf, sizeof(numbuf), "\x1b[38;5;240m%*zu │\x1b[0m ", nw, vr->line_idx + 1);
+                    } else {
+                        snprintf(numbuf, sizeof(numbuf), "\x1b[38;5;240m%*s │\x1b[0m ", nw, "");
+                    }
+                    es_hl_buf_put(&frame, numbuf);
+                }
 
-                hl.len = 0;
-                if (hl.buf) hl.buf[0] = '\0';
-                int bc = block_states ? block_states[idx] : 0;
-                es_hl_format_line(&hl, ls.lines[idx], strlen(ls.lines[idx]), lang, &bc, search_q[0] ? search_q : NULL);
+                if (vr->line_idx != cached_line) {
+                    hl.len = 0;
+                    if (hl.buf) hl.buf[0] = '\0';
+                    int bc = block_states ? block_states[vr->line_idx] : 0;
+                    es_hl_format_line(&hl, ls.lines[vr->line_idx], strlen(ls.lines[vr->line_idx]), lang, &bc, search_q[0] ? search_q : NULL);
+                    cached_line = vr->line_idx;
+                }
                 const char *hstr = hl.buf ? hl.buf : "";
-                size_t hlen = hl.len;
-                size_t start_off = hscroll > 0 ? es_ansi_skip_cols(hstr, hlen, hscroll, NULL) : 0;
-                if (start_off < hlen) {
-                    size_t fit = es_ansi_fit_cols(hstr + start_off, hlen - start_off, text_w);
-                    es_pbuf_push(&frame, hstr + start_off, fit);
+                if (vr->sgr[0]) {
+                    es_hl_buf_put(&frame, vr->sgr);
+                }
+                if (vr->end_off > vr->start_off && vr->end_off <= hl.len) {
+                    es_pbuf_push(&frame, hstr + vr->start_off, vr->end_off - vr->start_off);
                 }
                 es_hl_buf_put(&frame, "\x1b[0m\x1b[K");
             } else {
@@ -9997,7 +10322,9 @@ static int bi_get(int argc, char **argv) {
             es_hl_buf_put(&frame, status_l);
             es_hl_buf_put(&frame, "\x1b[?25h\x1b[?2026l");
         } else {
-            size_t end_line = top + (size_t)view_rows;
+            size_t end_vidx = top + (size_t)view_rows;
+            if (end_vidx > vrows.count) end_vidx = vrows.count;
+            size_t end_line = (end_vidx > 0 && vrows.count > 0) ? (vrows.items[end_vidx - 1].line_idx + 1) : 0;
             if (end_line > ls.count) end_line = ls.count;
             int pct = ls.count > 0 ? (int)((end_line * 100) / ls.count) : 100;
             if (search_q[0]) {
@@ -10047,10 +10374,18 @@ static int bi_get(int argc, char **argv) {
                     search_dir = (mode == 1) ? 1 : -1;
                     if (input_buf[0]) {
                         snprintf(search_q, sizeof(search_q), "%s", input_buf);
+                        search_dirty = 1;
                     }
-                    int m = es_find_match_idx(&ls, search_q, search_dir > 0 ? top : (top > 0 ? top - 1 : 0), search_dir);
+                    size_t cur_line = (vrows.count > 0 && top < vrows.count) ? vrows.items[top].line_idx : 0;
+                    int m = es_find_match_idx(&ls, search_q, search_dir > 0 ? cur_line : (cur_line > 0 ? cur_line - 1 : 0), search_dir);
                     if (m >= 0) {
-                        top = (size_t)m;
+                        if (search_dirty) {
+                            es_build_vrows(&vrows, &ls, block_states, lang, search_q, text_w, &hl);
+                            last_wrap_w = text_w;
+                            search_dirty = 0;
+                            max_top = vrows.count > (size_t)view_rows ? vrows.count - (size_t)view_rows : 0;
+                        }
+                        top = es_vrow_for_line(&vrows, (size_t)m);
                         if (top > max_top) top = max_top;
                     }
                 } else if (mode == 3) {
@@ -10058,7 +10393,7 @@ static int bi_get(int argc, char **argv) {
                         long target = atol(input_buf);
                         if (target <= 1) top = 0;
                         else {
-                            size_t t = (size_t)(target - 1);
+                            size_t t = es_vrow_for_line(&vrows, (size_t)(target - 1));
                             top = t > max_top ? max_top : t;
                         }
                     }
@@ -10091,7 +10426,7 @@ static int bi_get(int argc, char **argv) {
             pending_g = 0;
             if (key == 'g') {
                 if (count_acc > 0) {
-                    size_t t = (size_t)(count_acc - 1);
+                    size_t t = es_vrow_for_line(&vrows, (size_t)(count_acc - 1));
                     top = t > max_top ? max_top : t;
                 } else {
                     top = 0;
@@ -10103,7 +10438,7 @@ static int bi_get(int argc, char **argv) {
 
         if (key >= '0' && key <= '9') {
             if (key == '0' && count_acc == 0) {
-                hscroll = 0;
+
             } else {
                 count_acc = count_acc * 10 + (key - '0');
                 if (count_acc > 1000000) count_acc = 1000000;
@@ -10123,28 +10458,22 @@ static int bi_get(int argc, char **argv) {
             top = (top + (size_t)step < max_top) ? (top + (size_t)step) : max_top;
         } else if (key == 'k' || key == ES_KEY_ARROW_UP || key == ES_KEY_CTRL_P) {
             top = (top > (size_t)step) ? (top - (size_t)step) : 0;
-        } else if (key == 'h' || key == ES_KEY_ARROW_LEFT) {
-            int hs = had_count ? step : 4;
-            hscroll = hscroll > hs ? hscroll - hs : 0;
-        } else if (key == 'l' || key == ES_KEY_ARROW_RIGHT) {
-            int hs = had_count ? step : 4;
-            hscroll += hs;
-        } else if (key == '^' || key == ES_KEY_HOME) {
-            hscroll = 0;
         } else if (key == 'g') {
             if (had_count) {
-                size_t t = (size_t)(step - 1);
+                size_t t = es_vrow_for_line(&vrows, (size_t)(step - 1));
                 top = t > max_top ? max_top : t;
             } else {
                 pending_g = 1;
             }
         } else if (key == 'G' || key == ES_KEY_END) {
             if (had_count) {
-                size_t t = (size_t)(step - 1);
+                size_t t = es_vrow_for_line(&vrows, (size_t)(step - 1));
                 top = t > max_top ? max_top : t;
             } else {
                 top = max_top;
             }
+        } else if (key == ES_KEY_HOME) {
+            top = 0;
         } else if (key == 'd' || key == ES_KEY_CTRL_D) {
             size_t half = (size_t)(view_rows > 2 ? view_rows / 2 : 1);
             top = (top + half < max_top) ? (top + half) : max_top;
@@ -10170,22 +10499,27 @@ static int bi_get(int argc, char **argv) {
             input_buf[0] = '\0';
             input_len = 0;
         } else if (key == 'n' && search_q[0]) {
-            size_t start = search_dir > 0 ? (top + 1 < ls.count ? top + 1 : 0) : (top > 0 ? top - 1 : ls.count - 1);
+            size_t cur_line = (vrows.count > 0 && top < vrows.count) ? vrows.items[top].line_idx : 0;
+            size_t start = search_dir > 0 ? (cur_line + 1 < ls.count ? cur_line + 1 : 0) : (cur_line > 0 ? cur_line - 1 : ls.count - 1);
             int m = es_find_match_idx(&ls, search_q, start, search_dir);
             if (m >= 0) {
-                top = (size_t)m;
+                top = es_vrow_for_line(&vrows, (size_t)m);
                 if (top > max_top) top = max_top;
             }
         } else if (key == 'N' && search_q[0]) {
             int rev = -search_dir;
-            size_t start = rev > 0 ? (top + 1 < ls.count ? top + 1 : 0) : (top > 0 ? top - 1 : ls.count - 1);
+            size_t cur_line = (vrows.count > 0 && top < vrows.count) ? vrows.items[top].line_idx : 0;
+            size_t start = rev > 0 ? (cur_line + 1 < ls.count ? cur_line + 1 : 0) : (cur_line > 0 ? cur_line - 1 : ls.count - 1);
             int m = es_find_match_idx(&ls, search_q, start, rev);
             if (m >= 0) {
-                top = (size_t)m;
+                top = es_vrow_for_line(&vrows, (size_t)m);
                 if (top > max_top) top = max_top;
             }
         } else if (key == ES_KEY_ESC) {
-            search_q[0] = '\0';
+            if (search_q[0]) {
+                search_q[0] = '\0';
+                search_dirty = 1;
+            }
         }
     }
 
@@ -10194,6 +10528,7 @@ static int bi_get(int argc, char **argv) {
     tcsetattr(tty_fd, TCSADRAIN, &old_t);
     close(tty_fd);
 
+    free(vrows.items);
     free(block_states);
     free(frame.buf);
     free(hl.buf);
@@ -10262,28 +10597,57 @@ typedef struct {
     int total_matches;
 } es_rg_opts;
 
-static int es_rg_find_span(const es_rg_opts *opt, const char *line, size_t len, size_t from, size_t *out_s, size_t *out_e) {
-    if (opt->fixed) {
-        if (opt->pat_len == 0 || from + opt->pat_len > len) {
+static int es_literal_match_at(const char *hay, size_t hlen, size_t pos, const char *pat, size_t plen, int ignore_case, size_t *out_end) {
+    if (plen == 0 || pos >= hlen) {
+        return 0;
+    }
+    if (!ignore_case) {
+        if (pos + plen <= hlen && memcmp(hay + pos, pat, plen) == 0) {
+            if (out_end) *out_end = pos + plen;
+            return 1;
+        }
+        return 0;
+    }
+    size_t hi = pos;
+    size_t pi = 0;
+    while (pi < plen) {
+        if (hi >= hlen) {
             return 0;
         }
-        for (size_t i = from; i + opt->pat_len <= len; i++) {
-            int ok = 1;
-            if (opt->ignore_case) {
-                for (size_t k = 0; k < opt->pat_len; k++) {
-                    if (tolower((unsigned char)line[i + k]) != tolower((unsigned char)opt->pattern[k])) {
-                        ok = 0;
-                        break;
-                    }
+        size_t hstep = 0, pstep = 0;
+        unsigned int hc = es_utf8_cp_at(hay + hi, hlen - hi, &hstep);
+        unsigned int pc = es_utf8_cp_at(pat + pi, plen - pi, &pstep);
+        if (hstep == 0 || pstep == 0) {
+            return 0;
+        }
+        if (es_cp_lower(hc) != es_cp_lower(pc)) {
+            return 0;
+        }
+        hi += hstep;
+        pi += pstep;
+    }
+    if (out_end) *out_end = hi;
+    return 1;
+}
+
+static int es_rg_find_span(const es_rg_opts *opt, const char *line, size_t len, size_t from, size_t *out_s, size_t *out_e) {
+    if (opt->fixed) {
+        if (opt->pat_len == 0 || from >= len) {
+            return 0;
+        }
+        for (size_t i = from; i < len; ) {
+            size_t mend = i;
+            if (es_literal_match_at(line, len, i, opt->pattern, opt->pat_len, opt->ignore_case, &mend)) {
+                size_t mlen = mend - i;
+                if (!opt->word || es_word_boundary_at(line, len, i, mlen)) {
+                    *out_s = i;
+                    *out_e = mend;
+                    return 1;
                 }
-            } else {
-                ok = (memcmp(line + i, opt->pattern, opt->pat_len) == 0);
             }
-            if (ok && (!opt->word || es_word_boundary_at(line, len, i, opt->pat_len))) {
-                *out_s = i;
-                *out_e = i + opt->pat_len;
-                return 1;
-            }
+            size_t step = 0;
+            es_utf8_cp_at(line + i, len - i, &step);
+            i += (step > 0 ? step : 1);
         }
         return 0;
     }
@@ -10319,17 +10683,20 @@ static void es_rg_print_line(const es_rg_opts *opt, const char *path, size_t lno
         printf("\x1b[1;38;5;176m%s\x1b[0m\n", path);
         *printed_header = 1;
     }
-    if (opt->use_color) {
-        if (path) {
-            printf("\x1b[38;5;114m%zu\x1b[38;5;240m:\x1b[0m ", lno);
+    int skip_lno = (!path && es_line_has_num_prefix(line, len));
+    if (!skip_lno) {
+        if (opt->use_color) {
+            if (path) {
+                printf("\x1b[38;5;114m%zu\x1b[38;5;240m:\x1b[0m ", lno);
+            } else {
+                printf("\x1b[38;5;114m%zu\x1b[38;5;240m:\x1b[0m ", lno);
+            }
         } else {
-            printf("\x1b[38;5;114m%zu\x1b[38;5;240m:\x1b[0m ", lno);
-        }
-    } else {
-        if (path) {
-            printf("%s:%zu:", path, lno);
-        } else {
-            printf("%zu:", lno);
+            if (path) {
+                printf("%s:%zu:", path, lno);
+            } else {
+                printf("%zu:", lno);
+            }
         }
     }
     if (!opt->use_color || opt->invert) {
@@ -10427,7 +10794,35 @@ static void es_rg_search_stream(es_rg_opts *opt, FILE *fp, const char *path) {
     free(line);
 }
 
-static void es_rg_walk(es_rg_opts *opt, const char *path, int depth) {
+static const char *es_path_ext_ptr(const char *path) {
+    const char *base = es_path_basename(path);
+    const char *dot = strrchr(base, '.');
+    if (!dot || dot == base || dot[1] == '\0') {
+        return "";
+    }
+    return dot + 1;
+}
+
+static int es_rg_cmp_path(const void *a, const void *b) {
+    const char *pa = *(const char *const *)a;
+    const char *pb = *(const char *const *)b;
+    const char *ea = es_path_ext_ptr(pa);
+    const char *eb = es_path_ext_ptr(pb);
+    int ha = (ea[0] != '\0');
+    int hb = (eb[0] != '\0');
+    if (ha != hb) {
+        return hb - ha;
+    }
+    if (ha && hb) {
+        int ec = strcasecmp(ea, eb);
+        if (ec != 0) return ec;
+    }
+    int pc = strcasecmp(pa, pb);
+    if (pc != 0) return pc;
+    return strcmp(pa, pb);
+}
+
+static void es_rg_walk(es_rg_opts *opt, const char *path, int depth, es_lines *files) {
     if (depth > 64) return;
     struct stat st;
     if (lstat(path, &st) != 0) {
@@ -10440,10 +10835,7 @@ static void es_rg_walk(es_rg_opts *opt, const char *path, int depth) {
         const char *base = es_path_basename(path);
         if (opt->glob_pat && fnmatch(opt->glob_pat, base, 0) != 0) return;
         if (opt->ext_pat && !es_rg_ext_match(path, opt->ext_pat)) return;
-        FILE *fp = fopen(path, "r");
-        if (!fp) return;
-        es_rg_search_stream(opt, fp, path);
-        fclose(fp);
+        es_lines_push(files, path, strlen(path));
         return;
     }
     if (!S_ISDIR(st.st_mode)) {
@@ -10471,7 +10863,7 @@ static void es_rg_walk(es_rg_opts *opt, const char *path, int depth) {
             }
             memcpy(child + pl, de->d_name, nl + 1);
         }
-        es_rg_walk(opt, child, depth + 1);
+        es_rg_walk(opt, child, depth + 1, files);
     }
     closedir(d);
 }
@@ -10479,6 +10871,7 @@ static void es_rg_walk(es_rg_opts *opt, const char *path, int depth) {
 static int bi_rg(int argc, char **argv) {
     es_rg_opts opt;
     memset(&opt, 0, sizeof(opt));
+    opt.fixed = 1;
     opt.use_color = isatty(STDOUT_FILENO);
     opt.show_hidden = 1;
     int force_cs = 0;
@@ -10497,7 +10890,7 @@ static int bi_rg(int argc, char **argv) {
             printf("usage: rg [options] <pattern> [path...]\n\n");
             printf("  -i, --ignore-case         Case-insensitive search\n");
             printf("  -s, --case-sensitive      Case-sensitive search\n");
-            printf("  -F, --fixed-strings       Treat pattern as literal string\n");
+            printf("  -F, --fixed-strings       Treat pattern as literal string (default)\n");
             printf("  -w, --word-regexp         Match whole words only\n");
             printf("  -v, --invert-match        Select non-matching lines\n");
             printf("  -n, --line-number         Show line numbers\n");
@@ -10585,12 +10978,25 @@ static int bi_rg(int argc, char **argv) {
     }
     if (tcount == 0 && !isatty(STDIN_FILENO)) {
         es_rg_search_stream(&opt, stdin, NULL);
-    } else if (tcount == 0) {
-        es_rg_walk(&opt, ".", 0);
     } else {
-        for (int t = 0; t < tcount; t++) {
-            es_rg_walk(&opt, targets[t], 0);
+        es_lines files = { NULL, 0, 0 };
+        if (tcount == 0) {
+            es_rg_walk(&opt, ".", 0, &files);
+        } else {
+            for (int t = 0; t < tcount; t++) {
+                es_rg_walk(&opt, targets[t], 0, &files);
+            }
         }
+        if (files.count > 1) {
+            qsort(files.lines, files.count, sizeof(char *), es_rg_cmp_path);
+        }
+        for (size_t k = 0; k < files.count; k++) {
+            FILE *fp = fopen(files.lines[k], "r");
+            if (!fp) continue;
+            es_rg_search_stream(&opt, fp, files.lines[k]);
+            fclose(fp);
+        }
+        es_lines_free(&files);
     }
     if (opt.use_regex) {
         regfree(&opt.re);
@@ -10661,24 +11067,16 @@ static int es_fd_match_name(const es_fd_opts *opt, const char *name, size_t *out
     }
     size_t nlen = strlen(name);
     if (opt->fixed) {
-        if (opt->pat_len > nlen) return 0;
-        for (size_t i = 0; i + opt->pat_len <= nlen; i++) {
-            int ok = 1;
-            if (opt->ignore_case) {
-                for (size_t k = 0; k < opt->pat_len; k++) {
-                    if (tolower((unsigned char)name[i + k]) != tolower((unsigned char)opt->pattern[k])) {
-                        ok = 0;
-                        break;
-                    }
-                }
-            } else {
-                ok = (memcmp(name + i, opt->pattern, opt->pat_len) == 0);
-            }
-            if (ok) {
+        for (size_t i = 0; i < nlen; ) {
+            size_t mend = i;
+            if (es_literal_match_at(name, nlen, i, opt->pattern, opt->pat_len, opt->ignore_case, &mend)) {
                 *out_s = i;
-                *out_e = i + opt->pat_len;
+                *out_e = mend;
                 return 1;
             }
+            size_t step = 0;
+            es_utf8_cp_at(name + i, nlen - i, &step);
+            i += (step > 0 ? step : 1);
         }
         return 0;
     }
@@ -10734,7 +11132,81 @@ static void es_fd_print_entry(const es_fd_opts *opt, const char *path, const str
     printf("\x1b[0m\n");
 }
 
-static void es_fd_walk(es_fd_opts *opt, const char *path, int depth) {
+typedef struct {
+    char *path;
+    struct stat lst;
+    size_t ms;
+    size_t me;
+    int type_rank;
+} es_fd_entry;
+
+typedef struct {
+    es_fd_entry *items;
+    size_t count;
+    size_t cap;
+} es_fd_list;
+
+static int es_fd_type_rank(const struct stat *st) {
+    if (S_ISDIR(st->st_mode)) return 0;
+    if (S_ISLNK(st->st_mode)) return 1;
+    if (S_ISREG(st->st_mode) && (st->st_mode & 0111)) return 2;
+    if (S_ISREG(st->st_mode)) return 3;
+    return 4;
+}
+
+static void es_fd_list_push(es_fd_list *list, const char *path, const struct stat *lst, size_t ms, size_t me) {
+    if (list->count >= list->cap) {
+        size_t ncap = list->cap ? list->cap * 2 : 128;
+        es_fd_entry *ni = realloc(list->items, ncap * sizeof(es_fd_entry));
+        if (!ni) return;
+        list->items = ni;
+        list->cap = ncap;
+    }
+    char *cp = strdup(path);
+    if (!cp) return;
+    es_fd_entry *e = &list->items[list->count++];
+    e->path = cp;
+    e->lst = *lst;
+    e->ms = ms;
+    e->me = me;
+    e->type_rank = es_fd_type_rank(lst);
+}
+
+static void es_fd_list_free(es_fd_list *list) {
+    for (size_t i = 0; i < list->count; i++) {
+        free(list->items[i].path);
+    }
+    free(list->items);
+    list->items = NULL;
+    list->count = 0;
+    list->cap = 0;
+}
+
+static int es_fd_cmp_entry(const void *a, const void *b) {
+    const es_fd_entry *ea = (const es_fd_entry *)a;
+    const es_fd_entry *eb = (const es_fd_entry *)b;
+    if (ea->type_rank != eb->type_rank) {
+        return ea->type_rank - eb->type_rank;
+    }
+    if (ea->type_rank == 2 || ea->type_rank == 3) {
+        const char *xa = es_path_ext_ptr(ea->path);
+        const char *xb = es_path_ext_ptr(eb->path);
+        int ha = (xa[0] != '\0');
+        int hb = (xb[0] != '\0');
+        if (ha != hb) {
+            return hb - ha;
+        }
+        if (ha && hb) {
+            int ec = strcasecmp(xa, xb);
+            if (ec != 0) return ec;
+        }
+    }
+    int pc = strcasecmp(ea->path, eb->path);
+    if (pc != 0) return pc;
+    return strcmp(ea->path, eb->path);
+}
+
+static void es_fd_walk(es_fd_opts *opt, const char *path, int depth, es_fd_list *list) {
     if (opt->max_depth >= 0 && depth > opt->max_depth) {
         return;
     }
@@ -10786,10 +11258,10 @@ static void es_fd_walk(es_fd_opts *opt, const char *path, int depth) {
         size_t ms = 0, me = 0;
         if (type_ok && ext_ok && es_fd_match_name(opt, de->d_name, &ms, &me)) {
             opt->total_found++;
-            es_fd_print_entry(opt, child, &lst, ms, me);
+            es_fd_list_push(list, child, &lst, ms, me);
         }
         if (is_dir && !is_lnk && (opt->max_depth < 0 || depth < opt->max_depth)) {
-            es_fd_walk(opt, child, depth + 1);
+            es_fd_walk(opt, child, depth + 1, list);
         }
     }
     closedir(d);
@@ -10798,6 +11270,7 @@ static void es_fd_walk(es_fd_opts *opt, const char *path, int depth) {
 static int bi_fd(int argc, char **argv) {
     es_fd_opts opt;
     memset(&opt, 0, sizeof(opt));
+    opt.fixed = 1;
     opt.use_color = isatty(STDOUT_FILENO);
     opt.use_icons = g_es.ls_icons_enabled;
     opt.show_hidden = 1;
@@ -10823,7 +11296,7 @@ static int bi_fd(int argc, char **argv) {
             printf("  -d, --max-depth <N>       Set maximum search depth\n");
             printf("  -E, --exclude <glob>      Exclude entries matching glob\n");
             printf("  -g, --glob                Match full name as glob pattern\n");
-            printf("  -F, --fixed-strings       Treat pattern as literal string\n");
+            printf("  -F, --fixed-strings       Treat pattern as literal string (default)\n");
             printf("  -i, --ignore-case         Case-insensitive search\n");
             printf("  -s, --case-sensitive      Case-sensitive search\n");
             printf("  -H, --hidden              Search hidden files and dirs (default)\n");
@@ -10900,13 +11373,21 @@ static int bi_fd(int argc, char **argv) {
             opt.fixed = 1;
         }
     }
+    es_fd_list list = { NULL, 0, 0 };
     if (tcount == 0) {
-        es_fd_walk(&opt, ".", 0);
+        es_fd_walk(&opt, ".", 0, &list);
     } else {
         for (int t = 0; t < tcount; t++) {
-            es_fd_walk(&opt, targets[t], 0);
+            es_fd_walk(&opt, targets[t], 0, &list);
         }
     }
+    if (list.count > 1) {
+        qsort(list.items, list.count, sizeof(es_fd_entry), es_fd_cmp_entry);
+    }
+    for (size_t k = 0; k < list.count; k++) {
+        es_fd_print_entry(&opt, list.items[k].path, &list.items[k].lst, list.items[k].ms, list.items[k].me);
+    }
+    es_fd_list_free(&list);
     if (opt.use_regex) {
         regfree(&opt.re);
     }
