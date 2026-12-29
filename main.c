@@ -156,6 +156,11 @@
 #define ES_KEY_CTRL_LEFT 1011
 #define ES_KEY_CTRL_RIGHT 1012
 #define ES_KEY_CTRL_BACKSPACE 1013
+#define ES_MOD_SHIFT 1
+#define ES_MOD_ALT 2
+#define ES_MOD_CTRL 4
+#define ES_KEY_COMBO_BASE 0x10000
+#define ES_KEY_COMBO(m, b) (ES_KEY_COMBO_BASE | (((m) & 7) << 12) | ((b) & 0xFFF))
 
 #define ES_TOK_WORD 0
 #define ES_TOK_PIPE 1
@@ -2341,46 +2346,118 @@ static void es_clear_binds(void) {
     g_es.bind_count = 0;
 }
 
+static int es_canonical_key(int mods, int base) {
+    mods &= 7;
+    if (base >= 'A' && base <= 'Z') {
+        mods |= ES_MOD_SHIFT;
+        base = tolower(base);
+    }
+    if (mods == 0) {
+        return base;
+    }
+    if (mods == ES_MOD_SHIFT && base == ES_KEY_TAB) {
+        return ES_KEY_SHIFT_TAB;
+    }
+    if (mods == ES_MOD_CTRL && base == ES_KEY_ARROW_LEFT) {
+        return ES_KEY_CTRL_LEFT;
+    }
+    if (mods == ES_MOD_CTRL && base == ES_KEY_ARROW_RIGHT) {
+        return ES_KEY_CTRL_RIGHT;
+    }
+    if ((mods == ES_MOD_CTRL || mods == ES_MOD_ALT) && base == ES_KEY_BACKSPACE) {
+        return ES_KEY_CTRL_BACKSPACE;
+    }
+    if (mods == ES_MOD_SHIFT && base >= 'a' && base <= 'z') {
+        return toupper(base);
+    }
+    if (mods == ES_MOD_CTRL && base >= 'a' && base <= 'z') {
+        return (base - 'a') + 1;
+    }
+    if (mods == ES_MOD_ALT && base >= 32 && base < 127) {
+        return ES_KEY_ALT_BASE + base;
+    }
+    if (mods == (ES_MOD_ALT | ES_MOD_SHIFT) && base >= 'a' && base <= 'z') {
+        return ES_KEY_ALT_BASE + toupper(base);
+    }
+    return ES_KEY_COMBO(mods, base);
+}
+
 static int es_parse_key_spec(const char *spec) {
     if (!spec || !*spec) {
         return -1;
     }
+    int mods = 0;
+    const char *p = spec;
+    while (*p) {
+        const char *sep = p;
+        while (*sep && *sep != '-' && *sep != '+') {
+            sep++;
+        }
+        if (*sep == '\0') {
+            break;
+        }
+        if (sep == p) {
+            break;
+        }
+        size_t tlen = (size_t)(sep - p);
+        char tok[32];
+        if (tlen >= sizeof(tok)) {
+            return -1;
+        }
+        for (size_t i = 0; i < tlen; i++) {
+            tok[i] = (char)tolower((unsigned char)p[i]);
+        }
+        tok[tlen] = '\0';
+        if (strcmp(tok, "ctrl") == 0 || strcmp(tok, "control") == 0 || strcmp(tok, "c") == 0) {
+            mods |= ES_MOD_CTRL;
+        } else if (strcmp(tok, "alt") == 0 || strcmp(tok, "meta") == 0 || strcmp(tok, "m") == 0 || strcmp(tok, "a") == 0) {
+            mods |= ES_MOD_ALT;
+        } else if (strcmp(tok, "shift") == 0 || strcmp(tok, "s") == 0) {
+            mods |= ES_MOD_SHIFT;
+        } else {
+            return -1;
+        }
+        p = sep + 1;
+    }
+    if (!*p) {
+        return -1;
+    }
+    if (p[1] == '\0') {
+        unsigned char ch = (unsigned char)p[0];
+        if (ch >= 32 && ch < 127) {
+            int base = (int)ch;
+            if (ch >= 'A' && ch <= 'Z') {
+                mods |= ES_MOD_SHIFT;
+                base = tolower((int)ch);
+            }
+            return es_canonical_key(mods, base);
+        }
+        return -1;
+    }
     char low[64];
     size_t n = 0;
-    while (spec[n] && n + 1 < sizeof(low)) {
-        low[n] = (char)tolower((unsigned char)spec[n]);
+    while (p[n] && n + 1 < sizeof(low)) {
+        low[n] = (char)tolower((unsigned char)p[n]);
         n++;
     }
     low[n] = '\0';
-    if (strcmp(low, "tab") == 0) return ES_KEY_TAB;
-    if (strcmp(low, "shift-tab") == 0 || strcmp(low, "shift+tab") == 0) return ES_KEY_SHIFT_TAB;
-    if (strcmp(low, "enter") == 0 || strcmp(low, "return") == 0) return ES_KEY_ENTER_CR;
-    if (strcmp(low, "esc") == 0 || strcmp(low, "escape") == 0) return ES_KEY_ESC;
-    if (strcmp(low, "backspace") == 0) return ES_KEY_BACKSPACE;
-    if (strcmp(low, "delete") == 0 || strcmp(low, "del") == 0) return ES_KEY_DELETE;
-    if (strcmp(low, "home") == 0) return ES_KEY_HOME;
-    if (strcmp(low, "end") == 0) return ES_KEY_END;
-    if (strcmp(low, "up") == 0) return ES_KEY_ARROW_UP;
-    if (strcmp(low, "down") == 0) return ES_KEY_ARROW_DOWN;
-    if (strcmp(low, "left") == 0) return ES_KEY_ARROW_LEFT;
-    if (strcmp(low, "right") == 0) return ES_KEY_ARROW_RIGHT;
-    if (strcmp(low, "ctrl-left") == 0 || strcmp(low, "ctrl+left") == 0) return ES_KEY_CTRL_LEFT;
-    if (strcmp(low, "ctrl-right") == 0 || strcmp(low, "ctrl+right") == 0) return ES_KEY_CTRL_RIGHT;
-    if (strcmp(low, "ctrl-backspace") == 0 || strcmp(low, "ctrl+backspace") == 0 ||
-        strcmp(low, "alt-backspace") == 0 || strcmp(low, "alt+backspace") == 0) return ES_KEY_CTRL_BACKSPACE;
-    const char *rest = NULL;
-    if (strncmp(low, "ctrl-", 5) == 0 || strncmp(low, "ctrl+", 5) == 0) rest = low + 5;
-    else if (strncmp(low, "c-", 2) == 0) rest = low + 2;
-    if (rest && rest[0] >= 'a' && rest[0] <= 'z' && rest[1] == '\0') {
-        return (rest[0] - 'a') + 1;
+    int base = -1;
+    if (strcmp(low, "tab") == 0) base = ES_KEY_TAB;
+    else if (strcmp(low, "enter") == 0 || strcmp(low, "return") == 0) base = ES_KEY_ENTER_CR;
+    else if (strcmp(low, "esc") == 0 || strcmp(low, "escape") == 0) base = ES_KEY_ESC;
+    else if (strcmp(low, "backspace") == 0 || strcmp(low, "bs") == 0) base = ES_KEY_BACKSPACE;
+    else if (strcmp(low, "delete") == 0 || strcmp(low, "del") == 0) base = ES_KEY_DELETE;
+    else if (strcmp(low, "home") == 0) base = ES_KEY_HOME;
+    else if (strcmp(low, "end") == 0) base = ES_KEY_END;
+    else if (strcmp(low, "up") == 0) base = ES_KEY_ARROW_UP;
+    else if (strcmp(low, "down") == 0) base = ES_KEY_ARROW_DOWN;
+    else if (strcmp(low, "left") == 0) base = ES_KEY_ARROW_LEFT;
+    else if (strcmp(low, "right") == 0) base = ES_KEY_ARROW_RIGHT;
+    else if (strcmp(low, "space") == 0) base = ' ';
+    if (base < 0) {
+        return -1;
     }
-    rest = NULL;
-    if (strncmp(low, "alt-", 4) == 0 || strncmp(low, "alt+", 4) == 0) rest = low + 4;
-    else if (strncmp(low, "a-", 2) == 0) rest = low + 2;
-    if (rest && (unsigned char)rest[0] >= 32 && (unsigned char)rest[0] < 127 && rest[1] == '\0') {
-        return ES_KEY_ALT_BASE + (unsigned char)rest[0];
-    }
-    return -1;
+    return es_canonical_key(mods, base);
 }
 
 static void es_set_bind(const char *spec, const char *cmd) {
@@ -2757,6 +2834,56 @@ static int read_key(void) {
         } else if (strcmp((char *)seq, "1;2Z") == 0 || strcmp((char *)seq, "9;2u") == 0 ||
                    strcmp((char *)seq, "9;2:1u") == 0 || strcmp((char *)seq, "27;2;9~") == 0) {
             return ES_KEY_SHIFT_TAB;
+        } else if (n > 1 && seq[n - 1] == 'u') {
+            int cp = 0, mod = 1;
+            if (sscanf((char *)seq, "%d;%d", &cp, &mod) == 2 && mod > 1) {
+                int mods = mod - 1;
+                int base = cp;
+                if (cp == 9) base = ES_KEY_TAB;
+                else if (cp == 13) base = ES_KEY_ENTER_CR;
+                else if (cp == 27) base = ES_KEY_ESC;
+                else if (cp == 127 || cp == 8) base = ES_KEY_BACKSPACE;
+                if (base >= 1 && base < 0xFFF) {
+                    return es_canonical_key(mods, base);
+                }
+            }
+        } else if (n > 1 && seq[n - 1] == '~') {
+            int k1 = 0, mod = 1, cp = 0;
+            if (sscanf((char *)seq, "27;%d;%d~", &mod, &cp) == 2 && mod > 1) {
+                int mods = mod - 1;
+                int base = cp;
+                if (cp == 9) base = ES_KEY_TAB;
+                else if (cp == 13) base = ES_KEY_ENTER_CR;
+                else if (cp == 27) base = ES_KEY_ESC;
+                else if (cp == 127 || cp == 8) base = ES_KEY_BACKSPACE;
+                if (base >= 1 && base < 0xFFF) {
+                    return es_canonical_key(mods, base);
+                }
+            } else if (sscanf((char *)seq, "%d;%d~", &k1, &mod) == 2 && mod > 1) {
+                int base = -1;
+                if (k1 == 3) base = ES_KEY_DELETE;
+                else if (k1 == 1 || k1 == 7) base = ES_KEY_HOME;
+                else if (k1 == 4 || k1 == 8) base = ES_KEY_END;
+                if (base > 0) {
+                    return es_canonical_key(mod - 1, base);
+                }
+            }
+        } else if (n > 1) {
+            int p1 = 0, mod = 1;
+            char final_ch = (char)seq[n - 1];
+            if (sscanf((char *)seq, "%d;%d", &p1, &mod) == 2 && p1 == 1 && mod > 1) {
+                int base = -1;
+                if (final_ch == 'A') base = ES_KEY_ARROW_UP;
+                else if (final_ch == 'B') base = ES_KEY_ARROW_DOWN;
+                else if (final_ch == 'C') base = ES_KEY_ARROW_RIGHT;
+                else if (final_ch == 'D') base = ES_KEY_ARROW_LEFT;
+                else if (final_ch == 'H') base = ES_KEY_HOME;
+                else if (final_ch == 'F') base = ES_KEY_END;
+                else if (final_ch == 'Z') base = ES_KEY_TAB;
+                if (base > 0) {
+                    return es_canonical_key(mod - 1, base);
+                }
+            }
         }
     } else if (seq[0] == 'O') {
         if (read_byte_timeout(&seq[1], 50) <= 0) {
@@ -2768,10 +2895,15 @@ static int read_key(void) {
         }
     } else if (seq[0] == ES_KEY_BACKSPACE || seq[0] == ES_KEY_CTRL_H) {
         return ES_KEY_CTRL_BACKSPACE;
+    } else if (seq[0] >= 1 && seq[0] <= 26 && seq[0] != ES_KEY_TAB && seq[0] != ES_KEY_ENTER_LF && seq[0] != ES_KEY_ENTER_CR) {
+        return es_canonical_key(ES_MOD_CTRL | ES_MOD_ALT, 'a' + seq[0] - 1);
     } else if (seq[0] < 32) {
         g_unget_byte = seq[0];
         return ES_KEY_ESC;
     } else if (seq[0] >= 32 && seq[0] < 127) {
+        if (seq[0] >= 'A' && seq[0] <= 'Z') {
+            return es_canonical_key(ES_MOD_ALT | ES_MOD_SHIFT, tolower((int)seq[0]));
+        }
         return ES_KEY_ALT_BASE + seq[0];
     }
     return ES_KEY_ESC;
