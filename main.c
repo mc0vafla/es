@@ -4074,7 +4074,7 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
 
         int rlen = (rprompt && rprompt[0]) ? visible_len(rprompt) : 0;
         size_t n = 0;
-        n += (size_t)snprintf(frame + n, frame_sz - n, "%s\r%s%s%s\x1b[K",
+        n += (size_t)snprintf(frame + n, frame_sz - n, "\x1b[?2026h%s\r%s%s%s\x1b[K",
                               first_frame ? "" : "\x1b[1A", prompt, hl, prev_trunc ? "…" : "");
         first_frame = 0;
         int shown_prev_vis = prev_vis + (prev_trunc ? 1 : 0);
@@ -4159,7 +4159,7 @@ static int run_history_menu(const char *prompt, const char *rprompt, char *buf, 
             n += (size_t)snprintf(frame + n, frame_sz - n, "\x1b[%dA", vis_rows);
         }
         int cur = hdr_len + qvis + 1;
-        n += (size_t)snprintf(frame + n, frame_sz - n, "\r\x1b[%dG", cur);
+        n += (size_t)snprintf(frame + n, frame_sz - n, "\r\x1b[%dG\x1b[?2026l", cur);
 
         ssize_t w = write(STDOUT_FILENO, frame, n);
         (void)w;
@@ -4374,6 +4374,7 @@ static void draw_tab_pager(const char *prompt, const char *rprompt, const char *
     if (!frame) return;
     frame_cap = g_es.render_out_cap;
     size_t n = 0;
+    n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[?2026h");
     int down_to_end = g_prev_end_row - g_prev_cursor_row;
     if (down_to_end > 0) {
         n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dB", down_to_end);
@@ -4418,7 +4419,7 @@ static void draw_tab_pager(const char *prompt, const char *rprompt, const char *
     if (up_rows > 0) {
         n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dA", up_rows);
     }
-    n += (size_t)snprintf(frame + n, frame_cap - n, "\r\x1b[%dG", cur_col);
+    n += (size_t)snprintf(frame + n, frame_cap - n, "\r\x1b[%dG\x1b[?2026l", cur_col);
     ssize_t w = write(STDOUT_FILENO, frame, n);
     (void)w;
 }
@@ -4427,7 +4428,7 @@ static void clear_tab_pager(void) {
     int step = (g_prev_end_row - g_prev_cursor_row) + 1;
     if (step < 1) step = 1;
     char seq[64];
-    int sn = snprintf(seq, sizeof(seq), "\x1b[%dB\r\x1b[J\x1b[%dA", step, step);
+    int sn = snprintf(seq, sizeof(seq), "\x1b[?2026h\x1b[%dB\r\x1b[J\x1b[%dA\x1b[?2026l", step, step);
     if (sn > 0) {
         ssize_t w = write(STDOUT_FILENO, seq, (size_t)sn);
         (void)w;
