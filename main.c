@@ -3929,6 +3929,10 @@ static void refresh_line(const char *prompt, const char *rprompt, const char *bu
     int cursor_row = cursor_abs / cols;
     int cursor_col = (cursor_abs % cols) + 1;
 
+    if (g_prev_cols > 0 && g_prev_cols != cols) {
+        g_prev_cursor_row = 0;
+        g_prev_end_row = 0;
+    }
     size_t n = 0;
     n += (size_t)snprintf(out + n, out_cap - n, "\x1b[?2026h");
     if (g_prev_cursor_row > 0) {
@@ -3952,7 +3956,7 @@ static void refresh_line(const char *prompt, const char *rprompt, const char *bu
     n += (size_t)snprintf(out + n, out_cap - n, "\r\x1b[%dG\x1b[?2026l", cursor_col);
 
     g_prev_cursor_row = cursor_row;
-    g_prev_end_row = (total_vis > 0 && total_vis % cols == 0) ? (draw_end_row + 1) : draw_end_row;
+    g_prev_end_row = cursor_row > draw_end_row ? cursor_row : draw_end_row;
     g_prev_cols = cols;
 
     es_write_all(STDOUT_FILENO, out, n);
@@ -4357,6 +4361,7 @@ static void draw_tab_pager(const char *prompt, const char *rprompt, const char *
     }
     int total_rows = (mcount + ncols - 1) / ncols;
     int vis_rows = total_rows < ES_MAX_TAB_ROWS ? total_rows : ES_MAX_TAB_ROWS;
+    if (vis_rows <= 0) return;
     int sel_row = sel / ncols;
     int start_row = 0;
     if (sel_row >= vis_rows) {
@@ -4410,13 +4415,17 @@ static void draw_tab_pager(const char *prompt, const char *rprompt, const char *
     int up_rows = vis_rows + down_to_end;
     int cur_vis = es_utf8_vis_prefix(buf, pos);
     int cur_col = ((plen + cur_vis) % cols_term) + 1;
-    n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dA\r\x1b[%dG", up_rows, cur_col);
+    if (up_rows > 0) {
+        n += (size_t)snprintf(frame + n, frame_cap - n, "\x1b[%dA", up_rows);
+    }
+    n += (size_t)snprintf(frame + n, frame_cap - n, "\r\x1b[%dG", cur_col);
     ssize_t w = write(STDOUT_FILENO, frame, n);
     (void)w;
 }
 
 static void clear_tab_pager(void) {
     int step = (g_prev_end_row - g_prev_cursor_row) + 1;
+    if (step < 1) step = 1;
     char seq[64];
     int sn = snprintf(seq, sizeof(seq), "\x1b[%dB\r\x1b[J\x1b[%dA", step, step);
     if (sn > 0) {
