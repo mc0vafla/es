@@ -6606,10 +6606,12 @@ static int exec_tokens_range(es_token *toks, int start, int end, const char *raw
                 continue;
             }
             free(val);
-            for (long long n = 0; n < count; n++) {
-                if (g_es.should_exit || g_es.returning) break;
-                status = exec_tokens_range(toks, body_start, end_pos, raw_line);
-                g_es.last_status = status;
+            if (body_start < end_pos) {
+                for (long long n = 0; n < count; n++) {
+                    if (g_es.should_exit || g_es.returning) break;
+                    status = exec_tokens_range(toks, body_start, end_pos, raw_line);
+                    g_es.last_status = status;
+                }
             }
             i = end_pos < end ? end_pos + 1 : end;
             continue;
@@ -9900,6 +9902,34 @@ static int bi_open(int argc, char **argv) {
     }
     int show_gutter = is_tty || force_color;
     int nfiles = argc - files_start;
+    if (!show_gutter) {
+        char buf[65536];
+        if (nfiles <= 0) {
+            size_t r;
+            while ((r = fread(buf, 1, sizeof(buf), stdin)) > 0) {
+                if (fwrite(buf, 1, r, stdout) != r) break;
+            }
+            fflush(stdout);
+            return ES_EXIT_OK;
+        }
+        int rc = ES_EXIT_OK;
+        for (int f = files_start; f < argc; f++) {
+            FILE *fp = fopen(argv[f], "r");
+            if (!fp) {
+                fprintf(stderr, "open: %s: %s\n", argv[f], strerror(errno));
+                rc = ES_EXIT_FAIL;
+                continue;
+            }
+            setvbuf(fp, NULL, _IOFBF, 65536);
+            size_t r;
+            while ((r = fread(buf, 1, sizeof(buf), fp)) > 0) {
+                if (fwrite(buf, 1, r, stdout) != r) break;
+            }
+            fclose(fp);
+        }
+        fflush(stdout);
+        return rc;
+    }
     if (nfiles <= 0) {
         es_lines ls = { NULL, 0, 0 };
         es_read_stream_lines(stdin, &ls);
@@ -9908,17 +9938,14 @@ static int bi_open(int argc, char **argv) {
         int bc = 0;
         es_pbuf pb = { NULL, 0, 0 };
         for (size_t i = 0; i < ls.count; i++) {
-            if (!show_gutter) {
-                puts(ls.lines[i]);
-                continue;
-            }
-            pb.len = 0;
-            if (pb.buf) pb.buf[0] = '\0';
+            size_t slen = strlen(ls.lines[i]);
             if (use_color) {
-                es_hl_format_line(&pb, ls.lines[i], strlen(ls.lines[i]), ES_HL_AUTO, &bc, NULL);
+                pb.len = 0;
+                if (pb.buf) pb.buf[0] = '\0';
+                es_hl_format_line(&pb, ls.lines[i], slen, ES_HL_AUTO, &bc, NULL);
                 es_print_wrapped_open(pb.buf ? pb.buf : "", pb.len, nw, i + 1, 1, wrap_cols);
             } else {
-                es_print_wrapped_open(ls.lines[i], strlen(ls.lines[i]), nw, i + 1, 0, wrap_cols);
+                es_print_wrapped_open(ls.lines[i], slen, nw, i + 1, 0, wrap_cols);
             }
         }
         free(pb.buf);
@@ -9927,6 +9954,7 @@ static int bi_open(int argc, char **argv) {
         return ES_EXIT_OK;
     }
     int rc = ES_EXIT_OK;
+    es_pbuf pb = { NULL, 0, 0 };
     for (int f = files_start; f < argc; f++) {
         FILE *fp = fopen(argv[f], "r");
         if (!fp) {
@@ -9934,10 +9962,11 @@ static int bi_open(int argc, char **argv) {
             rc = ES_EXIT_FAIL;
             continue;
         }
+        setvbuf(fp, NULL, _IOFBF, 65536);
         es_lines ls = { NULL, 0, 0 };
         es_read_stream_lines(fp, &ls);
         fclose(fp);
-        if (nfiles > 1 && show_gutter) {
+        if (nfiles > 1) {
             if (use_color) {
                 printf("\x1b[38;5;242m─── %s ───\x1b[0m\n", argv[f]);
             } else {
@@ -9948,24 +9977,20 @@ static int bi_open(int argc, char **argv) {
         if (nw < 3) nw = 3;
         int lang = es_hl_detect_lang(argv[f]);
         int bc = 0;
-        es_pbuf pb = { NULL, 0, 0 };
         for (size_t i = 0; i < ls.count; i++) {
-            if (!show_gutter) {
-                puts(ls.lines[i]);
-                continue;
-            }
-            pb.len = 0;
-            if (pb.buf) pb.buf[0] = '\0';
+            size_t slen = strlen(ls.lines[i]);
             if (use_color) {
-                es_hl_format_line(&pb, ls.lines[i], strlen(ls.lines[i]), lang, &bc, NULL);
+                pb.len = 0;
+                if (pb.buf) pb.buf[0] = '\0';
+                es_hl_format_line(&pb, ls.lines[i], slen, lang, &bc, NULL);
                 es_print_wrapped_open(pb.buf ? pb.buf : "", pb.len, nw, i + 1, 1, wrap_cols);
             } else {
-                es_print_wrapped_open(ls.lines[i], strlen(ls.lines[i]), nw, i + 1, 0, wrap_cols);
+                es_print_wrapped_open(ls.lines[i], slen, nw, i + 1, 0, wrap_cols);
             }
         }
-        free(pb.buf);
         es_lines_free(&ls);
     }
+    free(pb.buf);
     fflush(stdout);
     return rc;
 }
@@ -10106,6 +10131,13 @@ static void es_build_vrows(
     es_pbuf *tmp_hl
 ) {
     vr->count = 0;
+    if (vr->cap < ls->count && ls->count > 0) {
+        es_vrow *ni = realloc(vr->items, ls->count * sizeof(es_vrow));
+        if (ni) {
+            vr->items = ni;
+            vr->cap = ls->count;
+        }
+    }
     if (text_w < 1) text_w = 1;
     const char *sq = (search_q && search_q[0]) ? search_q : NULL;
     for (size_t i = 0; i < ls->count; i++) {
@@ -10127,7 +10159,12 @@ static void es_build_vrows(
             next_sgr[0] = '\0';
             es_ansi_wrap_chunk(hstr, hlen, pos, text_w, active_sgr, &chunk_end, &next_pos, next_sgr, sizeof(next_sgr));
             es_vrows_push(vr, i, pos, chunk_end, is_cont, active_sgr);
-            snprintf(active_sgr, sizeof(active_sgr), "%s", next_sgr);
+            {
+                size_t sl = strlen(next_sgr);
+                if (sl >= sizeof(active_sgr)) sl = sizeof(active_sgr) - 1;
+                memcpy(active_sgr, next_sgr, sl);
+                active_sgr[sl] = '\0';
+            }
             if (next_pos <= pos && pos < hlen) {
                 size_t step = 0;
                 es_utf8_cp_at(hstr + pos, hlen - pos, &step);
@@ -10141,12 +10178,17 @@ static void es_build_vrows(
 }
 
 static size_t es_vrow_for_line(const es_vrows *vr, size_t line_idx) {
-    for (size_t i = 0; i < vr->count; i++) {
-        if (vr->items[i].line_idx >= line_idx) {
-            return i;
+    if (vr->count == 0) return 0;
+    size_t lo = 0, hi = vr->count;
+    while (lo < hi) {
+        size_t mid = lo + (hi - lo) / 2;
+        if (vr->items[mid].line_idx < line_idx) {
+            lo = mid + 1;
+        } else {
+            hi = mid;
         }
     }
-    return vr->count > 0 ? vr->count - 1 : 0;
+    return lo < vr->count ? lo : vr->count - 1;
 }
 
 static int es_line_has_num_prefix(const char *s, size_t len) {
@@ -10199,6 +10241,7 @@ static int bi_get(int argc, char **argv) {
             fprintf(stderr, "get: %s: %s\n", argv[1], strerror(errno));
             return ES_EXIT_FAIL;
         }
+        setvbuf(fp, NULL, _IOFBF, 65536);
         label = argv[1];
         lang = es_hl_detect_lang(argv[1]);
         es_read_stream_lines(fp, &ls);
@@ -10699,14 +10742,65 @@ static int es_literal_match_at(const char *hay, size_t hlen, size_t pos, const c
     return 1;
 }
 
+static int es_is_ascii_buf(const char *s, size_t len) {
+    for (size_t i = 0; i < len; i++) {
+        if ((unsigned char)s[i] >= 0x80) return 0;
+    }
+    return 1;
+}
+
+static inline unsigned char es_ascii_lc(unsigned char c) {
+    return (c >= 'A' && c <= 'Z') ? (unsigned char)(c + ('a' - 'A')) : c;
+}
+
 static int es_rg_find_span(const es_rg_opts *opt, const char *line, size_t len, size_t from, size_t *out_s, size_t *out_e) {
     if (opt->fixed) {
-        if (opt->pat_len == 0 || from >= len) {
+        size_t plen = opt->pat_len;
+        if (plen == 0 || from >= len || len - from < plen) {
+            return 0;
+        }
+        const char *pat = opt->pattern;
+        if (!opt->ignore_case) {
+            unsigned char first = (unsigned char)pat[0];
+            size_t limit = len - plen;
+            size_t i = from;
+            while (i <= limit) {
+                const char *hit = (const char *)memchr(line + i, first, limit - i + 1);
+                if (!hit) return 0;
+                size_t pos = (size_t)(hit - line);
+                if (plen == 1 || memcmp(hit + 1, pat + 1, plen - 1) == 0) {
+                    if (!opt->word || es_word_boundary_at(line, len, pos, plen)) {
+                        *out_s = pos;
+                        *out_e = pos + plen;
+                        return 1;
+                    }
+                }
+                i = pos + 1;
+            }
+            return 0;
+        }
+        if (es_is_ascii_buf(pat, plen)) {
+            unsigned char f0 = es_ascii_lc((unsigned char)pat[0]);
+            size_t limit = len - plen;
+            for (size_t i = from; i <= limit; i++) {
+                if (es_ascii_lc((unsigned char)line[i]) != f0) continue;
+                size_t j = 1;
+                while (j < plen && es_ascii_lc((unsigned char)line[i + j]) == es_ascii_lc((unsigned char)pat[j])) {
+                    j++;
+                }
+                if (j == plen) {
+                    if (!opt->word || es_word_boundary_at(line, len, i, plen)) {
+                        *out_s = i;
+                        *out_e = i + plen;
+                        return 1;
+                    }
+                }
+            }
             return 0;
         }
         for (size_t i = from; i < len; ) {
             size_t mend = i;
-            if (es_literal_match_at(line, len, i, opt->pattern, opt->pat_len, opt->ignore_case, &mend)) {
+            if (es_literal_match_at(line, len, i, pat, plen, 1, &mend)) {
                 size_t mlen = mend - i;
                 if (!opt->word || es_word_boundary_at(line, len, i, mlen)) {
                     *out_s = i;
@@ -10799,6 +10893,9 @@ static int es_rg_ext_match(const char *path, const char *ext) {
 }
 
 static void es_rg_search_stream(es_rg_opts *opt, FILE *fp, const char *path) {
+    if (fp != stdin) {
+        setvbuf(fp, NULL, _IOFBF, 65536);
+    }
     char *line = NULL;
     size_t cap = 0;
     ssize_t n;
@@ -10891,15 +10988,72 @@ static int es_rg_cmp_path(const void *a, const void *b) {
     return strcmp(pa, pb);
 }
 
+static void es_rg_walk_dir(es_rg_opts *opt, const char *path, int depth, es_lines *files) {
+    if (depth > 64) return;
+    if (strcmp(es_path_basename(path), ".git") == 0) return;
+    DIR *d = opendir(path);
+    if (!d) return;
+    size_t pl = strlen(path);
+    int is_dot = (pl == 1 && path[0] == '.');
+    int is_root = (pl == 1 && path[0] == '/');
+    struct dirent *de;
+    while ((de = readdir(d)) != NULL) {
+        if (es_skip_dir_default(de->d_name, opt->show_hidden)) {
+            continue;
+        }
+        unsigned char dt = de->d_type;
+        if (dt == DT_LNK || dt == DT_FIFO || dt == DT_SOCK || dt == DT_CHR || dt == DT_BLK) {
+            continue;
+        }
+        char child[ES_MAX_PATH];
+        size_t nl = strlen(de->d_name);
+        size_t clen;
+        if (is_dot) {
+            if (nl + 1 >= sizeof(child)) continue;
+            memcpy(child, de->d_name, nl + 1);
+            clen = nl;
+        } else if (is_root) {
+            if (nl + 2 >= sizeof(child)) continue;
+            child[0] = '/';
+            memcpy(child + 1, de->d_name, nl + 1);
+            clen = nl + 1;
+        } else {
+            size_t need = pl + (path[pl - 1] != '/' ? 1 : 0) + nl + 1;
+            if (need >= sizeof(child)) continue;
+            memcpy(child, path, pl);
+            size_t off = pl;
+            if (path[pl - 1] != '/') child[off++] = '/';
+            memcpy(child + off, de->d_name, nl + 1);
+            clen = off + nl;
+        }
+        if (dt == DT_REG) {
+            if (opt->glob_pat && fnmatch(opt->glob_pat, de->d_name, 0) != 0) continue;
+            if (opt->ext_pat && !es_rg_ext_match(de->d_name, opt->ext_pat)) continue;
+            es_lines_push(files, child, clen);
+            continue;
+        }
+        if (dt == DT_DIR) {
+            es_rg_walk_dir(opt, child, depth + 1, files);
+            continue;
+        }
+        struct stat st;
+        if (lstat(child, &st) != 0) continue;
+        if (S_ISREG(st.st_mode)) {
+            if (opt->glob_pat && fnmatch(opt->glob_pat, de->d_name, 0) != 0) continue;
+            if (opt->ext_pat && !es_rg_ext_match(de->d_name, opt->ext_pat)) continue;
+            es_lines_push(files, child, clen);
+        } else if (S_ISDIR(st.st_mode)) {
+            es_rg_walk_dir(opt, child, depth + 1, files);
+        }
+    }
+    closedir(d);
+}
+
 static void es_rg_walk(es_rg_opts *opt, const char *path, int depth, es_lines *files) {
     if (depth > 64) return;
     struct stat st;
-    if (lstat(path, &st) != 0) {
-        return;
-    }
-    if (S_ISLNK(st.st_mode)) {
-        return;
-    }
+    if (lstat(path, &st) != 0) return;
+    if (S_ISLNK(st.st_mode)) return;
     if (S_ISREG(st.st_mode)) {
         const char *base = es_path_basename(path);
         if (opt->glob_pat && fnmatch(opt->glob_pat, base, 0) != 0) return;
@@ -10907,37 +11061,8 @@ static void es_rg_walk(es_rg_opts *opt, const char *path, int depth, es_lines *f
         es_lines_push(files, path, strlen(path));
         return;
     }
-    if (!S_ISDIR(st.st_mode)) {
-        return;
-    }
-    if (strcmp(es_path_basename(path), ".git") == 0) {
-        return;
-    }
-    DIR *d = opendir(path);
-    if (!d) return;
-    struct dirent *de;
-    while ((de = readdir(d)) != NULL) {
-        if (es_skip_dir_default(de->d_name, opt->show_hidden)) {
-            continue;
-        }
-        char child[ES_MAX_PATH];
-        if (strcmp(path, ".") == 0) {
-            snprintf(child, sizeof(child), "%s", de->d_name);
-        } else if (strcmp(path, "/") == 0) {
-            snprintf(child, sizeof(child), "/%s", de->d_name);
-        } else {
-            size_t pl = strlen(path);
-            size_t nl = strlen(de->d_name);
-            if (pl + nl + 2 >= sizeof(child)) continue;
-            memcpy(child, path, pl);
-            if (path[pl - 1] != '/') {
-                child[pl++] = '/';
-            }
-            memcpy(child + pl, de->d_name, nl + 1);
-        }
-        es_rg_walk(opt, child, depth + 1, files);
-    }
-    closedir(d);
+    if (!S_ISDIR(st.st_mode)) return;
+    es_rg_walk_dir(opt, path, depth, files);
 }
 
 static int bi_rg(int argc, char **argv) {
@@ -11287,6 +11412,10 @@ static void es_fd_walk(es_fd_opts *opt, const char *path, int depth, es_fd_list 
     }
     DIR *d = opendir(path);
     if (!d) return;
+    size_t pl = strlen(path);
+    int is_dot = (pl == 1 && path[0] == '.');
+    int is_root = (pl == 1 && path[0] == '/');
+    int can_descend = (opt->max_depth < 0 || depth < opt->max_depth);
     struct dirent *de;
     while ((de = readdir(d)) != NULL) {
         if (es_skip_dir_default(de->d_name, opt->show_hidden)) {
@@ -11295,25 +11424,61 @@ static void es_fd_walk(es_fd_opts *opt, const char *path, int depth, es_fd_list 
         if (opt->exclude_pat && fnmatch(opt->exclude_pat, de->d_name, 0) == 0) {
             continue;
         }
-        char child[ES_MAX_PATH];
-        if (strcmp(path, ".") == 0) {
-            snprintf(child, sizeof(child), "%s", de->d_name);
-        } else if (strcmp(path, "/") == 0) {
-            snprintf(child, sizeof(child), "/%s", de->d_name);
-        } else {
-            size_t pl = strlen(path);
+        unsigned char dt = de->d_type;
+        int known = (dt != DT_UNKNOWN);
+        int dt_dir = (known && dt == DT_DIR);
+        int dt_reg = (known && dt == DT_REG);
+        int dt_lnk = (known && dt == DT_LNK);
+        if (known && !dt_dir) {
+            int pre_type_ok = 1;
+            if (opt->type_filter == 'f' || opt->type_filter == 'x') pre_type_ok = dt_reg;
+            else if (opt->type_filter == 'd') pre_type_ok = 0;
+            else if (opt->type_filter == 'l') pre_type_ok = dt_lnk;
+            if (!pre_type_ok) continue;
+            if (opt->ext_filter && (!dt_reg || !es_rg_ext_match(de->d_name, opt->ext_filter))) continue;
+            size_t ms = 0, me = 0;
+            if (!es_fd_match_name(opt, de->d_name, &ms, &me)) continue;
+            char child[ES_MAX_PATH];
             size_t nl = strlen(de->d_name);
-            if (pl + nl + 2 >= sizeof(child)) continue;
-            memcpy(child, path, pl);
-            if (path[pl - 1] != '/') {
-                child[pl++] = '/';
+            if (is_dot) {
+                if (nl + 1 >= sizeof(child)) continue;
+                memcpy(child, de->d_name, nl + 1);
+            } else if (is_root) {
+                if (nl + 2 >= sizeof(child)) continue;
+                child[0] = '/';
+                memcpy(child + 1, de->d_name, nl + 1);
+            } else {
+                size_t off = pl + (path[pl - 1] != '/' ? 1 : 0);
+                if (off + nl + 1 >= sizeof(child)) continue;
+                memcpy(child, path, pl);
+                if (path[pl - 1] != '/') child[pl] = '/';
+                memcpy(child + off, de->d_name, nl + 1);
             }
-            memcpy(child + pl, de->d_name, nl + 1);
-        }
-        struct stat lst;
-        if (lstat(child, &lst) != 0) {
+            struct stat lst;
+            if (lstat(child, &lst) != 0) continue;
+            if (opt->type_filter == 'x' && !(S_ISREG(lst.st_mode) && (lst.st_mode & 0111))) continue;
+            opt->total_found++;
+            es_fd_list_push(list, child, &lst, ms, me);
             continue;
         }
+        char child[ES_MAX_PATH];
+        size_t nl = strlen(de->d_name);
+        if (is_dot) {
+            if (nl + 1 >= sizeof(child)) continue;
+            memcpy(child, de->d_name, nl + 1);
+        } else if (is_root) {
+            if (nl + 2 >= sizeof(child)) continue;
+            child[0] = '/';
+            memcpy(child + 1, de->d_name, nl + 1);
+        } else {
+            size_t off = pl + (path[pl - 1] != '/' ? 1 : 0);
+            if (off + nl + 1 >= sizeof(child)) continue;
+            memcpy(child, path, pl);
+            if (path[pl - 1] != '/') child[pl] = '/';
+            memcpy(child + off, de->d_name, nl + 1);
+        }
+        struct stat lst;
+        if (lstat(child, &lst) != 0) continue;
         int is_dir = S_ISDIR(lst.st_mode);
         int is_reg = S_ISREG(lst.st_mode);
         int is_lnk = S_ISLNK(lst.st_mode);
@@ -11335,7 +11500,7 @@ static void es_fd_walk(es_fd_opts *opt, const char *path, int depth, es_fd_list 
             opt->total_found++;
             es_fd_list_push(list, child, &lst, ms, me);
         }
-        if (is_dir && !is_lnk && (opt->max_depth < 0 || depth < opt->max_depth)) {
+        if (is_dir && !is_lnk && can_descend) {
             es_fd_walk(opt, child, depth + 1, list);
         }
     }
@@ -11487,7 +11652,6 @@ typedef struct {
 
 typedef struct {
     char *name;
-    char *full;
     struct stat lst;
     int type_rank;
 } es_tre_entry;
@@ -11570,7 +11734,25 @@ static void es_tre_print_node(es_tre_opts *opt, const char *prefix, int has_bran
     putchar('\n');
 }
 
-static void es_tre_walk(es_tre_opts *opt, const char *path, const char *prefix, int depth) {
+static void es_tre_build_child(const char *path, size_t pl, int is_dot, int is_root, const char *name, char *out, size_t out_sz) {
+    size_t nl = strlen(name);
+    if (is_dot) {
+        if (nl + 1 >= out_sz) { out[0] = '\0'; return; }
+        memcpy(out, name, nl + 1);
+    } else if (is_root) {
+        if (nl + 2 >= out_sz) { out[0] = '\0'; return; }
+        out[0] = '/';
+        memcpy(out + 1, name, nl + 1);
+    } else {
+        size_t off = pl + (path[pl - 1] != '/' ? 1 : 0);
+        if (off + nl + 1 >= out_sz) { out[0] = '\0'; return; }
+        memcpy(out, path, pl);
+        if (path[pl - 1] != '/') out[pl] = '/';
+        memcpy(out + off, name, nl + 1);
+    }
+}
+
+static void es_tre_walk(es_tre_opts *opt, const char *path, char *prefix, size_t prefix_len, int depth) {
     if (opt->max_depth >= 0 && depth >= opt->max_depth) {
         return;
     }
@@ -11580,6 +11762,9 @@ static void es_tre_walk(es_tre_opts *opt, const char *path, const char *prefix, 
     DIR *d = opendir(path);
     if (!d) return;
 
+    size_t pl = strlen(path);
+    int is_dot = (pl == 1 && path[0] == '.');
+    int is_root = (pl == 1 && path[0] == '/');
     es_tre_entry *items = NULL;
     size_t count = 0;
     size_t cap = 0;
@@ -11588,19 +11773,12 @@ static void es_tre_walk(es_tre_opts *opt, const char *path, const char *prefix, 
         if (es_tre_should_skip(opt, de->d_name)) {
             continue;
         }
-        char child[ES_MAX_PATH];
-        if (strcmp(path, ".") == 0) {
-            snprintf(child, sizeof(child), "%s", de->d_name);
-        } else if (strcmp(path, "/") == 0) {
-            snprintf(child, sizeof(child), "/%s", de->d_name);
-        } else {
-            size_t pl = strlen(path);
-            size_t nl = strlen(de->d_name);
-            if (pl + nl + 2 >= sizeof(child)) continue;
-            memcpy(child, path, pl);
-            if (path[pl - 1] != '/') child[pl++] = '/';
-            memcpy(child + pl, de->d_name, nl + 1);
+        if (opt->dirs_only && de->d_type != DT_UNKNOWN && de->d_type != DT_DIR) {
+            continue;
         }
+        char child[ES_MAX_PATH];
+        es_tre_build_child(path, pl, is_dot, is_root, de->d_name, child, sizeof(child));
+        if (child[0] == '\0') continue;
         struct stat lst;
         if (lstat(child, &lst) != 0) {
             continue;
@@ -11616,10 +11794,7 @@ static void es_tre_walk(es_tre_opts *opt, const char *path, const char *prefix, 
             cap = ncap;
         }
         items[count].name = strdup(de->d_name);
-        items[count].full = strdup(child);
-        if (!items[count].name || !items[count].full) {
-            free(items[count].name);
-            free(items[count].full);
+        if (!items[count].name) {
             continue;
         }
         items[count].lst = lst;
@@ -11631,27 +11806,30 @@ static void es_tre_walk(es_tre_opts *opt, const char *path, const char *prefix, 
     if (count > 1) {
         qsort(items, count, sizeof(es_tre_entry), es_tre_cmp_entry);
     }
+    int can_descend = (opt->max_depth < 0 || depth + 1 < opt->max_depth);
     for (size_t k = 0; k < count; k++) {
         int is_last = (k + 1 == count);
-        es_tre_print_node(opt, prefix, 1, is_last, items[k].name, items[k].full, &items[k].lst);
         int is_dir = S_ISDIR(items[k].lst.st_mode);
         int is_lnk = S_ISLNK(items[k].lst.st_mode);
+        char child[ES_MAX_PATH];
+        const char *full_ptr = NULL;
+        if (is_lnk || (is_dir && can_descend)) {
+            es_tre_build_child(path, pl, is_dot, is_root, items[k].name, child, sizeof(child));
+            if (child[0] != '\0') full_ptr = child;
+        }
+        es_tre_print_node(opt, prefix, 1, is_last, items[k].name, full_ptr, &items[k].lst);
         if (is_dir) opt->dir_count++;
         else opt->file_count++;
-        if (is_dir && !is_lnk && (opt->max_depth < 0 || depth + 1 < opt->max_depth)) {
-            size_t plen = strlen(prefix);
+        if (is_dir && !is_lnk && can_descend && full_ptr) {
             const char *seg = is_last ? "    " : "│   ";
             size_t slen = strlen(seg);
-            char *next_prefix = malloc(plen + slen + 1);
-            if (next_prefix) {
-                memcpy(next_prefix, prefix, plen);
-                memcpy(next_prefix + plen, seg, slen + 1);
-                es_tre_walk(opt, items[k].full, next_prefix, depth + 1);
-                free(next_prefix);
+            if (prefix_len + slen < ES_MAX_PATH) {
+                memcpy(prefix + prefix_len, seg, slen + 1);
+                es_tre_walk(opt, full_ptr, prefix, prefix_len + slen, depth + 1);
+                prefix[prefix_len] = '\0';
             }
         }
         free(items[k].name);
-        free(items[k].full);
     }
     free(items);
 }
@@ -11758,7 +11936,9 @@ static int bi_tre(int argc, char **argv) {
         if (t > 0) putchar('\n');
         es_tre_print_node(&opt, "", 0, 0, targets[t], targets[t], &st);
         if (S_ISDIR(st.st_mode) && !S_ISLNK(st.st_mode)) {
-            es_tre_walk(&opt, targets[t], "", 0);
+            char prefix_buf[ES_MAX_PATH];
+            prefix_buf[0] = '\0';
+            es_tre_walk(&opt, targets[t], prefix_buf, 0, 0);
         }
     }
     fflush(stdout);
